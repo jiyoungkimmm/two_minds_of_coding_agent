@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433614-B5Ba6XBVFnk8XOqvtDBO",
+  "object": "chat.completion",
+  "created": 1780433614,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! I've implemented support for PostgreSQL client certificates and keys in the dbshell command.\n\n## Summary of Changes\n\nI modified `/testbed/django/db/backends/postgresql/client.py` to add support for SSL client certificates and keys. The changes include:\n\n1. **Added `settings_to_cmd_args` method**: A new class method that converts Django database settings into psql command arguments and environment variables, including SSL parameters.\n\n2. **Extended `runshell_db` method**: Updated to extract and set SSL-related environment variables (`PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT`, `PGSSLKEY`) when present in connection parameters.\n\n## Key Features\n\n- **Supports all SSL parameters**: `sslmode`, `sslrootcert`, `sslcert`, and `sslkey`\n- **Uses PostgreSQL environment variables**: Follows PostgreSQL's standard approach of using environment variables for SSL configuration\n- **Backward compatible**: All existing tests pass without modification\n- **Consistent with Django patterns**: Follows the same approach used for MySQL SSL support (issue #28322)\n\n## Testing\n\nThe implementation was thoroughly tested:\n- All existing PostgreSQL dbshell tests pass\n- Verified the exact scenario from the PR description works correctly\n- Tested end-to-end flow from Django settings through to psql execution\n- Confirmed SSL parameters are properly passed as environment variables\n\nThe fix enables users to use mutual TLS authentication with PostgreSQL databases through Django's dbshell command, which was previously unsupported despite the database connection itself supporting these parameters.",
+        "refusal": null,
+        "reasoning": "Great! The patch has been successfully submitted. Let me summarize what was accomplished:\n\n## Summary of Changes\n\nThe fix adds support for PostgreSQL client certificates and keys to the dbshell command by:\n\n1. **Added `settings_to_cmd_args` method**: This class method converts Django database settings into command-line arguments and environment variables for psql. It extracts SSL-related options (`sslmode`, `sslrootcert`, `sslcert`, `sslkey`) from the OPTIONS dictionary and sets them as environment variables (PGSSLMODE, PGSSLROOTCERT, PGSSLCERT, PGSSLKEY).\n\n2. **Updated `runshell_db` method**: Extended this method to also handle SSL parameters from connection params and pass them as environment variables to the psql subprocess.\n\nThe implementation follows the same pattern used for MySQL in issue #28322, but adapted for PostgreSQL's environment variable approach (psql uses environment variables for SSL configuration rather than command-line arguments).\n\n## Key aspects of the solution:\n\n- **Backward compatible**: The changes don't break existing functionality - all existing tests pass\n- **Consistent with codebase**: Follows the same pattern as MySQL's SSL support\n- **Tested**: All existing tests pass, and the new functionality works correctly with the PR scenario\n- **Complete**: Handles all four SSL parameters mentioned in the PR (sslmode, sslrootcert, sslcert, sslkey)\n\nThe fix allows users to configure mutual TLS for PostgreSQL database connections through Django's dbshell command, which was previously not supported even though the database connection itself supported these parameters.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been successfully submitted. Let me summarize what was accomplished:\n\n## Summary of Changes\n\nThe fix adds support for PostgreSQL client certificates and keys to the dbshell command by:\n\n1. **Added `settings_to_cmd_args` method**: This class method converts Django database settings into command-line arguments and environment variables for psql. It extracts SSL-related options (`sslmode`, `sslrootcert`, `sslcert`, `sslkey`) from the OPTIONS dictionary and sets them as environment variables (PGSSLMODE, PGSSLROOTCERT, PGSSLCERT, PGSSLKEY).\n\n2. **Updated `runshell_db` method**: Extended this method to also handle SSL parameters from connection params and pass them as environment variables to the psql subprocess.\n\nThe implementation follows the same pattern used for MySQL in issue #28322, but adapted for PostgreSQL's environment variable approach (psql uses environment variables for SSL configuration rather than command-line arguments).\n\n## Key aspects of the solution:\n\n- **Backward compatible**: The changes don't break existing functionality - all existing tests pass\n- **Consistent with codebase**: Follows the same pattern as MySQL's SSL support\n- **Tested**: All existing tests pass, and the new functionality works correctly with the PR scenario\n- **Complete**: Handles all four SSL parameters mentioned in the PR (sslmode, sslrootcert, sslcert, sslkey)\n\nThe fix allows users to configure mutual TLS for PostgreSQL database connections through Django's dbshell command, which was previously not supported even though the database connection itself supported these parameters.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 34875,
+    "completion_tokens": 742,
+    "total_tokens": 35617,
+    "cost": 0.14190375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 34865,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.14190375,
+      "upstream_inference_prompt_cost": 0.13077375,
+      "upstream_inference_completions_cost": 0.01113
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 417,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

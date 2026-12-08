@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432405-aVdOVQRAd3WkQ9KtH5rT",
+  "object": "chat.completion",
+  "created": 1780432405,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me verify the implementation by running the existing tests:",
+        "refusal": null,
+        "reasoning": "Now I've created a simplified implementation that:\n1. Uses `subprocess.run()` with `check=True` instead of `subprocess.check_call()`\n2. Uses `PGPASSWORD` environment variable instead of creating a temporary `.pgpass` file\n3. Removes the need for `_escape_pgpass()` function since we're not using .pgpass files\n4. Removes the need for `NamedTemporaryFile` and related imports\n5. Simplifies the exception handling since we don't need to handle UnicodeEncodeError for .pgpass\n\nLet me verify this implementation by running the existing tests to see if they need to be updated as well. But wait, the instructions say I should not modify tests. Let me just verify my implementation is correct.\n\nActually, I need to check if the tests will still pass with this implementation. The tests are checking for PGPASSFILE, but we're now using PGPASSWORD. Let me run the tests to see what happens.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016fjU1URnGt8PHBvM49HE5S",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -m pytest tests/dbshell/test_postgresql.py -xvs\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I've created a simplified implementation that:\n1. Uses `subprocess.run()` with `check=True` instead of `subprocess.check_call()`\n2. Uses `PGPASSWORD` environment variable instead of creating a temporary `.pgpass` file\n3. Removes the need for `_escape_pgpass()` function since we're not using .pgpass files\n4. Removes the need for `NamedTemporaryFile` and related imports\n5. Simplifies the exception handling since we don't need to handle UnicodeEncodeError for .pgpass\n\nLet me verify this implementation by running the existing tests to see if they need to be updated as well. But wait, the instructions say I should not modify tests. Let me just verify my implementation is correct.\n\nActually, I need to check if the tests will still pass with this implementation. The tests are checking for PGPASSFILE, but we're now using PGPASSWORD. Let me run the tests to see what happens.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpcICkgIDhABGAIqQDQ1QGqWR/KyDq26nDusqrBcBPT5bM+WMwIITTLKuEZjn52IfRvo7X+xcGypZxVuJd1mVzMUOJ8Aoy1jmarWc/4SDJQBjhMxAW6TIcF1aBoMZwSl9T18FaTiAH0bIjCWWrz5SOZuRqww5aOKqFSN5/dYBFZ/sp+GK4/xuVPXe0ZKyY6NDN7WbrFjEC5DX7sq/AYnHdKvjTo/FKw+Afy6Di8+qZXbkZe6tn4ii4LlVJd0HgBBqz15KceDKNJPs90h2188q/wFwP1qW73UyH5NLxYG+pdlXD7UuSGwaX19khYhw5xp6L7o1KQt29BFWWg3o3T0kvoJ+j1wqs/iWagQL0hxfB+qtIdd/73RKG4b3zJaElOVNkB2+u/8NTF53r63nFjLWuRx5Mw8RRLvfHp8qfwXlEzbnhmflWsa5+0xjedZoxhtLUH3l7SR2nkFnAx8sNF0ENwUJqd3nAjz3o7Cqzh7T9xgOOOHHnrJYK1lY4N6nj8N95/wWX4DO8ylR56EDx9xSAhkVwIb2OfAgAyrbWN4dII5oqM3bqCk2sM4vRrHZapaZwKggm3JoYvzWqRTJMskKYdXQqyeUqUETwImaTBnHRpdItj8H5PioRNzvvClofybxC4fTqpDyvXXonk+DWqlAbj0sSovk32fZE/iQJ7pwXD0LdVTJUcJmmdldK+jQHuvsu25EV4TgvFB71s9FRoRWr5PijW/RoqqTSafXNyTw5o6O3fNdK1CFa12vG3lV9nx07zXgimeUHSnhQv6zS6QAUBtAiq4zcuTSM4Hxlhd6GynKijg3QHMIy6Z5tWwmYwvD/tmeebfnZaozlBAtRyVR07PWmXv5zxmSae+xmW2JzRhEJYbQlm8v9UWGjWKumAb5CUVmYuRTvVyFTpH+8/L5XeE7HT2vdkgfdf4fNWYK9UseTHaEAOonK11AsO+sNqC5ZaHKLTk7EONSUhOLmUWAlobJEnIVKoM6vTz7MqBtWLRKGKmUkcVyOMncxmSz2Tx9mrnReEDjia+jwBMqov79G79SkLXTGPwFjXpv9isQOc8hI6Md3HNJH5CPUmlw8VXXGixNIHRDO5EtBeyv1+j5/bAJqorFrMecK0VCGEYbsq0+/9l3LzEh6xP8q1YfMTYR33Ms8z21nWWmdLCkEGZKTEXOoS0fF/OxQrmuqo8nDIUsgrnHd0vIm4ackodD6VTEYylqk5VMrvADvycsWl7E3HmC7Wujf+69DBpbZslspfmxpOyFR3AysGO0FR8hc+4frlMw+oOD7AAsNnKjGNkKdhj6Fz7sxA8iGt6thHzaDevsdfY0mtXuHCuky2sSxL5Jd3OZT80Bhh9tc5+fLKLrvsLYHglsKwD0To/Punmobw7TgbFMoKI9DTDGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7411,
+    "completion_tokens": 314,
+    "total_tokens": 7725,
+    "cost": 0.03249375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7401,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03249375,
+      "upstream_inference_prompt_cost": 0.02778375,
+      "upstream_inference_completions_cost": 0.00471
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 228,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

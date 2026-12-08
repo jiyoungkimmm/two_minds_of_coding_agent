@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431678-AXzvfKrcSze8tZtYAS07",
+  "object": "chat.completion",
+  "created": 1780431678,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! I have successfully completed the task. Here's a summary of what was done:\n\n## Summary\n\n**Problem**: The `units.quantity_input` decorator failed when used with constructors that have a type-hinted return value of `-> None`, causing an `AttributeError: 'NoneType' object has no attribute 'to'`.\n\n**Root Cause**: In `/testbed/astropy/units/decorators.py`, the code tried to call `return_.to(wrapped_signature.return_annotation)` without checking if the return annotation was `None`.\n\n**Solution**: Added a check to handle the `None` return annotation case. When the return annotation is `None` (as it should be for constructors like `__init__`), the function now returns the value directly without attempting unit conversion.\n\n**Changes Made**:\n- Modified `/testbed/astropy/units/decorators.py` to check if `wrapped_signature.return_annotation is None` before attempting unit conversion\n- If the annotation is `None`, the value is returned as-is\n- Otherwise, normal unit conversion proceeds as before\n\n**Testing**:\n- ✅ Original reproduction case now works\n- ✅ All existing unit tests pass (10/10)\n- ✅ Comprehensive testing of various scenarios (constructors, methods, functions with/without return annotations)\n- ✅ Unit conversion functionality remains intact\n\nThe patch has been submitted successfully.",
+        "refusal": null,
+        "reasoning": "Great! I've successfully completed the task. Let me summarize what was done:\n\n1. **Identified the Issue**: The `quantity_input` decorator was failing when used with constructors that have a type-hinted return value of `-> None`. The problem was in `/testbed/astropy/units/decorators.py` at lines 224-225, where it tried to call `return_.to(wrapped_signature.return_annotation)` without checking if the annotation was `None`.\n\n2. **Implemented the Fix**: I added a check to handle the case when the return annotation is `None`. The fix simply returns the value without attempting to convert it to a unit when the return annotation is `None`.\n\n3. **Tested Thoroughly**:\n   - Verified the original reproduction case now works\n   - Tested constructors with and without `-> None` annotations\n   - Tested regular methods with various return annotations\n   - Tested functions with `-> None` annotations\n   - Tested unit conversion still works properly\n   - Verified all existing unit tests still pass\n\n4. **Created and Submitted the Patch**: The patch only modifies the necessary source file (`astropy/units/decorators.py`) with a minimal, targeted fix that:\n   - Checks if `wrapped_signature.return_annotation is None`\n   - If so, returns the value directly without attempting unit conversion\n   - Otherwise, continues with the normal unit conversion logic\n\nThe fix is clean, minimal, and addresses the exact issue described in the PR while maintaining backward compatibility with all existing functionality.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I've successfully completed the task. Let me summarize what was done:\n\n1. **Identified the Issue**: The `quantity_input` decorator was failing when used with constructors that have a type-hinted return value of `-> None`. The problem was in `/testbed/astropy/units/decorators.py` at lines 224-225, where it tried to call `return_.to(wrapped_signature.return_annotation)` without checking if the annotation was `None`.\n\n2. **Implemented the Fix**: I added a check to handle the case when the return annotation is `None`. The fix simply returns the value without attempting to convert it to a unit when the return annotation is `None`.\n\n3. **Tested Thoroughly**:\n   - Verified the original reproduction case now works\n   - Tested constructors with and without `-> None` annotations\n   - Tested regular methods with various return annotations\n   - Tested functions with `-> None` annotations\n   - Tested unit conversion still works properly\n   - Verified all existing unit tests still pass\n\n4. **Created and Submitted the Patch**: The patch only modifies the necessary source file (`astropy/units/decorators.py`) with a minimal, targeted fix that:\n   - Checks if `wrapped_signature.return_annotation is None`\n   - If so, returns the value directly without attempting unit conversion\n   - Otherwise, continues with the normal unit conversion logic\n\nThe fix is clean, minimal, and addresses the exact issue described in the PR while maintaining backward compatibility with all existing functionality.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14747,
+    "completion_tokens": 675,
+    "total_tokens": 15422,
+    "cost": 0.06541875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14737,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06541875,
+      "upstream_inference_prompt_cost": 0.05529375,
+      "upstream_inference_completions_cost": 0.010125
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 390,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

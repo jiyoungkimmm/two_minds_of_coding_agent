@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432889-BSWgq9RxK7YllrR9pVtS",
+  "object": "chat.completion",
+  "created": 1780432889,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Great! I can see that StreamingHttpResponse also uses `make_bytes` method (line 369: `return map(self.make_bytes, self._iterator)`), which means our fix will properly handle memoryview objects in streaming responses too.\n\nLet me create one final test to verify streaming responses work correctly with memoryview:",
+        "refusal": null,
+        "reasoning": "Good! StreamingHttpResponse also uses `make_bytes` via `map(self.make_bytes, self._iterator)`. This means our fix will also apply to streaming responses, which is great.\n\nNow let me check if FileResponse has its own implementation or inherits the make_bytes method:\n\n1. FileResponse extends StreamingHttpResponse\n2. StreamingHttpResponse extends HttpResponseBase\n3. HttpResponseBase is where make_bytes is defined, so all response classes will benefit from our fix\n\nLet me do a final verification to ensure everything is correct.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Vk7wvUcH3TgUxNUtekW8Co",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_streaming.py << 'EOF'\\nimport sys\\nimport os\\nsys.path.insert(0, '/testbed')\\n\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\n\\nfrom django.conf import settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        SECRET_KEY='test-secret-key',\\n        INSTALLED_APPS=[],\\n        USE_TZ=True,\\n    )\\n\\nfrom django.http import StreamingHttpResponse\\n\\nprint(\\\"=== Testing StreamingHttpResponse with memoryview ===\\\\n\\\")\\n\\n# Test 1: StreamingHttpResponse with memoryviews\\nprint(\\\"Test 1: StreamingHttpResponse with memoryview iterator\\\")\\ndef generate_memoryviews():\\n    yield memoryview(b\\\"Part 1 \\\")\\n    yield memoryview(b\\\"Part 2 \\\")\\n    yield memoryview(b\\\"Part 3\\\")\\n\\nresponse = StreamingHttpResponse(generate_memoryviews())\\nresult = b''.join(response)\\nprint(f\\\"Result: {result}\\\")\\nprint(f\\\"Expected: b'Part 1 Part 2 Part 3'\\\")\\nprint(f\\\"Pass: {result == b'Part 1 Part 2 Part 3'}\\\\n\\\")\\n\\n# Test 2: StreamingHttpResponse getvalue with memoryviews\\nprint(\\\"Test 2: StreamingHttpResponse.getvalue() with memoryview\\\")\\ndef generate_memoryviews2():\\n    yield memoryview(b\\\"Hello \\\")\\n    yield memoryview(b\\\"World\\\")\\n\\nresponse = StreamingHttpResponse(generate_memoryviews2())\\nresult = response.getvalue()\\nprint(f\\\"Result: {result}\\\")\\nprint(f\\\"Expected: b'Hello World'\\\")\\nprint(f\\\"Pass: {result == b'Hello World'}\\\\n\\\")\\n\\nprint(\\\"=== All streaming tests completed ===\\\")\\nEOF\\npython /testbed/test_streaming.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! StreamingHttpResponse also uses `make_bytes` via `map(self.make_bytes, self._iterator)`. This means our fix will also apply to streaming responses, which is great.\n\nNow let me check if FileResponse has its own implementation or inherits the make_bytes method:\n\n1. FileResponse extends StreamingHttpResponse\n2. StreamingHttpResponse extends HttpResponseBase\n3. HttpResponseBase is where make_bytes is defined, so all response classes will benefit from our fix\n\nLet me do a final verification to ensure everything is correct.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EroFCkgIDhABGAIqQNYWuoF8O1pn7KDhHMtRJZ3k4pQpNypCEdAxPIacUzTeB8Bac5WJEgUk5s2phZDsUN0z9tS+UnQQTQ/p9WLjcZUSDD2EIJ1LnnpwwsI7XRoMNIOcAACqzjSX+8myIjCBfj7kdpZLrQmL3C7U5YjFczeknexSW6bmKMGQjjQ9f1zlBqNr2/sArmEX//uVvv8qnwQup19xd8jMoyxlQM4MtqAVCSEiV2S/uw/0fOhKYEqelZdJpi9AQzTX1jolfw+6IPsLNjpeR4tkIuVqO0K8s760eB2z4EfTOMVDYdhCQVtfgT3FqMyh70U+rfU5JzFwxRC+Lmw5OWuXK/J7Lwpy33naiUEq2cT3szSrS18wuVwvfCochQ2LLZU9cfpugMmr0DguUTfaQtYqI7RK4CNJJyQOXyEmM1+uHo4J+kvys6VNxCRG38ty80L9DTpuJlFuMLQGTjDxJmSAAg/JT2SgEI7bGcmk0KDrmZSSfx8POitN5zwZ7zgM87sbkWo+w81ip/MVumYUMyWfMAMEL3WYa5OpptQchiN3S2wfJ5h8ugMgpTmgKuradXOh9dIj9vHxEXTOtyu3+MXMKMeZKTOJSAjmXr2b6v1Kajl1Mw6E1ODKTCfOadt3geLLE7L9w67IALoIbmyROoPzwXQPnwPAJVb81RdTFIbSOodA7xs+yyDM87O6lOfUJEpPaG3u5oNh6p4Eky56axHuDbZfmKn5cFS9+QKTbPXr4mdQ4jSwISKdYl6R70B75qQC8BNZ3QEceqGUM7L1sZZQPhb3Chx/TvPos567VkcCMIGKl7+BMGDGQS3IlnfRAvtx/+sP3qBwLeIzs+ekOer99cWGr7jk3ChAZqyJD3Wjb87M5Q1CxzgqdexpHAQXxrizSnVfZw1XGb5LL/6K/q7D23hIzcRvFewYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20062,
+    "completion_tokens": 720,
+    "total_tokens": 20782,
+    "cost": 0.086025,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20052,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.086025,
+      "upstream_inference_prompt_cost": 0.075225,
+      "upstream_inference_completions_cost": 0.0108
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 139,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

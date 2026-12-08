@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431014-Gb97zIbYRxQz5iOdNE3a",
+  "object": "chat.completion",
+  "created": 1780431014,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've successfully implemented support for the `header_rows` parameter in RestructuredText (RST) output, fixing the issue described in the PR.\n\n### Changes Made\n\nModified `/testbed/astropy/io/ascii/rst.py` to:\n\n1. **Updated `__init__` method** - Added `header_rows=None` parameter and passed it to the parent `FixedWidth` class\n2. **Enhanced `write` method** - Replaced hardcoded position line logic with dynamic generation based on the first header line\n3. **Added `_make_position_line` helper method** - Creates position lines with '=' characters that properly match column widths for any number of header rows\n\n### Testing\n\nThe fix was thoroughly tested and verified to:\n- ✓ Support the exact use case from the PR (RST with name and unit headers)\n- ✓ Maintain backward compatibility (default single header row behavior unchanged)\n- ✓ Pass all existing RST and FixedWidth tests\n- ✓ Handle edge cases (empty headers, missing units, single/multiple columns)\n\nThe implementation follows the same pattern as `FixedWidthTwoLine` but adapted for RST's specific requirements (using '=' as position characters instead of '-', and no delimiter padding or bookends).",
+        "refusal": null,
+        "reasoning": "Perfect! The task has been completed successfully. Let me summarize what was done:\n\n## Summary of Changes\n\nThe issue was that the `RST` class's `__init__` method didn't accept the `header_rows` parameter, even though its parent class `FixedWidth` supported it. This prevented users from writing RST tables with multiple header rows (e.g., name and unit).\n\n### Changes made to `/testbed/astropy/io/ascii/rst.py`:\n\n1. **Modified `__init__` method**: Added `header_rows=None` parameter and passed it to the parent class constructor.\n\n2. **Updated `write` method**: Changed the logic for generating position lines to work with multiple header rows dynamically, instead of hardcoding `lines[1]` as the position line.\n\n3. **Added `_make_position_line` method**: Implemented a helper method to generate the position line (with '=' characters) based on the structure of header lines, similar to how `FixedWidthTwoLine` works.\n\n### Key improvements:\n- The RST writer now supports `header_rows` parameter just like the `FixedWidth` writer\n- Works correctly with single header row (default behavior preserved)\n- Works correctly with multiple header rows (e.g., [\"name\", \"unit\"])\n- All existing tests pass\n- The position lines are properly generated to match the column widths\n\nThe patch has been successfully created and submitted.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The task has been completed successfully. Let me summarize what was done:\n\n## Summary of Changes\n\nThe issue was that the `RST` class's `__init__` method didn't accept the `header_rows` parameter, even though its parent class `FixedWidth` supported it. This prevented users from writing RST tables with multiple header rows (e.g., name and unit).\n\n### Changes made to `/testbed/astropy/io/ascii/rst.py`:\n\n1. **Modified `__init__` method**: Added `header_rows=None` parameter and passed it to the parent class constructor.\n\n2. **Updated `write` method**: Changed the logic for generating position lines to work with multiple header rows dynamically, instead of hardcoding `lines[1]` as the position line.\n\n3. **Added `_make_position_line` method**: Implemented a helper method to generate the position line (with '=' characters) based on the structure of header lines, similar to how `FixedWidthTwoLine` works.\n\n### Key improvements:\n- The RST writer now supports `header_rows` parameter just like the `FixedWidth` writer\n- Works correctly with single header row (default behavior preserved)\n- Works correctly with multiple header rows (e.g., [\"name\", \"unit\"])\n- All existing tests pass\n- The position lines are properly generated to match the column widths\n\nThe patch has been successfully created and submitted.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsgLCkgIDhABGAIqQNQipwZLBy3ZtwpLDZHXsi/3p8GmxctKmnDb+5X80l0puFOtuaghJ3+zOfPDRbeCClQKmRvoqysz9mKdnAcmqcQSDPJ7wHPeVPfLU67W5hoM4rEI/uNJ+uOJeVvuIjDOEWvmc6ZzZo/30N9jRDFQbNpUTbfPzLO3v88Di+d8+pXFFmepO/hvnKHwikwI41wqrQoH8UR9rYcih+ZhXWuSVNs1Fx56/Awb6QBS7UZLmLB2mx5m9LYgRHePFhw9m7NG5WxjEreFmOvLysWm/iwij6ICyJfNeokVGFiIeOLV9C5+YLsLnp0LAxm+iQtDF1QA0NIoy/QXroJ/8O0UgwfbHJHeHcHghLNgzzChc7qysQuxodX+AjsgrSrkHn5VfPAwnNJ5UihCZ0UhMhAkbWL0UcV/BoLY0RhhD3x0n6Cjg7kM2O33yfq3/pxPv2lNylKdSA/q7BgB89vBxLNAe9tJVDfKohW8TgWDcFueCkoB5HTF5nraJ6eaVhMq8PmmQ/jHPP+vrBnrIxOGke+EH122+ATv11FlSQdFtXZLjLI4t/uXNf5X+IvAg+jOiI0EyMKnABBCE2dfgLe4KrodlZQ6ZMw65stXNQ5LpmQQm6u8IjQ73EJvVn/aSrBHbw7543M+JZyGORV47FNaxGXUzJLsNv7Dze9az+Z2oz5Jrbjs3KUxmBpIDvvnwYuzcJMmLzNC+CAODYYrnC7en4ApZnN/Wp4ioNJySqx0H0Hlpb7x1LSdGiy66rKt9HoFnPoVJRWMKKXBJs6KTxoZEwYuYBrwVij7xh075KNAo5Eaa36cLb01yYP8t1WogiXqiFRBEFHFuuNEW8sgYutlFPqK5ml6Ohe/xMigtN1lz7tucieB4OU5lNfHO8HffwlWjS8GzCJ+xPmhBNRRAIahaHLDeazSfdpSRhJr+cRcs5bRlB/bKlo1k2jLT/0yqugHr4WiU8vtFtiHzhkucdRhQUfRfoa6HA/VEwMdQVuYi/5uhXSjrCnQ7yL29ePy1YOMiHfjGxVaQAcP4hRQp1z3UAJGiZq9vCutwBDKPsADarrktyurZ6Dz+BWnxqdmAPeIDVCFW099BFNExU6ZE5UFl9UW64BEewPBIPzzVN2sMVhd7WUL7ad+LP8VQhPe/EU9VvOHKwMvXUbi5qlp6lWGsKEaqTdA4TxtQoXp9nI7886INqi9vqoodrztoEGvT8DT3YS+5yZK7t8pEUSXgRda6fjKDFlDUZ6/tfOFPu/FSUozO8spzdpbx97KpNeLB1oCS6jWd4c3510EN9PvtFNrktbn2jV0lE6tL6Zdnw+Uz/fH1CEdcKNK4jvfSYwgyStnEMp5Rupzx3KHPrH4V3DPyRckwUVYIU6NQW/SFb+/GbmwNxhqo7GsjxQNxoDlg5QPf6RTF/hxKvknuwVsIc8MP9/QhHuQ8uwYanqa92pyX4ar8wiopMjIld65AUmm4ojojDy4euDmglHS25Gg9n4C4O9TbkJgM54HAl26IeIphtLFRf5mKy+TwuVEVT51jAl60RJE3KroZAzef9jyKC3hUZvldA++7pMtitB0/SrYahyXLBtPi68kFs5Kr5e8fM+PiFmtAA2CvmOgU/hfl4VVvkF+C264bySN6VGSEPiQLqnAh7iR4za7hAlGpsmpGZRPl3acWiAG6JAvWZGzz+Ri7RRCQn7ZpSL03WnOn04v1++ZncNZFCOWqo4MtMvf6s0/L5X5b9hRYRvvEFTcp+PRAHRL5Vbc5uPuToPJdPb1/SNqmZQbzVuq5ZVl4dDpu6ImixrxUZ2YeQtmvev00jsnZpbCwQI4yXWxckBIt5tYmY/8bypoBHAlBXl23At3LdmR88HJzUMWpcod+1zY5Cb0+OC+rOXQlW55YNYDe55Tz9zcDk7PN7IeVS1OXnFwH5Dx78iorR1YVbrF5Va6aXnzzZ9kQzwdfwnNxc3/dUtN41hq8spJuRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 21460,
+    "completion_tokens": 637,
+    "total_tokens": 22097,
+    "cost": 0.0900225,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 21450,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0900225,
+      "upstream_inference_prompt_cost": 0.0804675,
+      "upstream_inference_completions_cost": 0.009555
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 346,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

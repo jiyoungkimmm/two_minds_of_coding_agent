@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780434108-bkvhdZofMhRDLf1xjJGs",
+  "object": "chat.completion",
+  "created": 1780434108,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! The fix allows `cleaned_data` to overwrite model fields' default values, addressing the issue described in the PR.",
+        "refusal": null,
+        "reasoning": "The user has successfully completed the task. Let me review what was done:\n\n1. **Analysis**: The issue was identified in the `construct_instance` function in `django/forms/models.py` where the code tried to access `form[f.name]` without checking if the field exists in the form.\n\n2. **Root Cause**: When a field is not included in the form's fields list but is added to `cleaned_data` in the `clean()` method, accessing `form[f.name]` raises a `KeyError`, preventing the field from being set even though it's in `cleaned_data`.\n\n3. **Fix**: Added a check `f.name in form.fields` before accessing `form[f.name]` to ensure the field exists in the form before checking if its value was omitted from POST data.\n\n4. **Testing**: \n   - Created reproduction scripts that demonstrate the issue\n   - Verified the fix resolves the issue\n   - Ran all 162 model_forms tests - all passed\n   - Tested edge cases including checkboxes and multiple scenarios\n\n5. **Submission**: Created a proper git patch and submitted it using the required command.\n\nThe solution is minimal, focused, and correct. It allows `cleaned_data` to overwrite fields' default values when those fields are not in the form, which is exactly what the PR description requested.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user has successfully completed the task. Let me review what was done:\n\n1. **Analysis**: The issue was identified in the `construct_instance` function in `django/forms/models.py` where the code tried to access `form[f.name]` without checking if the field exists in the form.\n\n2. **Root Cause**: When a field is not included in the form's fields list but is added to `cleaned_data` in the `clean()` method, accessing `form[f.name]` raises a `KeyError`, preventing the field from being set even though it's in `cleaned_data`.\n\n3. **Fix**: Added a check `f.name in form.fields` before accessing `form[f.name]` to ensure the field exists in the form before checking if its value was omitted from POST data.\n\n4. **Testing**: \n   - Created reproduction scripts that demonstrate the issue\n   - Verified the fix resolves the issue\n   - Ran all 162 model_forms tests - all passed\n   - Tested edge cases including checkboxes and multiple scenarios\n\n5. **Submission**: Created a proper git patch and submitted it using the required command.\n\nThe solution is minimal, focused, and correct. It allows `cleaned_data` to overwrite fields' default values when those fields are not in the form, which is exactly what the PR description requested.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvUKCkgIDhABGAIqQEiTNn+k0BsyX1w/dJoZB2pvOBxZrr0bZU6cUPr5SWWTKwpWwYaUzKNs5JsVMDQWhwxzeyTsenWkZTScnFtQPLgSDMsSmqqBBfAKVGJcLRoMWgJF6760bAKdXGpyIjAPX8vMH8TC0W2KF0ic/+txNpU0qP5Q1zppe2+uvseLL7eg5FF9vHvChTzYaWlM31kq2glizl7ehXM4WQjuq2yNv0OqfZp6oTZQNMDRuURReCDvGhaiMGEB9OWxyA6WahYJ6/CqzjNiqOGiPqlAOJ1zvBiFkAKLweoA1ArhLpZBHHjtIQdgdeU69bqDcACQFaX5VfGg8ItiaFJmVmrBOROSNBeVA2QhBB5upZqQgMfRaBy/xe/pKAGza/W9sHsggM/zyN+JjgOwUyf/Pau87TQEChS4IOaEVYFtIXTvAz3+As9ElbmOUV6eO+DKeQ+R17FlZXJtvvUvWuIVWKnNMu+N0PkXPKQWxd0nxoUXy9dpvOruvD7leTC1bSvs3GYr2091ewC2miUhIzs9MjX2dNQxv35LWtdPoEvB3wUnmCjM9LDjDeg0kBq9TM+kmvEVmLjBWvfVLpKLEh9EPFl01rQ3eOCDCGxYQfYOZgNsPLVJTNYIkVqBRu5lKprubUVAtSllBUBcAM2t1lgqluBZZSqHlM+4vJYOUTwSXBgL9m5ZxX05OClUL/ERuHP4wO6Rvo76EI6m2SUj/MtQVwN8KFasxenMNhzpQylQDX6Ls5pJBeL49aggMHvGCELgBU5GNBI/ZUjtln5T5+a+WxZP6XO5yuSHBPxiVPm0UNKd0dsZws1+iiww4YfVnJBik09xftBhcj3nzMnZV/FaywWYdPSb2HSRfVMB3BpC5AMO3gNKp0fSnnfnTDAK14N/LS2v5JKqNolladpuDDgEdsQJ1kZAkCv7t8DjfgRzKnoAQNP73mJ4RtyRBqrlRGBF0MI1q3uA6IszOlJm4XPyRzMUVNX7eLZfZM0ycbuINtThrPYT5QPQazLK3KbEJImathPS56FFZqScJ8rh7lhGKvIa12l0FGuaAEXIDph+o8r1ngYj5MT9OZ2uaKV8Sno3JfKn1kBVTTUShWvY3Hx9gtTBrK/LXpWU7bBbFbLBoNLZs6qwRSX4wuQmCJPKRpeMTAj0w0P475LmzUnRQxSZ5xBvWVNusDDwTfouMB3rtBXY2MnPoTxGoRVm8ep5s58WPuWuVGtVJ3YII4DkDSvylyvq0G7BknqXoIve9algZnqGWPhq7PsSoHJpvpn3TIEVi5YaC8tZoyiqtIDsfKfYQBZs1Ous2I33+fwmKafiHCJ1zcoO+1xzkTrlsGCxJwW557+RC7SmUxqAEdiXaGt1+K81YVmO3NBRTQWJLDUDlNEhcjvNerX0OzYVY23de6lKYbmeiOfQ89IwYJEqYVHRlbxgD2EJw23jR7euDUmGqApHD0xJEK9+astwGs7GwLmxjfS85jhH8YtshgxSOiVSHsT95u+GAjO6C9Cp5k7RGbpu4Bja85UDnJ+q4qq/TEXLhDA6CJ1+dekIYWfFxyvaIhHI5Lf8ra6HzHvxBVLAFfJPXlyfhX+vN2HfN6Lnz/dxOpuz6cuPC14Frgho9LQf7F07Ee/vV8EMsGEkuGlZAZvOvHHKTzNfWRrEsEH0J9nh6ymEQa+QVrnZfvWSx3W+SXnUCB3pzpRAKv6U7u44bzsNZr7yOwTqs6Qgyhj93oLUF7C9SNs8dAzSq8jZcQhBMDBaxW5VpkKyPBGH6FoSF6BZy/qFef4uKX8mcRoOH5JkSLlUmJffn8jMW+jphzYheck8DXil66h+045bwCQPGfWGH/dHo7VWo3IBbjDQAmu0bIYYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 22938,
+    "completion_tokens": 347,
+    "total_tokens": 23285,
+    "cost": 0.091215,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 22928,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.091215,
+      "upstream_inference_prompt_cost": 0.08601,
+      "upstream_inference_completions_cost": 0.005205
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 321,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

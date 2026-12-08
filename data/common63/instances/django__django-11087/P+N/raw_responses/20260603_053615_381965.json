@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432575-LLrBULE7urQBZBTswL41",
+  "object": "chat.completion",
+  "created": 1780432575,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine what fields are actually accessed during the deletion process more carefully:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue! When Django performs a `.delete()` operation, it needs to collect related objects. The `related_objects()` method creates a QuerySet that fetches ALL fields from the database. However, Django only actually needs:\n\n1. **Primary key** - for deletion\n2. **Parent foreign keys** - for parent cascade deletion\n3. **ALL fields for objects that have pre_delete/post_delete signals** - signals might need access to all fields\n\nThe problem in the PR description is that when fetching related objects, Django fetches all fields including `text_log_error.line` which contains invalid Unicode data. However, this field is not needed for the deletion process itself.\n\nThe fix should be to optimize the `related_objects()` method to only fetch the fields that are actually needed:\n- If the model has pre_delete or post_delete signal listeners, fetch all fields (current behavior)\n- Otherwise, only fetch the primary key and parent foreign keys\n\nLet me look at how to determine what fields are needed:\n1. Primary key - always needed\n2. Foreign keys to parent models - needed for parent deletion (checked via `model._meta.parents`)\n3. All fields - if pre_delete or post_delete signals have listeners\n\nLet me check the structure of related models and how to determine parent fields:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018naRaSSi4RhaS3uxCPsrQN",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -B 5 -A 15 \\\"parent_objs = \\\\[getattr\\\" /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue! When Django performs a `.delete()` operation, it needs to collect related objects. The `related_objects()` method creates a QuerySet that fetches ALL fields from the database. However, Django only actually needs:\n\n1. **Primary key** - for deletion\n2. **Parent foreign keys** - for parent cascade deletion\n3. **ALL fields for objects that have pre_delete/post_delete signals** - signals might need access to all fields\n\nThe problem in the PR description is that when fetching related objects, Django fetches all fields including `text_log_error.line` which contains invalid Unicode data. However, this field is not needed for the deletion process itself.\n\nThe fix should be to optimize the `related_objects()` method to only fetch the fields that are actually needed:\n- If the model has pre_delete or post_delete signal listeners, fetch all fields (current behavior)\n- Otherwise, only fetch the primary key and parent foreign keys\n\nLet me look at how to determine what fields are needed:\n1. Primary key - always needed\n2. Foreign keys to parent models - needed for parent deletion (checked via `model._meta.parents`)\n3. All fields - if pre_delete or post_delete signals have listeners\n\nLet me check the structure of related models and how to determine parent fields:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eq0LCkgIDhABGAIqQEYfgfQH/ho+V94Ckf5DSTLAvbCRrFA3X74Xt4KI6whiKp37OLIBrtBjV92EOlKDmcdQo5dAnZebjqKyhSqV97gSDCqqsJUMtYm/HEUbwxoMlFoBQ7ZAD4w6aLk8IjBLs5/taZcnwh5ouR4J3ZKFOjS14GDA5CT8N4BU/S3VlgtA9RzFK4ZY1u+bJtsPMhUqkgoFhzlD5HHOT87ge9wveh9eMipv6SUdOmiZskgfhzpFZQVwLnoKhBnjwazNS0NQh05GFfViLPYzY9d57qn2XSe22vkWZYQ+QRgvp1hjohUjFQk1WHIwikgyXaKTWGbNr03fdLZLA/zAs9i+hG+YH7AYxtldhZ9zp3KsMsNt7bqTKsYuLxyP/3EeZR7C2FyVGYV8DF3hN+r9CLTHtWLVXFeLRDW4clcgFwTzNPMDKq4amcGOxm46vF2escwcXcKxc0H/W6DWSOum7ykQRKcRHzYWnRN/TOL/0099TrDzlPPvYOer3jdHMm10Q/x7X5mpjAdPnMBGJ7duFwDyLi5BHAmurYGPXpuIQO3e/OgZuJJWKEbyLWMQOTmi0qtb62JsPJv5sz+EC9sfHbs2iJOvDysXGhMBb0d7dOT8owAdciJwYLqS/V5ibJzgXbdMJMRATNv+HGNe5Y5y9MxruOPYsJFEjBHAIvxPO0ryUy/xtdcGSkjFmDxcnzZOeb3w6mrPv7gE7zCh6g805heJhu59a3DKBvrDuKODnDGCPZLCdKSVCoeh70+OzPBi4bfr7pTL26jYka5JQarxM0aNKfZAXxyQvWNDmTlLNtAFNwNOPFXR/Hz+5yFDB09YGN90/HdsuCCrR9Q3R5dmIQyP6EIsUntBsIcHaaLG5diXiCh++WOpVh7LJ2DMFYbEFcCJg+k8JuijloBNdglAnXCaG0R/PGwGCgJ6Hxcb+sk0wa97Yq5rMKvv9XYULjTr/Fikm2YiCuOelBjx/k0cm3B85+R0dBpkL9r8Yu/Ap0/x0WlqLSqUwg6+Q3rFKM+WCU6wkhTKbIsIMGJT3tkZxUbmoUhowjrEcV1dMBV9yQ9zj+3FOFHEQAYQnVhOCEEG6c3NCNLkMNK7dZFUwLmvYmb9PfVRiY7igxgCOeIKa6b7U9DQdfmi+hd+hcpgRX/2meRXOR6V4KljjpLl5Hg3tZ18iYIpkW3Qv2NVfLWOrmvaB9DOP01TtECKFByYisfJZ0ImLGaMGjRhp8buhaVhtW/VjfjmH10BC9rWeEJXC7ZiE54Iv6DgOnZBpqN83tP8Lee2ckS31jICGJkxHgF1n0u4nBU+xakTja3+wVMoLLtEnipB8ffXivP3ByCpbVl6m8xo/YKsfGvV8EOYCdLuIHZkfDYfH0EQSKo262WTvzEoF/G7YINCvOqmlGLzw4et0x1BShTSRGsFFdritp40rD4tuyY9MJ1xJ6Zl2jPVIGLSB1dmbRa9a7ALmHR863fe2/7EVp5xo6Dd1R+qI9sgrTQYc78XsfMJpnC1Qwzomboxse2GYMF7abbUTOENS1czeikSf7F2pP/3Y67CX+VPZZK9njpIywg4Ua9bNhM+xo31kNhdx45h1QT+Y3ibWGhTeZXqImZ6kDKIzATzdcspcOlnCtaQcnAqBpsEKeeP6zPVLCJ/vYQ8iDbmCtHuUqxihrX5rB2d0mjZsFkp2+UXYofuyu13LSJqIYIG+hF3qlRItijDnzCO7S+zIOD9c4UpGeFkUeWY2lxuE1MZBPmOMh86ujeQWsJesGziI/3qfLkZvZIgeTZsPj0jzupgd8XJ/ri2V75otAaldoH0EP1q/vyeVlVhJ8la9t7Y7MwfCz2F9pf0dZH59dcBoIiLbfUWPZjryE3GLfZuS3P8KCaBH95BgPYgFgSm2TdD3/Htes9uK/KyZzgIB7xPZcHZAIGe1MJ6v841QsHWKhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12918,
+    "completion_tokens": 397,
+    "total_tokens": 13315,
+    "cost": 0.05439,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12908,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05439,
+      "upstream_inference_prompt_cost": 0.048435,
+      "upstream_inference_completions_cost": 0.005955
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 336,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780435777-fzR1f4vp0irBdbeumwMh",
+  "object": "chat.completion",
+  "created": 1780435777,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the problem. The issue is in the `CheckboxInput.get_context()` method which modifies the `attrs` dictionary in-place. When `SplitArrayWidget.get_context()` reuses the `final_attrs` dictionary across loop iterations, once a checkbox is checked (attrs['checked'] = True), this persists for all subsequent checkboxes.\n\nLet me first create a reproduction script to verify the issue:",
+        "refusal": null,
+        "reasoning": "Now I see the issue. In the `SplitArrayWidget.get_context()` method in `/testbed/django/contrib/postgres/forms/array.py`, line 149, there's a loop that creates subwidgets:\n\n```python\nfinal_attrs = self.build_attrs(attrs)\nid_ = final_attrs.get('id')\nfor i in range(max(len(value), self.size)):\n    try:\n        widget_value = value[i]\n    except IndexError:\n        widget_value = None\n    if id_:\n        final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}\n    context['widget']['subwidgets'].append(\n        self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']\n    )\n```\n\nThe problem is that `final_attrs` dictionary is being reused across loop iterations. When `CheckboxInput.get_context()` is called and the value is True, it modifies `final_attrs` by setting `attrs['checked'] = True`. This modified dict is then used for all subsequent loop iterations.\n\nThe issue is in the CheckboxInput widget's get_context() method which modifies the `attrs` dict passed to it. According to the PR description, this is the only widget that modifies the attrs dict.\n\nThe fix could be in either place:\n1. In `CheckboxInput.get_context()`, we could create a copy of attrs before modifying it\n2. In `SplitArrayWidget.get_context()`, we could pass a copy of final_attrs to each subwidget\n\nLooking at Django's design philosophy, it seems like widgets should not modify the `attrs` dict passed to them. So the proper fix should be in `CheckboxInput.get_context()` to create a copy of attrs before modifying it.\n\nLet me first create a reproduction script to verify the issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_0138cu9hYdVdJ9jysK8rfvgw",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\n\\\"\\\"\\\"\\nReproduction script for SplitArrayField with BooleanField issue.\\n\\\"\\\"\\\"\\n\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.postgres',\\n        ],\\n        USE_TZ=True,\\n    )\\n    django.setup()\\n\\nfrom django import forms\\nfrom django.contrib.postgres.forms import SplitArrayField\\n\\n# Create a form with SplitArrayField of BooleanField\\nclass TestForm(forms.Form):\\n    bool_array = SplitArrayField(\\n        forms.BooleanField(required=False),\\n        size=5,\\n        required=False\\n    )\\n\\n# Test with data: [False, True, False, True, False]\\nform = TestForm(initial={'bool_array': [False, True, False, True, False]})\\n\\n# Get the widget context\\nwidget = form.fields['bool_array'].widget\\ncontext = widget.get_context('bool_array', [False, True, False, True, False], {})\\n\\n# Check which checkboxes are checked\\nprint(\\\"Testing with [False, True, False, True, False]:\\\")\\nfor i, subwidget in enumerate(context['widget']['subwidgets']):\\n    checked = subwidget.get('attrs', {}).get('checked', False)\\n    print(f\\\"  Widget {i}: checked = {checked}\\\")\\n    \\n# Expected: [False, True, False, True, False]\\n# Actual (buggy): [False, True, True, True, True] (all widgets after first True are checked)\\n\\n# Verify the issue\\nexpected = [False, True, False, True, False]\\nactual = [subwidget.get('attrs', {}).get('checked', False) for subwidget in context['widget']['subwidgets']]\\n\\nprint(f\\\"\\\\nExpected: {expected}\\\")\\nprint(f\\\"Actual:   {actual}\\\")\\n\\nif expected == actual:\\n    print(\\\"\\\\n✓ Test PASSED - No issue detected\\\")\\nelse:\\n    print(\\\"\\\\n✗ Test FAILED - Issue reproduced!\\\")\\n    print(\\\"After first True value, all subsequent checkboxes are checked.\\\")\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I see the issue. In the `SplitArrayWidget.get_context()` method in `/testbed/django/contrib/postgres/forms/array.py`, line 149, there's a loop that creates subwidgets:\n\n```python\nfinal_attrs = self.build_attrs(attrs)\nid_ = final_attrs.get('id')\nfor i in range(max(len(value), self.size)):\n    try:\n        widget_value = value[i]\n    except IndexError:\n        widget_value = None\n    if id_:\n        final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}\n    context['widget']['subwidgets'].append(\n        self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']\n    )\n```\n\nThe problem is that `final_attrs` dictionary is being reused across loop iterations. When `CheckboxInput.get_context()` is called and the value is True, it modifies `final_attrs` by setting `attrs['checked'] = True`. This modified dict is then used for all subsequent loop iterations.\n\nThe issue is in the CheckboxInput widget's get_context() method which modifies the `attrs` dict passed to it. According to the PR description, this is the only widget that modifies the attrs dict.\n\nThe fix could be in either place:\n1. In `CheckboxInput.get_context()`, we could create a copy of attrs before modifying it\n2. In `SplitArrayWidget.get_context()`, we could pass a copy of final_attrs to each subwidget\n\nLooking at Django's design philosophy, it seems like widgets should not modify the `attrs` dict passed to them. So the proper fix should be in `CheckboxInput.get_context()` to create a copy of attrs before modifying it.\n\nLet me first create a reproduction script to verify the issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6163,
+    "completion_tokens": 1209,
+    "total_tokens": 7372,
+    "cost": 0.04123875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6153,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04123875,
+      "upstream_inference_prompt_cost": 0.02310375,
+      "upstream_inference_completions_cost": 0.018135
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 418,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

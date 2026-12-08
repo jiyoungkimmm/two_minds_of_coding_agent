@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432538-bw33goVN3xWTWTWKM9xg",
+  "object": "chat.completion",
+  "created": 1780432538,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check what fields are accessed during the deletion process more comprehensively:",
+        "refusal": null,
+        "reasoning": "Looking at the code, I can see that during deletion:\n\n1. In the `add()` method, objects are just added to the set, checking for identity/equality\n2. In the `collect()` method:\n   - For parent models, `getattr(obj, ptr.name)` is used to get the parent object (line around 195)\n   - For related objects, the primary key is used to filter\n3. In the `delete()` method:\n   - `obj.pk` is accessed for batch deletion (lines 300, 310)\n   - Objects are accessed for signals (`instance=obj`)\n\nThe issue in the PR is that when `related_objects()` is called, it returns a QuerySet that fetches all fields from the database. Later when evaluating this QuerySet (e.g., in the boolean check `elif sub_objs:` at line 223), Django fetches all fields even though only the primary key and foreign key fields are needed.\n\nLooking at line 231-234:\n```python\ndef related_objects(self, related, objs):\n    \"\"\"\n    Get a QuerySet of objects related to `objs` via the relation `related`.\n    \"\"\"\n    return related.related_model._base_manager.using(self.using).filter(\n        **{\"%s__in\" % related.field.name: objs}\n    )\n```\n\nThis returns a full queryset. When evaluated, it fetches all fields. However, we only need:\n1. The primary key (for deletion)\n2. Any foreign key fields pointing to parent models (for cascading to parents)\n\nLet me check what fields are needed:\n- Primary key: used in `delete()` method to build the batch delete\n- Parent foreign keys: used to get parent instances in `collect()` method when `keep_parents=False`\n\nSo the fix should be to use `.only()` or `.values_list()` to fetch only the required fields. However, we need actual model instances (not just values) because:\n\n\n- They're stored in sets (need hash/equality)\n- Pre/post delete signals need instances\n- Parent relationship traversal needs instances\n\nSo we should use `.only()` with the minimal set of required fields. The primary key is always needed, plus any parent foreign key fields when `keep_parents=False`. For field updates like SET_NULL, the foreign key field itself is also required. I should create a test to reproduce the issue first.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UURVYCCqBD2Jp8u4bXdF8Q",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 10 \\\"for ptr in concrete_model._meta.parents\\\" /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Looking at the code, I can see that during deletion:\n\n1. In the `add()` method, objects are just added to the set, checking for identity/equality\n2. In the `collect()` method:\n   - For parent models, `getattr(obj, ptr.name)` is used to get the parent object (line around 195)\n   - For related objects, the primary key is used to filter\n3. In the `delete()` method:\n   - `obj.pk` is accessed for batch deletion (lines 300, 310)\n   - Objects are accessed for signals (`instance=obj`)\n\nThe issue in the PR is that when `related_objects()` is called, it returns a QuerySet that fetches all fields from the database. Later when evaluating this QuerySet (e.g., in the boolean check `elif sub_objs:` at line 223), Django fetches all fields even though only the primary key and foreign key fields are needed.\n\nLooking at line 231-234:\n```python\ndef related_objects(self, related, objs):\n    \"\"\"\n    Get a QuerySet of objects related to `objs` via the relation `related`.\n    \"\"\"\n    return related.related_model._base_manager.using(self.using).filter(\n        **{\"%s__in\" % related.field.name: objs}\n    )\n```\n\nThis returns a full queryset. When evaluated, it fetches all fields. However, we only need:\n1. The primary key (for deletion)\n2. Any foreign key fields pointing to parent models (for cascading to parents)\n\nLet me check what fields are needed:\n- Primary key: used in `delete()` method to build the batch delete\n- Parent foreign keys: used to get parent instances in `collect()` method when `keep_parents=False`\n\nSo the fix should be to use `.only()` or `.values_list()` to fetch only the required fields. However, we need actual model instances (not just values) because:\n\n\n- They're stored in sets (need hash/equality)\n- Pre/post delete signals need instances\n- Parent relationship traversal needs instances\n\nSo we should use `.only()` with the minimal set of required fields. The primary key is always needed, plus any parent foreign key fields when `keep_parents=False`. For field updates like SET_NULL, the foreign key field itself is also required. I should create a test to reproduce the issue first.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11721,
+    "completion_tokens": 676,
+    "total_tokens": 12397,
+    "cost": 0.05408625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11711,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05408625,
+      "upstream_inference_prompt_cost": 0.04394625,
+      "upstream_inference_completions_cost": 0.01014
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 556,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

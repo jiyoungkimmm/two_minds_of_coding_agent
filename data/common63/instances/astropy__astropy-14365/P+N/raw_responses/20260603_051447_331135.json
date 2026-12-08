@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431287-4h2Y2dKYHOvv1w4u0ZNM",
+  "object": "chat.completion",
+  "created": 1780431287,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test that doesn't require the full astropy import:",
+        "refusal": null,
+        "reasoning": "It seems there's a version mismatch issue with numpy. Let me try a simpler test that directly tests the regex pattern without importing the whole astropy module.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_019xQjPBSyr894xaLdAoStXL",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_regex_only.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Test the regex pattern directly\\\"\\\"\\\"\\nimport re\\n\\n# The old pattern (case-sensitive)\\nold_command_re = r\\\"READ [TS]ERR(\\\\s+[0-9]+)+\\\"\\n\\n# The new pattern (case-insensitive)\\nnew_command_re = r\\\"(?i)READ [TS]ERR(\\\\s+[0-9]+)+\\\"\\n\\nprint(\\\"Testing old pattern (case-sensitive):\\\")\\nprint(\\\"-\\\" * 50)\\nold_pattern = re.compile(old_command_re)\\ntest_strings = [\\n    \\\"READ SERR 1 2\\\",\\n    \\\"read serr 1 2\\\",\\n    \\\"Read Serr 1 2\\\",\\n    \\\"READ TERR 1 2 3\\\",\\n    \\\"read terr 1 2 3\\\",\\n]\\n\\nfor s in test_strings:\\n    match = old_pattern.search(s)\\n    print(f\\\"  {s:25s} -> {'MATCH' if match else 'NO MATCH'}\\\")\\n\\nprint(\\\"\\\\nTesting new pattern (case-insensitive):\\\")\\nprint(\\\"-\\\" * 50)\\nnew_pattern = re.compile(new_command_re)\\nfor s in test_strings:\\n    match = new_pattern.search(s)\\n    print(f\\\"  {s:25s} -> {'MATCH' if match else 'NO MATCH'}\\\")\\n\\n# Verify that new pattern works\\nprint(\\\"\\\\nVerification:\\\")\\nprint(\\\"-\\\" * 50)\\nall_pass = True\\nfor s in test_strings:\\n    match = new_pattern.search(s)\\n    if match:\\n        print(f\\\"✓ PASS: '{s}'\\\")\\n    else:\\n        print(f\\\"✗ FAIL: '{s}'\\\")\\n        all_pass = False\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 50)\\nif all_pass:\\n    print(\\\"ALL REGEX TESTS PASSED ✓\\\")\\nelse:\\n    print(\\\"SOME REGEX TESTS FAILED ✗\\\")\\nprint(\\\"=\\\" * 50)\\nEOF\\npython /testbed/test_regex_only.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "It seems there's a version mismatch issue with numpy. Let me try a simpler test that directly tests the regex pattern without importing the whole astropy module.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EswCCkgIDhABGAIqQC12zbi+lA5EXC6vw1yYhLmnvK7qPMkl75KaFstIcG9B5l/AdYleXgQpZCSTyzNX5YMwdWCp/XuboBY2kJp8KhgSDODVTXE+S3gCSAB9EBoMQ/1TIgx0p3pGv9h5IjApys0OHJcpF2uXtQysSFCLeXiavW5SpOQ9HL/sgj9KixaoaEEqSIOJDkjKw9F586UqsQF45T0mdnCpalVOqoyfcmgx7tWDhQGoaAvJy4COLY/f/Mu0BQGxlM90mQ7r8+Xg0do0FIJoqHIOD4JrfXOqpOt1vHS6o7X7I5TBxp2rLjJTnZ1Au5OpNmmRjg/QuSE21q8bWUW4MXmtSfWwRTXRtvlLIH6/gnA/gtFmilOlj/tHWstYP8D10cGreu4TQORp+vh8w5FLE/WVeS4fQOkUfF2/Pf6aKg356vQm0rd624UDFJsYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15163,
+    "completion_tokens": 637,
+    "total_tokens": 15800,
+    "cost": 0.06640875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15153,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06640875,
+      "upstream_inference_prompt_cost": 0.05685375,
+      "upstream_inference_completions_cost": 0.009555
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 41,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

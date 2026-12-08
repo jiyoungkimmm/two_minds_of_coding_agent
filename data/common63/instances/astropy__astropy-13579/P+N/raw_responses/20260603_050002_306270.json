@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780430402-LrLSXnzfGDif6T6jzg8t",
+  "object": "chat.completion",
+  "created": 1780430402,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me explore the WCS API directory and reproduce the issue first.",
+        "refusal": null,
+        "reasoning": "Let me explore the wcsapi directory since that's where the SlicedLowLevelWCS is likely located.\n\nFrom the find command, I can see there's a file:\n- /testbed/astropy/wcs/wcsapi/sliced_low_level_wcs.py\n\nThis is likely where the issue is. Let me first reproduce the issue, then look at the code to understand what's happening.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01PEP4qw2PCVP4zXfakCypE1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/astropy/wcs/wcsapi/\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_011sxDNkUvmKffqKUbaVJMb6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/reproduce_issue.py << 'EOF'\\nimport numpy as np\\nimport astropy.wcs\\nfrom astropy.coordinates import SkyCoord\\nimport astropy.units as u\\n\\nnx = 100\\nny = 25\\nnz = 2\\nwcs_header = {\\n    'WCSAXES': 3,\\n    'CRPIX1': (nx + 1)/2,\\n    'CRPIX2': (ny + 1)/2,\\n    'CRPIX3': 1.0,\\n    'PC1_1': 0.0,\\n    'PC1_2': -1.0,\\n    'PC1_3': 0.0,\\n    'PC2_1': 1.0,\\n    'PC2_2': 0.0,\\n    'PC2_3': -1.0,\\n    'CDELT1': 5,\\n    'CDELT2': 5,\\n    'CDELT3': 0.055,\\n    'CUNIT1': 'arcsec',\\n    'CUNIT2': 'arcsec',\\n    'CUNIT3': 'Angstrom',\\n    'CTYPE1': 'HPLN-TAN',\\n    'CTYPE2': 'HPLT-TAN',\\n    'CTYPE3': 'WAVE',\\n    'CRVAL1': 0.0,\\n    'CRVAL2': 0.0,\\n    'CRVAL3': 1.05,\\n}\\nfits_wcs = astropy.wcs.WCS(header=wcs_header)\\n\\n# Test with full WCS\\npt = SkyCoord(Tx=0*u.arcsec, Ty=0*u.arcsec, frame=astropy.wcs.utils.wcs_to_celestial_frame(fits_wcs))\\nprint(\\\"Full WCS world_to_pixel:\\\")\\nresult_full = fits_wcs.world_to_pixel(pt, 1.05*u.angstrom)\\nprint(result_full)\\nprint()\\n\\n# Test with sliced WCS\\nll_sliced_wcs = astropy.wcs.wcsapi.SlicedLowLevelWCS(fits_wcs, 0)\\nhl_sliced_wcs = astropy.wcs.wcsapi.HighLevelWCSWrapper(ll_sliced_wcs)\\nprint(\\\"Sliced WCS world_to_pixel:\\\")\\nresult_sliced = hl_sliced_wcs.world_to_pixel(pt)\\nprint(result_sliced)\\nprint()\\n\\n# Test pixel_to_world operations\\npx, py, pz = result_full\\nprint(\\\"Full WCS pixel_to_world:\\\")\\nprint(fits_wcs.pixel_to_world(px, py, pz))\\nprint()\\n\\nprint(\\\"Sliced WCS pixel_to_world:\\\")\\nprint(hl_sliced_wcs.pixel_to_world(px, py))\\nEOF\\npython /tmp/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me explore the wcsapi directory since that's where the SlicedLowLevelWCS is likely located.\n\nFrom the find command, I can see there's a file:\n- /testbed/astropy/wcs/wcsapi/sliced_low_level_wcs.py\n\nThis is likely where the issue is. Let me first reproduce the issue, then look at the code to understand what's happening.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eu0DCkgIDhABGAIqQGYYo3jqDMH398yToho4FSBmroXV50mfxGoxnPb/FDQ2kK38qWXmP9nA66WOxEDLB2UKJm2MOT6CQsEsNE2THRASDM6k3ZPN+DkjzvK6qBoMdFu/6Oa1bHOte786IjDjQ1+EpKXMV5jOnfF++HklJKmlepzU15RWMDVdMnnvTo5JdnRwJe75ls1EaJEjulEq0gLMAAj5M2MwLTBmpIWBO2DZ3tXUdSp73WQrIE3NYSPIxgmqfOer18aJ0o8fYGmO5SSfxHTHYhdc/d4/zxrw9cRiBI6yqtprR9IZRBicY5sSijIUNrQj6kggQuvlquYEgOfefVrvBQhCgGnK5jh56ihCF4Vu0r8TK+2lNdne6W5TJ7EYlH3eW+6UvNt3Qt4XWO7ekKKD09zBa/Xuz11alTbCem5RB4QlEV0j5+WWPuikpeQphMIOnHvXQkX+S7xyRAj7WgResk8dMfrbrBmLIg4bLCKJ+/Alau+nINgxx/hAQTQ1KYi6upKW2hDmpj8xOLtLzsMQW6jeneRHn/CexNlC1Tag5vNk++3KQebMyNHpE8yCDlf4Gix+hEOWdyN/U65VhxFRr7Q0FLm5Gj9QdobJYpmNVsJ5LzW+Tu1MesNJvqVX9mkECaMr52SzWmUpvp8rUhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4117,
+    "completion_tokens": 961,
+    "total_tokens": 5078,
+    "cost": 0.02984625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4107,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02984625,
+      "upstream_inference_prompt_cost": 0.01543125,
+      "upstream_inference_completions_cost": 0.014415
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 85,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

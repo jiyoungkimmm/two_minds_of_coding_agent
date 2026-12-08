@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432170-SqLM3pfSvSLq6EfjBSaz",
+  "object": "chat.completion",
+  "created": 1780432170,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the relevant files to understand how file uploads and permissions are currently handled.",
+        "refusal": null,
+        "reasoning": "Let me understand the issue:\n1. The problem is that when files are uploaded to Django, the file permissions can be inconsistent depending on whether a MemoryUploadedFile or TemporaryUploadedFile is used\n2. TemporaryUploadedFile uses tempfile.NamedTemporaryFile which creates files with 0o600 permissions\n3. When these files are moved via os.rename, the restrictive permissions are preserved\n4. The PR wants to set a default FILE_UPLOAD_PERMISSION to 0o644\n\nLet me examine the relevant files to understand the current implementation.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Epk6Ks1AKpMVJvh2MBGjYF",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/conf/global_settings.py | grep -A 5 -B 5 \\\"FILE_UPLOAD_PERMISSION\\\"\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01E62MJhWjbPKtVw4zYBWKsT",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/core/files/storage.py | grep -A 10 -B 10 \\\"FILE_UPLOAD_PERMISSION\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue:\n1. The problem is that when files are uploaded to Django, the file permissions can be inconsistent depending on whether a MemoryUploadedFile or TemporaryUploadedFile is used\n2. TemporaryUploadedFile uses tempfile.NamedTemporaryFile which creates files with 0o600 permissions\n3. When these files are moved via os.rename, the restrictive permissions are preserved\n4. The PR wants to set a default FILE_UPLOAD_PERMISSION to 0o644\n\nLet me examine the relevant files to understand the current implementation.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErwFCkgIDhABGAIqQNxOGID7bixUDbg2A3Nv/1bW1cKEevZ/TuzdFIumrJMLbQtoT/sGexRzxc1sraIM3jfwWf5gBZYUultw+FfDwFASDIS80CNYYt/oFOo/iRoM/UbMTxvnABYDSq/6IjDu5BOx+mT6YD7RGyZoI8uXCtvAbvt41r4up+QFSYqtWm1EHgP/p6C8b7o3JxvhivkqoQQN5U1OFstk33D2kusfcyj2PwOFeygbQ5EuPfbpAUs+rBSfSUmah+m7+pzm5cSU/of9lKRcQ9tSGFUBN7h9FVfEKkuSP/Ylcp90x0xPXvLtLwffLvXa8qbn+kcB4q0185FUG1aMqeEV5GbIY1XLBxhCozDKDzZHxjZVCvFO44jAyG8mYQGTrVMhTD2jSJ7GgKBI9W0iz4dYmJy52FD6Zr0OJ3uvJkT6A5TWWH4qCY2nUOpuPGpaBK0erSAyPa7J1mwymEqIm3OqtjUbNaXuJJaEADWAHsHZDxAKJuwJ/bQACTUDiTshlin8prw1PsKUT0fxrIt7vwbz4Riw4kynphYx7oL9IJ30QZrqNm0TypPT4ouetK9h/5Sb5F/kzEetAuK6xy+MSHR09q92BVOZm51Q9bJEfyFREgrR76cIyQou5uwoJsPyl6wV5KFLVwOwULGWNGoho1wTV9zkl3vJMj4gYtRam+OEXdzJqumOeya5w/J20d/NRw+ZoKAGKbcCqJ9ZxBHMPc4YFgEhbW/7+xg4yz3PbIwZOm+7gJ3ZmpKKlOC5SCR069AzxL0sYbG6FdizDSTQZum/3YsQOXJSQkt6BD0wQzwWUHtT6g/RV9yBONPHJNSBVTBgncl6pVy5UF4FuMapH3h8IbDsIi/Y1VfpIfTSMc7R2mXd+WjqmdIuOY06qGLGvZvytCC1k4ZDAj5ym5y5157MopjaKer3vHRSbBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2296,
+    "completion_tokens": 314,
+    "total_tokens": 2610,
+    "cost": 0.0133125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2286,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0133125,
+      "upstream_inference_prompt_cost": 0.0086025,
+      "upstream_inference_completions_cost": 0.00471
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 138,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433038-iSPXnvlJAIqzpT0eruLh",
+  "object": "chat.completion",
+  "created": 1780433038,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me simplify the test:",
+        "refusal": null,
+        "reasoning": "The mock is interfering with Django's imports. Let me simplify the test by directly importing and testing just the relevant methods without mocking Django's entire structure.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RWu6DNJhnZJ3tHZSKNWfJK",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_timezone_fix.py << 'EOF'\\n\\\"\\\"\\\"\\nTest the timezone fix for MySQL and Oracle operations\\n\\\"\\\"\\\"\\n\\n# Create a minimal mock for settings\\nclass MockSettings:\\n    USE_TZ = True\\n    TIME_ZONE = 'UTC'\\n\\nclass MockConnection:\\n    def __init__(self, tz):\\n        self.settings_dict = {'TIME_ZONE': tz}\\n    \\n    @property\\n    def timezone_name(self):\\n        if self.settings_dict.get('TIME_ZONE') is None:\\n            return 'UTC'\\n        return self.settings_dict['TIME_ZONE']\\n\\n# Test the MySQL _convert_field_to_tz directly\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Patch settings before importing\\nfrom unittest.mock import MagicMock\\nimport django.conf\\ndjango.conf.settings = MockSettings()\\n\\nfrom django.db.backends.mysql.operations import DatabaseOperations as MySQLOps\\nfrom django.db.backends.oracle.operations import DatabaseOperations as OracleOps\\n\\nprint(\\\"=\\\" * 70)\\nprint(\\\"Testing MySQL Operations\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Test Case 1: Database TZ = Europe/Paris, Target TZ = Europe/Paris\\nconn1 = MockConnection('Europe/Paris')\\nmysql_ops1 = MySQLOps(conn1)\\nresult1 = mysql_ops1._convert_field_to_tz('my_field', 'Europe/Paris')\\nprint(\\\"\\\\nTest 1: Database TZ='Europe/Paris', Target TZ='Europe/Paris'\\\")\\nprint(f\\\"  Result: {result1}\\\")\\nprint(f\\\"  Expected: CONVERT_TZ(my_field, 'Europe/Paris', 'Europe/Paris')\\\")\\nassert result1 == \\\"CONVERT_TZ(my_field, 'Europe/Paris', 'Europe/Paris')\\\", f\\\"FAIL: {result1}\\\"\\nprint(\\\"  ✓ PASS\\\")\\n\\n# Test Case 2: Database TZ = UTC, Target TZ = Europe/Paris  \\nconn2 = MockConnection(None)  # None means UTC\\nmysql_ops2 = MySQLOps(conn2)\\nresult2 = mysql_ops2._convert_field_to_tz('my_field', 'Europe/Paris')\\nprint(\\\"\\\\nTest 2: Database TZ=None (UTC), Target TZ='Europe/Paris'\\\")\\nprint(f\\\"  Result: {result2}\\\")\\nprint(f\\\"  Expected: CONVERT_TZ(my_field, 'UTC', 'Europe/Paris')\\\")\\nassert result2 == \\\"CONVERT_TZ(my_field, 'UTC', 'Europe/Paris')\\\", f\\\"FAIL: {result2}\\\"\\nprint(\\\"  ✓ PASS\\\")\\n\\n# Test Case 3: Database TZ = America/New_York, Target TZ = Europe/Paris\\nconn3 = MockConnection('America/New_York')\\nmysql_ops3 = MySQLOps(conn3)\\nresult3 = mysql_ops3._convert_field_to_tz('my_field', 'Europe/Paris')\\nprint(\\\"\\\\nTest 3: Database TZ='America/New_York', Target TZ='Europe/Paris'\\\")\\nprint(f\\\"  Result: {result3}\\\")\\nprint(f\\\"  Expected: CONVERT_TZ(my_field, 'America/New_York', 'Europe/Paris')\\\")\\nassert result3 == \\\"CONVERT_TZ(my_field, 'America/New_York', 'Europe/Paris')\\\", f\\\"FAIL: {result3}\\\"\\nprint(\\\"  ✓ PASS\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Testing Oracle Operations\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Test Case 1: Database TZ = Europe/Paris, Target TZ = Europe/Paris\\nconn1 = MockConnection('Europe/Paris')\\noracle_ops1 = OracleOps(conn1)\\nresult1 = oracle_ops1._convert_field_to_tz('my_field', 'Europe/Paris')\\nprint(\\\"\\\\nTest 1: Database TZ='Europe/Paris', Target TZ='Europe/Paris'\\\")\\nprint(f\\\"  Result: {result1}\\\")\\nprint(f\\\"  Expected: CAST((FROM_TZ(my_field, 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS TIMESTAMP)\\\")\\nexpected1 = \\\"CAST((FROM_TZ(my_field, 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS TIMESTAMP)\\\"\\nassert result1 == expected1, f\\\"FAIL: {result1}\\\"\\nprint(\\\"  ✓ PASS\\\")\\n\\n# Test Case 2: Database TZ = UTC, Target TZ = Europe/Paris\\nconn2 = MockConnection(None)  # None means UTC\\noracle_ops2 = OracleOps(conn2)\\nresult2 = oracle_ops2._convert_field_to_tz('my_field', 'Europe/Paris')\\nprint(\\\"\\\\nTest 2: Database TZ=None (UTC), Target TZ='Europe/Paris'\\\")\\nprint(f\\\"  Result: {result2}\\\")\\nprint(f\\\"  Expected: CAST((FROM_TZ(my_field, 'UTC') AT TIME ZONE 'Europe/Paris') AS TIMESTAMP)\\\")\\nexpected2 = \\\"CAST((FROM_TZ(my_field, 'UTC') AT TIME ZONE 'Europe/Paris') AS TIMESTAMP)\\\"\\nassert result2 == expected2, f\\\"FAIL: {result2}\\\"\\nprint(\\\"  ✓ PASS\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"All tests passed! ✓\\\")\\nprint(\\\"=\\\" * 70)\\nEOF\\npython /testbed/test_timezone_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The mock is interfering with Django's imports. Let me simplify the test by directly importing and testing just the relevant methods without mocking Django's entire structure.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtkCCkgIDhABGAIqQDcsLslCHedjuxfr1hem84xOptx++PLUJpa3oS9oybVGF/JgX4kfO0lL9KygN2DccWBlqdH63kg+Q69GCOQUIdYSDGY71XgFOuMzZBOjgRoMOQP2twi8Nn/ZJ2a7IjBS48z+kMXF/fDYeUAIZuW5mzA+0h6adgZSVIydhLXcSzvhqzMhRjJ3LB9iwN99+fMqvgHpKdQ2lrgxT8gFfnvMLpR3OGFo1Qsl2SWBNNIvjo72OdBLzz8jVNtOwwrrGve0TxeuTUau2G/qDRRnFb/Mjzj+jHLpHv0SZKaJHm/PH2HWGIweXQ+eyKUfQq5bceGDW2hmn9WYsWoOvL5xreG5ZMYLlhwI8hAccB+EYvoRMyyTJgg4TdHRmoD+QDyW0ewf7O7Vll/ir2OeegBgJ2PQctNKDIzmnzWCTufG5bdaftacdD6RzODIrgcA7v30vuuCGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 27799,
+    "completion_tokens": 1492,
+    "total_tokens": 29291,
+    "cost": 0.12661875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 27789,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.12661875,
+      "upstream_inference_prompt_cost": 0.10423875,
+      "upstream_inference_completions_cost": 0.02238
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 44,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

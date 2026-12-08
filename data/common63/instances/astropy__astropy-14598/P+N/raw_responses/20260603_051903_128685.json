@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780431543-OZjULpvIFXVcJDyzD5iF",
+  "object": "chat.completion",
+  "created": 1780431543,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix this issue with double single-quote management in FITS Cards. Let me start by exploring the codebase and understanding the problem.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the problem described in the PR:\n\n1. There's an issue with double single-quotes ('') in FITS Card values\n2. When a card is created with a value containing '' (which represents a null/empty string in FITS format), and then converted to string and parsed back using `Card.fromstring()`, sometimes the '' becomes just ' (single quote)\n3. This happens at specific lengths of the string (around 65-69 characters for strings ending with '', and at different lengths when '' is embedded in the middle)\n\nThis seems to be a bug in the string handling for FITS cards, likely related to how the card value is serialized and then parsed back.\n\nLet me start by:\n1. Understanding the structure of the astropy code related to FITS cards\n2. Reproducing the issue\n3. Finding the relevant code that handles card parsing\n4. Fixing the issue\n5. Testing the fix\n\nLet me begin by exploring the codebase.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UjQdpGrf3NzviHso9kC8BV",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.py\\\" -path \\\"*/fits/*\\\" | grep -E \\\"(card|fits)\\\" | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01J4UTdHMWKu6FZnTL6TjqgB",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the problem described in the PR:\n\n1. There's an issue with double single-quotes ('') in FITS Card values\n2. When a card is created with a value containing '' (which represents a null/empty string in FITS format), and then converted to string and parsed back using `Card.fromstring()`, sometimes the '' becomes just ' (single quote)\n3. This happens at specific lengths of the string (around 65-69 characters for strings ending with '', and at different lengths when '' is embedded in the middle)\n\nThis seems to be a bug in the string handling for FITS cards, likely related to how the card value is serialized and then parsed back.\n\nLet me start by:\n1. Understanding the structure of the astropy code related to FITS cards\n2. Reproducing the issue\n3. Finding the relevant code that handles card parsing\n4. Fixing the issue\n5. Testing the fix\n\nLet me begin by exploring the codebase.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErQICkgIDhABGAIqQGK4o8/dqB+FcCm2nN7Zd6jcvvr8nsmYw/QFYJ7qtr48iiYVT7VtHv86jkhWAigd3/IrrhombHK+2gREImXzuL0SDPpaRRxGVPJG1GCb3BoMqssHCf0JOmLVv9ByIjDgUq/R2daI4Vgr6twEpAUjkAZFvBSv46ITwRLKyBNNCHZzi+0GBnpocAjVAW8KKwMqmQd/hU1nt3T7a3/KbpdkxUPFHsTDsu3bopyzY3ij5GvK8lg3Iir1yOB6cjfd0eVCY/dEmkqK0jYBSuixk+NW8I5eigMrlF9rXKBfBTbyxlNjsokyKPrLx7or69R7gn4k8dpXRh5CCOKqUHCJBe1U0s9BBZu+uT/sHusVPtuJ13PRxbI5Azpub7nz+WRlTPLxRQgsyyZfRfaIqYaPr6AqklyI8Gb6KlCsPFNeEMe8RGl98+YKSFgp3IIJHbkSLfcZ6GvL3K0EvtLzDyDtt3if9toacz6AqHAtUZ06Cd3i2lGnOc5rQ7HTAfHKbwW4PKpJI1qAjFkAbw1ZR8Q7GTftuoptioy88qDdiCsWVwWsgPc36RIy1H5FrAqGg14b+yd2fvXDySJJf9YDBoMPzrs1/1tBQmVDpKPijSDtP8fT0rbkOXWwBOJ8JERZRFnkWw+PP/8hpxLGiGNbYVU+ULS3BII6VnuTXLqs+myF2HhhNxv43OpsozoOoiD3O2Rf3f1hrYjuowzy3l5l+6QerXPjdofsYeSmyfhE4/PYssPa1D/kBBPKSUW19zqYMh/Q3fxrhZPDsphJMccOPTyLBUC/unya+xl2tEWljuGTquobfsiVnB0rN1dZcfSWg7bptE6M9UnACb2toyH/lWz1IWp1Yh63MeLlqjRlaQO5/my9voqjUhZMkRZoeDoqVN1R/mERlPaFwFNunygHoVpLHp2HPU/noDoYBIuVXVYwyFT5As6+ysmERPN1hbnZctGgirarjDnTBfiWt/gp0AtRNaYlle+JkWbMoh2yHQYRuHkAK1Dy8R9TA5FnTfeIy9rUic9I++RIoxvqx0h5Xcl4xn8prKSKBeimHzyJIZfLzzqJzQSew7WJtjbGlLr64qNYGjiGN02RHPoqpAf/NKUWkedHj/1pKxvZSSoWOoXzLikPifhNcvu+uC1GxuSFxzqSkb3R7p3owTVQktmW///eGRevS9EMcyJs+dzImOjmaDReEqSCbtMC+caiqqIgU/gsxxN8W+L/Xikphkh2gtoyE6U5/9kp3AzaA7C69hNssio7/9IBnDb+g6d3ISsXhj/8BmOpuTCGXkfE9+7iprt1vyHDqqZq/L2ljBp51xLjnJFXHvrEZDQeZmawglMXu0jil6wtLAsyj55QkXUAUdCLSpGEy7XnYQnU+kl3xbw1OEoh0IUiSFzZfrjIR4WYHn0xTnIx5DXGjMZc6Xc+hdAYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2576,
+    "completion_tokens": 378,
+    "total_tokens": 2954,
+    "cost": 0.0153225,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2566,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0153225,
+      "upstream_inference_prompt_cost": 0.0096525,
+      "upstream_inference_completions_cost": 0.00567
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 239,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

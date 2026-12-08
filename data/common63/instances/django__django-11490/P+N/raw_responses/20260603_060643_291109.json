@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780434403-9dzo836MRwu9tQoQIg4R",
+  "object": "chat.completion",
+  "created": 1780434403,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The patch has been successfully submitted! \n\n## Summary\n\nI've fixed the issue where composed queries (union/intersection/difference) couldn't change the list of columns when `values()`/`values_list()` was evaluated multiple times.\n\n### The Problem\nWhen the same queryset was used in a union (e.g., `qs1.union(qs1)`), calling `values_list()` multiple times with different fields would return the columns from the first call instead of updating them.\n\n### The Root Cause\nIn `/testbed/django/db/models/sql/compiler.py` line 428, the condition `if not compiler.query.values_select and self.query.values_select:` only set values on combined queries when they had NO values_select. This failed when the same query object was used multiple times in the union, because after the first values_list() call, the condition would be False (values_select was already set).\n\n### The Solution\nChanged the condition to `if self.query.values_select and compiler.query.values_select != self.query.values_select:` which:\n1. Updates values when they differ between main and combined queries\n2. Handles both initial case (empty values) and update case (changed values)\n3. Maintains backward compatibility with existing code\n\n### Testing\n- Verified the exact scenario from the PR description now works correctly\n- All existing Django test suite tests pass (442 tests in queries module)\n- Tested with values(), values_list(), annotations, and multiple combinators\n- Confirmed regular (non-composed) queries still work as expected",
+        "refusal": null,
+        "reasoning": "The user wants me to submit the final patch. I've successfully:\n\n1. Identified the issue in `/testbed/django/db/models/sql/compiler.py` at line 428\n2. Changed the condition from `if not compiler.query.values_select and self.query.values_select:` to `if self.query.values_select and compiler.query.values_select != self.query.values_select:`\n3. This fix ensures that when values_list() is called multiple times on composed queries, the columns list is properly updated each time\n4. Tested thoroughly with multiple test cases\n5. All existing Django tests pass\n6. Created and verified the patch file\n\nThe patch has been successfully submitted. The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the submission was successful.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user wants me to submit the final patch. I've successfully:\n\n1. Identified the issue in `/testbed/django/db/models/sql/compiler.py` at line 428\n2. Changed the condition from `if not compiler.query.values_select and self.query.values_select:` to `if self.query.values_select and compiler.query.values_select != self.query.values_select:`\n3. This fix ensures that when values_list() is called multiple times on composed queries, the columns list is properly updated each time\n4. Tested thoroughly with multiple test cases\n5. All existing Django tests pass\n6. Created and verified the patch file\n\nThe patch has been successfully submitted. The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the submission was successful.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqgHCkgIDhABGAIqQDVgEnDeigndbmUWvzLC6Xu+6CnIoGsOaMOOa9U5In0WYz4pESRQSw45R0Rou6wIGAf2pwKgqWy838ZhBVBV3toSDEfmmvbZ6q9evlumpRoMBA9MdYBOXW3Tc2T9IjC/Ujaw8cxshn9gfn9wII/y8axccW7hWiQEMuONqiu6JkItiHQKW5aE/mS9V2b5msUqjQZE2DKrYM7DV1+Qjf5R50+wR57IQZgTER4C7CjJADoTU9xynVphji/W0m5tDNr+yRdt6KhGCoitcG8xBqeaF+7LUYmsYXXBUft4OwdceERn4DCyQzLtQhKUdjbc4Yh/ZU7hw5O6oCXwbfKWH3cTC7pl2Xuiw1NVQN14J6g4OyokBqVZ5OMlNe0XWi+OeJizDYC3q6KtMX3qFIeL+fqvYK7gL4bUAr4GxR2oulP0dkMoqZCW4Z1onjBR7SYHiFykwcXmcKqsJWCvYoKfiSHQxXjfAcwfhdS28LqYuGYfLYm5VlU6yaXubkf8nCDZBVMS/h9FELD/3TEkohJbig2GpCpFgsmvb4oUr50CyIergGSwQOiVScTnkV2iJLGOuogzYh2kaMz6rIIFnJBtg1UcPeyoMMRXlwO4maXP0Crh4QLbLqlnnMmHpLMfIk9bih/8k2+twFL4DPRWIdFdGyNtXx3pe+u4DZtJoOyWW1fpLzwS8Dvt1qnfoeORVInkwffS8KOcLYlmmEe/lHeMRYBWinKfA/W7fNPlU0de1esS/mhdwzyK0gj6e58a8RiUaAVQl5b59Tek2cRAIsiSRFzgWG0t6ChIZ9SpmK3GvUwYhFBXNYJJl0rpxyqVw+4eBBYmNt1NAEL1+dYM64d+B8fgVH3VNuw/GAzF9IGvYZpRPdJgVHH/JkyT/adKE5yU+4SkLI/oQmKPVEk2XUky/rImrwdPvFWl9K6Ar300q1/hE8MY+YwOGvB1h6cymRsygmqQsx/naNqqGoMX/c6xfAcdm9VR/m/TDilSyFXiNf0XHcCM3KlC8+fU+SYiYhYspJVMhXLvGKIH3tlOtsuni2r8NVQSuJV/FZhvGCfTrN425v3u9XhHGdmlELq2Ww5Gf0QhmNi/aCQa94sopqaFf9O66fP3w5mrkVxwDveKD4GFkKkh8KedkRM0H2cH4k95dr26oMpmo6EjyC2I3aUd+/w+4Y8eCFHScFz+7g9qTutEDtS7WrZykpw2DsawQ5xbP7rbbM7X2Vdd2Pf9Zp7VtBsfGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 34269,
+    "completion_tokens": 559,
+    "total_tokens": 34828,
+    "cost": 0.13688625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 34259,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.13688625,
+      "upstream_inference_prompt_cost": 0.12850125,
+      "upstream_inference_completions_cost": 0.008385
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 200,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

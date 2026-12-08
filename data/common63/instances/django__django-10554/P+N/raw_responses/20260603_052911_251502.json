@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432151-BjjEcXOVAwsCGziQbXI9",
+  "object": "chat.completion",
+  "created": 1780432151,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me trace the actual set_values operation:",
+        "refusal": null,
+        "reasoning": "Interesting! In my reproduction the error didn't occur. Let me check the exact case from the PR description more carefully. The issue states that the problem happens with `.order_by()` which clears ordering but then evaluates the original qs with `.order_by('order')` present.\n\nLet me look at the PR description again:\n\n```python\n>>> qs = (\n    Dimension.objects.filter(pk__in=[10, 11])\n    .union(Dimension.objects.filter(pk__in=[16, 17])\n    .order_by('order')\n)\n>>> qs\n<QuerySet [<Dimension: boeksoort>, <Dimension: grootboek>, <Dimension: kenteken>, <Dimension: activa>]>\n# this causes re-evaluation of the original qs to break\n>>> qs.order_by().values_list('pk', flat=True)\n<QuerySet [16, 11, 10, 17]>\n>>> qs\n[breaks]\n```\n\nSo the issue is:\n1. Create a union queryset with order_by('order')\n2. Create a derived queryset with order_by().values_list('pk', flat=True) and evaluate it\n3. Try to re-evaluate the original qs\n\nThe error message says:\n```\ndjango.db.utils.ProgrammingError: ORDER BY position 4 is not in select list\nLINE 1: ...dimensions_dimension\".\"id\" IN (16, 17)) ORDER BY (4) ASC LIM...\n```\n\nSo the ORDER BY is showing \"(4)\" which is a position reference, not a field name. Let me check the SQL compiler code more carefully to see where this position ordering comes from.\n\nLet me look at the get_combinator_sql method and see what happens in there with the combined queries:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values(self.query.values_select)\n\n\n```\n\nThis is inside the loop for each compiler. When the derived queryset with `values_list('pk', flat=True)` gets evaluated, it modifies the combined_queries' values_select. Since the combined queries are shared between the original qs and the derived qs, this modification then breaks the original qs when it's re-evaluated.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01SpCjv99zk6iSeC4p693nqS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"\\nimport os\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models, connection\\n\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(Number)\\n\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\n# Test the issue - this is the exact reproduction from the PR\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\n\\nprint('Initial state:')\\nprint('  qs.query.combined_queries are same objects:', qs.query.combined_queries[0] is qs.query.combined_queries[1])\\nprint('  id(qs.query.combined_queries[0]):', id(qs.query.combined_queries[0]))\\nprint('  id(qs.query.combined_queries[1]):', id(qs.query.combined_queries[1]))\\n\\n# Create derived - IMPORTANT: This shares the combined queries!\\nderived = qs.order_by().values_list('pk', flat=True)\\n\\nprint('\\\\nAfter creating derived:')\\nprint('  qs and derived share combined_queries[0]:', qs.query.combined_queries[0] is derived.query.combined_queries[0])\\nprint('  qs and derived share combined_queries[1]:', qs.query.combined_queries[1] is derived.query.combined_queries[1])\\n\\n# Print SQL before executing derived\\nprint('\\\\nSQL for qs before executing derived:')\\nprint(str(qs.query))\\nprint('\\\\nSQL for derived before executing it:')\\nprint(str(derived.query))\\n\\n# Execute derived - this mutates shared combined_queries!\\nresult = list(derived)\\nprint('\\\\nDerived result:', result)\\n\\nprint('\\\\nAfter executing derived - check mutation:')\\nprint('  qs.query.combined_queries[0].values_select:', qs.query.combined_queries[0].values_select)\\nprint('  derived.query.combined_queries[0].values_select:', derived.query.combined_queries[0].values_select)\\n\\n# Try to execute qs - this should fail\\nprint('\\\\nTrying to execute qs:')\\nqs._result_cache = None\\ntry:\\n    result = list(qs)\\n    print('SUCCESS! Result:', [n.num for n in result])\\nexcept Exception as e:\\n    print(f'FAILED: {e}')\\n\\\"\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Interesting! In my reproduction the error didn't occur. Let me check the exact case from the PR description more carefully. The issue states that the problem happens with `.order_by()` which clears ordering but then evaluates the original qs with `.order_by('order')` present.\n\nLet me look at the PR description again:\n\n```python\n>>> qs = (\n    Dimension.objects.filter(pk__in=[10, 11])\n    .union(Dimension.objects.filter(pk__in=[16, 17])\n    .order_by('order')\n)\n>>> qs\n<QuerySet [<Dimension: boeksoort>, <Dimension: grootboek>, <Dimension: kenteken>, <Dimension: activa>]>\n# this causes re-evaluation of the original qs to break\n>>> qs.order_by().values_list('pk', flat=True)\n<QuerySet [16, 11, 10, 17]>\n>>> qs\n[breaks]\n```\n\nSo the issue is:\n1. Create a union queryset with order_by('order')\n2. Create a derived queryset with order_by().values_list('pk', flat=True) and evaluate it\n3. Try to re-evaluate the original qs\n\nThe error message says:\n```\ndjango.db.utils.ProgrammingError: ORDER BY position 4 is not in select list\nLINE 1: ...dimensions_dimension\".\"id\" IN (16, 17)) ORDER BY (4) ASC LIM...\n```\n\nSo the ORDER BY is showing \"(4)\" which is a position reference, not a field name. Let me check the SQL compiler code more carefully to see where this position ordering comes from.\n\nLet me look at the get_combinator_sql method and see what happens in there with the combined queries:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values(self.query.values_select)\n\n\n```\n\nThis is inside the loop for each compiler. When the derived queryset with `values_list('pk', flat=True)` gets evaluated, it modifies the combined_queries' values_select. Since the combined queries are shared between the original qs and the derived qs, this modification then breaks the original qs when it's re-evaluated.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18426,
+    "completion_tokens": 1304,
+    "total_tokens": 19730,
+    "cost": 0.08865,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 18416,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08865,
+      "upstream_inference_prompt_cost": 0.06909,
+      "upstream_inference_completions_cost": 0.01956
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 494,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434197-RJnZrlCt3E2AEktz2XNI",
+  "object": "chat.completion",
+  "created": 1780434197,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me use the working reproduction script to better understand the issue:",
+        "refusal": null,
+        "reasoning": "The module import error is not critical - let me just use the original reproduction script which already works. The key point is I've identified the issue:\n\n1. When `qs1.union(qs1)` is called, both items in `combined_queries` point to the same query object\n2. When `values_list('name', 'order')` is called, it calls `set_values()` on the union query, and in the compiler's `get_combinator_sql()`, it also sets values on the combined query objects\n3. When `values_list('order')` is called with different fields, the check `if not compiler.query.values_select` fails because the shared query object already has values_select set from the previous call\n4. This causes the old columns to be used instead of the new ones\n\nThe fix should be to either:\n- Always update values_select regardless of whether it's already set, OR\n- Clone the combined queries when creating a union so they don't share the same object\n\nLooking at the code logic, the condition `if not compiler.query.values_select and self.query.values_select` was meant to avoid overwriting an existing values_select on the combined query. But this causes the bug when the same queryset is used multiple times.\n\nThe fix should be to check if the values_select on the combined query matches what we want to set. If not, we should update it. Or more simply, we should always set it if self.query.values_select is set.\n\nLet me look at the actual fix needed. The issue is that when we have:\n1. qs1.union(qs1).values_list('name', 'order') - this sets values_select on qs1.query\n2. qs1.union(qs1).values_list('order') - this should change values_select, but the shared qs1.query still has the old values\n\nActually, wait. Let me re-examine the issue more carefully. When we call `qs1.union(qs1).values_list('name', 'order')`, it should:\n\n\n1. Create a new queryset with union\n2. Call values_list on it, which clones it again and sets values_select on the cloned query\n3. The combined_queries still point to the original qs1.query\n\nSo the fix should be: always update the values_select on combined queries if self.query.values_select is set, regardless of whether they already have one. The logic needs to be more permissive about overwriting existing values_select when the union query itself has new values specified.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01SMWMg73s4eN8rsg36Bf2Dv",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python reproduce_issue.py 2>&1 | head -30\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The module import error is not critical - let me just use the original reproduction script which already works. The key point is I've identified the issue:\n\n1. When `qs1.union(qs1)` is called, both items in `combined_queries` point to the same query object\n2. When `values_list('name', 'order')` is called, it calls `set_values()` on the union query, and in the compiler's `get_combinator_sql()`, it also sets values on the combined query objects\n3. When `values_list('order')` is called with different fields, the check `if not compiler.query.values_select` fails because the shared query object already has values_select set from the previous call\n4. This causes the old columns to be used instead of the new ones\n\nThe fix should be to either:\n- Always update values_select regardless of whether it's already set, OR\n- Clone the combined queries when creating a union so they don't share the same object\n\nLooking at the code logic, the condition `if not compiler.query.values_select and self.query.values_select` was meant to avoid overwriting an existing values_select on the combined query. But this causes the bug when the same queryset is used multiple times.\n\nThe fix should be to check if the values_select on the combined query matches what we want to set. If not, we should update it. Or more simply, we should always set it if self.query.values_select is set.\n\nLet me look at the actual fix needed. The issue is that when we have:\n1. qs1.union(qs1).values_list('name', 'order') - this sets values_select on qs1.query\n2. qs1.union(qs1).values_list('order') - this should change values_select, but the shared qs1.query still has the old values\n\nActually, wait. Let me re-examine the issue more carefully. When we call `qs1.union(qs1).values_list('name', 'order')`, it should:\n\n\n1. Create a new queryset with union\n2. Call values_list on it, which clones it again and sets values_select on the cloned query\n3. The combined_queries still point to the original qs1.query\n\nSo the fix should be: always update the values_select on combined queries if self.query.values_select is set, regardless of whether they already have one. The logic needs to be more permissive about overwriting existing values_select when the union query itself has new values specified.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15487,
+    "completion_tokens": 658,
+    "total_tokens": 16145,
+    "cost": 0.06793875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15477,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06793875,
+      "upstream_inference_prompt_cost": 0.05806875,
+      "upstream_inference_completions_cost": 0.00987
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 586,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

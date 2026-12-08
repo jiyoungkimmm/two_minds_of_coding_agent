@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432443-KYge8CCanLoMkO5vgIex",
+  "object": "chat.completion",
+  "created": 1780432443,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you implement the fix to optimize `.delete()` to use only required fields. Let me start by exploring the codebase to understand the deletion mechanism.",
+        "refusal": null,
+        "reasoning": "Let me break down the problem described in the PR:\n\n1. The issue is with `.delete()` operations in Django when upgrading from Python 2.7 to Python 3.6\n2. A `UnicodeDecodeError` occurs when trying to delete records\n3. The main problem is that Django's `.delete()` fetches ALL fields from a model, including fields that aren't needed (like `text_log_error.line`)\n4. The error happens because there's junk data in a field that shouldn't even be fetched\n\nThe key issue from the PR description:\n> the UnicodeDecodeError is occurring for a field (text_log_error.line) that is not actually needed for the .delete() (it's not a primary key etc), so Django shouldn't be fetching that field regardless when making the text_log_error SELECT query\n\nThe PR title is: \"Optimize .delete() to use only required fields.\"\n\nSo the fix should make Django's deletion collector only fetch the fields that are actually needed for deletion (like primary keys and foreign keys), rather than fetching all fields.\n\nLet me start by exploring the Django codebase to understand how the deletion mechanism works.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01PBL784m7xK3tVCpw1emH6t",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"deletion.py\\\" | head -5\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_017wZX6CS6eaeeN7EN2LwfyZ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me break down the problem described in the PR:\n\n1. The issue is with `.delete()` operations in Django when upgrading from Python 2.7 to Python 3.6\n2. A `UnicodeDecodeError` occurs when trying to delete records\n3. The main problem is that Django's `.delete()` fetches ALL fields from a model, including fields that aren't needed (like `text_log_error.line`)\n4. The error happens because there's junk data in a field that shouldn't even be fetched\n\nThe key issue from the PR description:\n> the UnicodeDecodeError is occurring for a field (text_log_error.line) that is not actually needed for the .delete() (it's not a primary key etc), so Django shouldn't be fetching that field regardless when making the text_log_error SELECT query\n\nThe PR title is: \"Optimize .delete() to use only required fields.\"\n\nSo the fix should make Django's deletion collector only fetch the fields that are actually needed for deletion (like primary keys and foreign keys), rather than fetching all fields.\n\nLet me start by exploring the Django codebase to understand how the deletion mechanism works.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Et0JCkgIDhABGAIqQPCiFm2tjJJSMnTh2HrNWIoAKirHQrpiNA+5afGS7GQKKeTH7UD5ixaJwDO2NnLjTGbLgd3ZzR21WwCOmTrFlzUSDMIcLIsBU163Mvep+BoMe7Zn72Qh/8K8kp7IIjANCEMp9L/DxZRrHAKmWGRcr81zOY+cYWrn4ldYBqf4LzB47JMYXm0ec2au1sCAom8qwghCyjxlKtq2x4eUl4VgQ0lNZMeyyinWK4jZ6Zs+Gi0EszzGaICGgGhDsKC8ysI60QVkIGP4xEDIJqeREr4Cw9HFSKS9DGnFxH+KVmHr85eaDqMDhA5DpRhIXS3iLh58uWXCf9aCm/lGcX2VdVFqNz2Vwc6vjQE8alZgCuVvlYIXIH1BOIdWnSsfg1FM76bFr+YXf11UxsL3iyt0qOf67UjGAHa665Y95Al7J+gDAm38i0AOU6HoSG9KsguC6C+5AXcux7D8W8Td3wNRkOLkOhOG5UfqDxLylmBDgr9y+tCUzWy7Mi1QpeEOSr0V1IOL0anoUnZMqGexJpYG7wkZUrrxsdNso919Yz3pzBpnUOnnqddPNbEKIXdDPT0sWHlQrxu3MZRXSaxUAcU7eGngDoNjz2idiED/DYUc+UAdn9kaNSUk9HmW3450V3P7yH6zxbgWU49BlW/GU1dTdXkeMYfNgL+wULP6JMoB9MhYc9TthhgAeBmQV9BroSkA1c6oLIwacxWUtqAmcmJIhtwhwI197U2H6qreZsDRhBDf456vrgJ56hy9ZzfuK+jflQ3S1eePNdx2wNuwuK9DRQ8BfPmfg9hEO2H/LXTgAEeQsYzgc70UZT1nolHiLDBTZ3VJ8QMBk5dc96/TzkD1N0x733T2PN6GSC0w1mYgdpgZ44UoGD9gOtuq05SOh2VFeaaqW7K3ufURhqp9F1dC1370wZHUemGQ/3a90LzI56u98Jm8Oul77dFLpKnvi8EftlQzI6oUlAZbYZvz7Ew9snuzAUlVFsSW5hd/4zS5WWQFP6NQGJG3hNZhSzUDczEvsjpKHH2degm/3AAAWtidXiyhh8KUdOVAByrpQj/ImfXqIvtlusAUw4QQPBqIV1Ibo5N0CxRaBBfD9L+Ml5Jp4uh8C8BS2E1Ts1iyThO18WaI7GJCk7QFyLupiPrYo8j9WMVhqAEM2AR+rRiqLMwjcn1t/zlITZKq+tcyu9M3XDnIJmO7qChxcE/jwlGSC1RU4OYaz015C2kIY0aj1pIlrp0WWH3N1aURv2+slRoQiZJxxjVwuGZ1fGQZFJlAsrlm2CizWWoQCr82SbzjT3lP6v8kVw4S7ANCJJ4pz0jbPCg6W6gR2Wcp4N8p9199aJTrpYxQ+moiHc9Qb8h71pCIkaQgQegTHLFKw1tbFMo6mwQldNvniGKeWC/1I6l1YagTeVqwy6MbZp3nYSuaN6k82xN7v0UAd5p7aOJNjb5EIWn9JSG11wUHPNV8aSFplVHFWgB+HFERgx0IeN+Dpp4xa4HaR6PCL+k4NVXZJhEY5F4/TnXQ1LLn0dFv6qDJnJzzkUIL/b8ARQ6QR7R0udgs3fGa4YheQvsKk98Q0WA0LZSFL3tLE8bB/UwQNcwHz0DqdUMjVCheKa2vs1BL3UBS5DT5FMyZPuYEAWI5gHl3nI/C9g8SR1GJGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4912,
+    "completion_tokens": 414,
+    "total_tokens": 5326,
+    "cost": 0.0246225,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4902,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0246225,
+      "upstream_inference_prompt_cost": 0.0184125,
+      "upstream_inference_completions_cost": 0.00621
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 281,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780431759-BnoJ8eayeRl2Tj9O8qi0",
+  "object": "chat.completion",
+  "created": 1780431759,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me try a simpler approach by importing just the needed modules:",
+        "refusal": null,
+        "reasoning": "There seems to be a compatibility issue with the Python version and astropy. Let me check the Python version and try a different approach.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01TRJoQBZ494nwQNsy2n2fkX",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"import sys; print(sys.version)\\\"\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_0127Q5ddDCnRDCK9pk12qnjb",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue2.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Reproduction script for the UnrecognizedUnit None comparison issue.\\\"\\\"\\\"\\n\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Try to construct just the units functionality directly\\ntry:\\n    from astropy.units.core import Unit, UnrecognizedUnit\\n    \\n    print(\\\"Test 1: Creating an UnrecognizedUnit\\\")\\n    x = Unit('asdf', parse_strict='silent')\\n    print(f\\\"Created: {x!r}\\\")\\n    \\n    print(\\\"\\\\nTest 2: Comparing with None (this should be False, not raise TypeError)\\\")\\n    try:\\n        result = x == None\\n        print(f\\\"x == None: {result}\\\")\\n        if result is False:\\n            print(\\\"SUCCESS: Comparison returned False as expected\\\")\\n        else:\\n            print(f\\\"FAILED: Comparison returned {result} instead of False\\\")\\n    except TypeError as e:\\n        print(f\\\"FAILED: TypeError raised: {e}\\\")\\n    \\n    print(\\\"\\\\nTest 3: Comparing with itself\\\")\\n    try:\\n        result = x == x\\n        print(f\\\"x == x: {result}\\\")\\n    except Exception as e:\\n        print(f\\\"Error: {e}\\\")\\n    \\n    print(\\\"\\\\nTest 4: Comparing with another UnrecognizedUnit with same name\\\")\\n    try:\\n        y = Unit('asdf', parse_strict='silent')\\n        result = x == y\\n        print(f\\\"x == y (both 'asdf'): {result}\\\")\\n    except Exception as e:\\n        print(f\\\"Error: {e}\\\")\\n    \\n    print(\\\"\\\\nTest 5: Comparing with another UnrecognizedUnit with different name\\\")\\n    try:\\n        z = Unit('qwerty', parse_strict='silent')\\n        result = x == z\\n        print(f\\\"x == z (different names): {result}\\\")\\n    except Exception as e:\\n        print(f\\\"Error: {e}\\\")\\n\\nexcept Exception as e:\\n    import traceback\\n    traceback.print_exc()\\n    print(f\\\"Failed to import: {e}\\\")\\nEOF\\npython /testbed/reproduce_issue2.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "There seems to be a compatibility issue with the Python version and astropy. Let me check the Python version and try a different approach.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErUCCkgIDhABGAIqQMG6HpRyPPJK873H4Mp/ILy2x7uAlx2NGLSD6ABIbGMK+igt+EabtvVvC96t6BhlO9SkXgRVS7WA2G7SWv9NR4wSDB1/M25nszWVInn4EBoMVFSO2IG87S4JHfMKIjCE75u5XvbtZGF2MOz+rginspu/Q75mjonHFy3zEuGg3EnAyIGPIt/85gft4QVjR8MqmgGuWrhZyn8iSLYi1lTHS9ePAlp2aVzrjAUFuk2CDHtQj2WyZ9PidjLhXRHOviotjPR+QNm51NpUQbFFaUv7pBfn6IFKzhW/2mw7e9Z4Ms3fD6UW1fKPdBHzZ5MZWSFKNv8DsXRllmd2L04PCG2aH6/IjBvgD/6X8jPu/30PNUGEDONktTaY8x5KJjzewX6toAMahYv+7C76RPdnGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6823,
+    "completion_tokens": 677,
+    "total_tokens": 7500,
+    "cost": 0.03573375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6813,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03573375,
+      "upstream_inference_prompt_cost": 0.02557875,
+      "upstream_inference_completions_cost": 0.010155
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 35,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

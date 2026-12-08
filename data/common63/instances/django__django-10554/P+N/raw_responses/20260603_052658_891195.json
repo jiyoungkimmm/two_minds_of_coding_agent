@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432021-jPqgm1S4aWHDWuERTBVf",
+  "object": "chat.completion",
+  "created": 1780432021,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I need to understand the issue better. Let me explore the Django query implementation, particularly focusing on union and ordering.",
+        "refusal": null,
+        "reasoning": "Let me understand the issue from the PR description:\n\n1. A union queryset with ordering is created\n2. When we create a derived queryset from it (e.g., `qs.order_by().values_list('pk', flat=True)`), it works\n3. But then when we try to evaluate the original `qs` again, it breaks with the error: \"ORDER BY position 4 is not in select list\"\n\nThe error message indicates that the SQL has `ORDER BY (4)` which refers to a column position that doesn't exist in the SELECT list.\n\nThis suggests that when we create a derived queryset, it somehow modifies or corrupts the state of the original queryset.\n\nLet me start by exploring the relevant code to understand how union and order_by work.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01PNJLj6oqECfw2X9pMr9XtA",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && find . -name \\\"*.py\\\" -type f -path \\\"*/tests/*\\\" | grep -i union | head -10\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01YRvDBPiiWK9rELZCHnxWKz",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -r \\\"def union\\\" django/db/models/query.py | head -5\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue from the PR description:\n\n1. A union queryset with ordering is created\n2. When we create a derived queryset from it (e.g., `qs.order_by().values_list('pk', flat=True)`), it works\n3. But then when we try to evaluate the original `qs` again, it breaks with the error: \"ORDER BY position 4 is not in select list\"\n\nThe error message indicates that the SQL has `ORDER BY (4)` which refers to a column position that doesn't exist in the SELECT list.\n\nThis suggests that when we create a derived queryset, it somehow modifies or corrupts the state of the original queryset.\n\nLet me start by exploring the relevant code to understand how union and order_by work.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtEGCkgIDhABGAIqQNJ0aTYMNUXXn+9njwfX8Qsa/ms6onPTiFbTF7gMwlAkwLREpyxZcASJP4NyTPHhWxlQq8ZzMOsrk0YzXyGnnrMSDM6XNjywTiPgsOn1fBoMVfHjXsdZOY64UsKRIjCiLJTmtWiN4tfF7HwJna5ZrqtovJfaoqtka2YKR8+Ya0CWQpyfezev4lrFY3K7oYkqtgXiIxVO6xPe2++cySohkpYa4tZqqqEi3j5wyDbHK1vKzNpPQaHMfZ10SF0MhoHOve7tj8nYSoHOsLZnRhgzLSl8FiPlE/mVB/Ho9bRp7baW3BKSwpYLCDbt5EUVkmgqMf5xqh/Fa4iuWnMr5+4G2MjYQlLHdLpFE64q1WK5tUozA3cHZk1yFIwBO0Z73yfS6eFQuZVbJzFhWfliPRZsQwGqiXdV5PFAMfaHqddy1ufvVRQFqBFZZqEY0C70LIKmGBD/v/iqNrTTQnmERHMO/3n4LYWS+rgptzOxwPdk9injRXT4OD7otD7i780OsTyfEzO7EUxoY4PFuSNvHIUkBa/KlpmPnxtumd6wguEC7KdnUr8O5ZD9DIFcFE74ZtiasHLSF0u3j4F4rbdKGwt4y+mvlElHHrTzo9/w6sd15hAIeisWEnlwxTdAhtUy5LxJe96peua99pclsLcMjNMalrTkKJDI9UJplYBHlY7tKW78QoJztiqxmVakkRjvkXg5MHclgz45GphAxxbe7X/W54kVTE1gPKPH9HO+7HG5io35qY+MJX2fS0DubUw99P0hAeAMEUw2W3pjT0sYeMb3LZzIrIk9HK6XgOzk78BSEPnRHFMXJEKDO4XOSSW4E9mXgYb/19OhgFlL/ECcG04w9mEwcNAn7IVnKO37PS2ZkgB63VAq9M0xyJ0kZWpkstwPuyPwJV7T81oPQQRI/7sqgC0UXAgJEMyZkxM0MIvYgGA8wrRY1vkVgoy9ceyLz8WGOEQLSYpGTwJPa3Oq5fdCRX0qBupJXVdrKXVU7TiOkInWVUEHH8uZXTK3fU8GMWAL1guMygeJUCwZIdDyMMMuZoJ/eL9IXWxPyXqUVLFFR9+Wu+fHN4BiwoGjPz9cnFUKLzedUeB3ymPTdxSBH1085CA55UxJZN2sGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3895,
+    "completion_tokens": 345,
+    "total_tokens": 4240,
+    "cost": 0.01977375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3885,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01977375,
+      "upstream_inference_prompt_cost": 0.01459875,
+      "upstream_inference_completions_cost": 0.005175
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 178,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

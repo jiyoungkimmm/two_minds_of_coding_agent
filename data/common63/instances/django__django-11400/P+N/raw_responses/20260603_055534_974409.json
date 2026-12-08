@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433735-84MnrMIDk3BQ3nKm14m2",
+  "object": "chat.completion",
+  "created": 1780433735,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix the ordering problem in `admin.RelatedFieldListFilter` and `admin.RelatedOnlyFieldListFilter`. Let me start by examining the code and understanding the issue.",
+        "refusal": null,
+        "reasoning": "Let me break down the problem from the PR description:\n\n1. **RelatedFieldListFilter** doesn't fall back to the ordering defined in `Model._meta.ordering`\n   - Ordering gets set to an empty tuple at line 196 in `django/contrib/admin/filters.py`\n   - Unless ordering is defined on the related model's ModelAdmin class, it stays empty\n   - It should fall back to the ordering defined in the related model's `Meta.ordering` field\n\n2. **RelatedOnlyFieldListFilter** doesn't order the related model at all\n   - Even if ordering is defined on the related model's ModelAdmin class\n   - The call to `field.get_choices` at line 422 omits the ordering kwarg entirely\n\nLet me start by:\n1. Examining the current code in the filters.py file\n2. Understanding the structure of both filters\n3. Creating a reproduction script to understand the issue better\n4. Fixing the issue\n5. Testing the fix",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01TuWF77ALPs9nYW76UkvwaE",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && find . -name \\\"filters.py\\\" -path \\\"*/contrib/admin/*\\\" | head -5\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me break down the problem from the PR description:\n\n1. **RelatedFieldListFilter** doesn't fall back to the ordering defined in `Model._meta.ordering`\n   - Ordering gets set to an empty tuple at line 196 in `django/contrib/admin/filters.py`\n   - Unless ordering is defined on the related model's ModelAdmin class, it stays empty\n   - It should fall back to the ordering defined in the related model's `Meta.ordering` field\n\n2. **RelatedOnlyFieldListFilter** doesn't order the related model at all\n   - Even if ordering is defined on the related model's ModelAdmin class\n   - The call to `field.get_choices` at line 422 omits the ordering kwarg entirely\n\nLet me start by:\n1. Examining the current code in the filters.py file\n2. Understanding the structure of both filters\n3. Creating a reproduction script to understand the issue better\n4. Fixing the issue\n5. Testing the fix",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpQICkgIDhABGAIqQMW7z7NouYOOnQDSWm+CMRZ4PvB5ovQXeYzH5Gdy+ryZmEiHv2oHaIcdLC3Q2d4odWBdgZmA3W7wHiIakbgRk90SDPLVBX1rUnxH6mC0IhoM9uXFMuyJcw3qAznoIjA6sz5JiGYwWmpecJZg3lkDS0e/QoifH4WTQNZ86wcq3dOi0e/bJgQ3RfoIXA5X/Mgq+QbKV4oc+a3KLCYIQX3EYM9h6oGA6O90Gx+Y/GkF5dVIrpesynJRtmziftvp8nwNkPfxi578KoSCbfnEQGJYrm6jJZDjfN429rPPi0x66bxQEKDWqbQOxsT5MLxAKBkPumbzV35NMgv+IHTi50Hg5cvHGkOXi6WG87SCb8vWppIKb6L+4KAU+AUTspYL4gSOdSoQnMuGA3RbdgjQNMdWyzCcK3qyMIuVd7BdYDr1ACLzuse8TsLXAahBQvwZcMWTgcyJgg+3vMTeCruhprJ6upXrh9AOZ7TFANFTtttL6+kQBBIPI16gsQqLUukD0gbRizW7Awgg6keIr0zLOX9Mfkq0HFTqDb4gx1piYgG60NGRyaAPiKOSnIoM1oTOQZIjx69JQvfAvA9SmpRuQ2I1AJaJs8dtGKnAeFSjNNa+KScqQsE1FryKpx49rGLijzP3sNKf5B3LssB/F+8Z1ZGoiPskmh8D8w9LweYBSgxWqYyvYGqdTXpcWCPfpk1UEVyGpZqTWtVNeC4JZRQX1reTlNDAIzBbR+ALeBrV6peH0KPkrsmiSA5MTuGS4HjVcomVmybsJhKCqj3xR360boY/Zny8BvXcUiFCrNR8iDFtG28GenFMelIKtHxdWRoeuZ9fBwY9nNo1ajP+UYRzkoYHv5HdhDzUusfgb8X+zzco6xQfb9pP1+dvbsX+O1U1GDsu7w6rQus/Eh0io1ky4J0sssF3tW6gNK7M3e+BSTBgtntfHWpB4dmpto4VhhkaM0STA5LyXQOsnLIqsywG6et/RbE2aK77EHBIvNxpKqxYLr7u2i8UgiQqQnh1VzRuz+HJjBQvNfoA+Nw0MMQrw4ch9mgQrGBobfq0pN7CQKnVvmUo6/NLzxWFgSdscFaM68IxkD6a1VQiGiBslgxHIHRQNAUnKsCc6WfBGNyySWXsZ4TrcurME6WJ+HxCk3o8V01jwLpjrSqN6L3Fhg6nvdiJSFs2xDjCGV5M4FwiLdoyFMIuD18S1MNo+fztyBnpglWsZQoCJA1IhPDWeOxjMT49olNG1rDHpYCeTNRC1tN53iDi6E7aiNSZ2NJUohHeGTRAHPLuJcE2JoQRjiuB1s/VYtmNAMsKXNohS5vLRGWhsLYdIlGcWVpSagddDgUI+1BOJosxdKwMUKOjq4ielLgKfjpdUmfFqzI7bKHiGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1922,
+    "completion_tokens": 349,
+    "total_tokens": 2271,
+    "cost": 0.012435,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1912,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.012435,
+      "upstream_inference_prompt_cost": 0.0072,
+      "upstream_inference_completions_cost": 0.005235
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 232,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

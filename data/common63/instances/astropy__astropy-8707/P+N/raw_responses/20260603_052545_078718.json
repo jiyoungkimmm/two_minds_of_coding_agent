@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780431945-ufxaD2yUAgJW6hNrIICH",
+  "object": "chat.completion",
+  "created": 1780431945,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the util functions to understand how encoding/decoding is handled:",
+        "refusal": null,
+        "reasoning": "Now I need to understand how these methods work and what changes are needed. Let me examine the util functions to see how encoding/decoding is handled:\n\n1. The `Header.fromstring` method receives a `data` parameter that should work with both str and bytes\n2. The method splits the data into cards and calls `Card.fromstring` on each card\n3. Currently it seems to expect string data (line 378 shows `next_image[:8] == 'CONTINUE'`)\n\nLet me look at the util functions and also understand how `fromfile` handles both text and binary modes.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01BWRFbZKTys6jRYfdKizUtS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"encode_ascii\\\\|decode_ascii\\\" /testbed/astropy/io/fits/util.py | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01DHK8vqC9Z9JXqXTCEc2dtc",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '1,100p' /testbed/astropy/io/fits/util.py | grep -A 20 \\\"def encode_ascii\\\\|def decode_ascii\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I need to understand how these methods work and what changes are needed. Let me examine the util functions to see how encoding/decoding is handled:\n\n1. The `Header.fromstring` method receives a `data` parameter that should work with both str and bytes\n2. The method splits the data into cards and calls `Card.fromstring` on each card\n3. Currently it seems to expect string data (line 378 shows `next_image[:8] == 'CONTINUE'`)\n\nLet me look at the util functions and also understand how `fromfile` handles both text and binary modes.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsIFCkgIDhABGAIqQJ7yPkzb0FlvjRxGS0Feo2CA2nz5j+mwM+DAo9mYGlssofjGdGpOktBki1c6v4x8Sti0ylC7lYNiWC8u2smWw5oSDKbw5eyp+hb6kOk7ZRoMe4XGf8FuEnp2eSTpIjBKkCDYq7bKAxpEZ5VoDOMu1lPsdRH5OCfYal3I4eD6deF2JTHc5ij+/XisPqziyNkqpwR62EcsosAN4OED9HEcbXNBD+3kPq37+aEGmctBHgyd7N5hkBiGrvDFmotO6phLP8KcSEj1DJvgalFFoHsnZLLUceHDTFcQxZyZHqymjSBl39NXsQ+DfHsCPWCS70mIZIVk9VP71lXGYDWaTQPbT5kjp9x5cVphwXFp2kA5Th6T7IzLB6NdXSAjsf9e2/RRQwIGZTpvQdTs9AM9dZfiq7lZ5g7QRhonGmhz5f9gZIM56fDmnK65WQbnJ6Rp8eIV97m+WuHMKljIWFjSyL9nhGwUCxywWDtkpdn3E94TonpgM1Uv2IqcptrdTl6LadEvwiuLlhFoCZHHjLrn//3TO0cFVqvHdn2V/bqZ0jJPza+v5roFanvoXXlv9UDDiF0l0T13yUlddxs031TM5GDPngNm13qrY98VeSwxn+bMK6AFOhiVRwFO6OrsKE8r8k/DQhu8h25noeWphSjFUGAwgAVJRpplosCKkGIjeRBiYUTK4PPhgIntsmymsDyT1i3fyg51VAfiFR2OTOUsi8eXzkCOid4QCSuz+hMNnum+nBXI3aaUUZC1QXy7tR8erDkJyCZuwcrVIvdrCiEtwbqd4iWMEk1ovveUw+eu9TTivmRsjMirjLQlgn4kUAypH0BCVdmb8/td5CRUJOybDDJ3LdXV6OMIZ0hCZTY/M9mQhXBMfqhbAVyD1fp30drEqPXULlhTyk1Y3hH/zUVb/CIArJIhZY+X3kPl2xgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5915,
+    "completion_tokens": 312,
+    "total_tokens": 6227,
+    "cost": 0.02685375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5905,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02685375,
+      "upstream_inference_prompt_cost": 0.02217375,
+      "upstream_inference_completions_cost": 0.00468
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 139,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431521-yPtcdNvuXOc6Gdwmc0uD",
+  "object": "chat.completion",
+  "created": 1780431521,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've fixed the issue with incorrect unit parsing in MRT (CDS format) files. The problem was that the CDS unit parser was treating division as right-associative instead of left-associative.\n\n### The Issue\nWhen parsing units like `10+3J/m/s/kpc2`, the parser was incorrectly interpreting it as `J/(m/(s/kpc2))` which simplifies to `J*s/(m*kpc2)`, when it should have been parsed as `((J/m)/s)/kpc2` = `J/(m*s*kpc2)`.\n\n### The Fix\nI modified the grammar rule in `/testbed/astropy/units/format/cds.py` for `division_of_units` to make division left-associative:\n\n**Changed from:**\n```python\ndivision_of_units : unit_expression DIVISION combined_units\n```\n\n**Changed to:**\n```python\ndivision_of_units : division_of_units DIVISION unit_expression\n                  | product_of_units DIVISION unit_expression\n```\n\nThis ensures that multiple divisions are evaluated left-to-right as expected in mathematical notation.\n\n### Verification\n- The original issue examples now parse correctly:\n  - `10+3J/m/s/kpc2` → `1000.0 J / (kpc2 m s)` ✓ \n  - `10-7J/s/kpc2` → `1e-07 J / (kpc2 s)` ✓\n- All 28 existing CDS-related tests pass\n- No regression in functionality",
+        "refusal": null,
+        "reasoning": "Great! The patch has been submitted successfully. Let me summarize what was done:\n\n## Summary of the Fix\n\n**Problem**: The CDS unit parser was parsing composite units with multiple divisions incorrectly. For example, `J/m/s/kpc2` was being parsed as `J/(m/(s/kpc2))` = `J*s/(m*kpc2)` instead of the correct `((J/m)/s)/kpc2` = `J/(m*s*kpc2)`.\n\n**Root Cause**: The grammar rule for `division_of_units` was right-associative:\n```\ndivision_of_units : unit_expression DIVISION combined_units\n```\n\nThis caused the parser to recursively parse `A/B/C/D` as `A/(B/(C/D))` instead of `((A/B)/C)/D`.\n\n**Solution**: Changed the grammar rule to be left-associative:\n```\ndivision_of_units : division_of_units DIVISION unit_expression\n                  | product_of_units DIVISION unit_expression\n```\n\nThis ensures divisions are evaluated left-to-right, so `A/B/C/D` correctly parses as `((A/B)/C)/D`.\n\n**Testing**: \n- All existing CDS unit tests pass\n- All existing CDS ASCII table tests pass  \n- The specific examples from the issue now parse correctly:\n  - `10+3J/m/s/kpc2` → `1000.0 J / (kpc2 m s)` ✓\n  - `10-7J/s/kpc2` → `1e-07 J / (kpc2 s)` ✓\n\nThe fix is minimal, focused, and doesn't break any existing functionality.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been submitted successfully. Let me summarize what was done:\n\n## Summary of the Fix\n\n**Problem**: The CDS unit parser was parsing composite units with multiple divisions incorrectly. For example, `J/m/s/kpc2` was being parsed as `J/(m/(s/kpc2))` = `J*s/(m*kpc2)` instead of the correct `((J/m)/s)/kpc2` = `J/(m*s*kpc2)`.\n\n**Root Cause**: The grammar rule for `division_of_units` was right-associative:\n```\ndivision_of_units : unit_expression DIVISION combined_units\n```\n\nThis caused the parser to recursively parse `A/B/C/D` as `A/(B/(C/D))` instead of `((A/B)/C)/D`.\n\n**Solution**: Changed the grammar rule to be left-associative:\n```\ndivision_of_units : division_of_units DIVISION unit_expression\n                  | product_of_units DIVISION unit_expression\n```\n\nThis ensures divisions are evaluated left-to-right, so `A/B/C/D` correctly parses as `((A/B)/C)/D`.\n\n**Testing**: \n- All existing CDS unit tests pass\n- All existing CDS ASCII table tests pass  \n- The specific examples from the issue now parse correctly:\n  - `10+3J/m/s/kpc2` → `1000.0 J / (kpc2 m s)` ✓\n  - `10-7J/s/kpc2` → `1e-07 J / (kpc2 s)` ✓\n\nThe fix is minimal, focused, and doesn't break any existing functionality.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Et8KCkgIDhABGAIqQNCSdRjYr1KCKkwdQloKphi+1U0iwYzhzhUJRASOocrg1ePe3xYrOGL52h4mq6R4i7jPLrcUvO4+ZigSgiMVYEoSDJO2w08HmzdfeNrNnxoMPkyJI1YRRLlYnoovIjAFvHFyGX1boWssqnqdJn5uzxz1V258iYtMfA93pwDFcK1vwzy07noGy7Nk4ZfwP88qxAmYhvvQLdy4PBD3UGdoTLtwlWlQTawtx1KqK3gpLgJsp9njuHoPs+DlkK28E6Tyid+gqGOExwrXWsW5Loxn4Clgj2YgE/az3HELhNfYgBE+9Qd8ww4jJY8TLlf4lev2W1CMXTSMYF68/yu0VOrPh64iJr/gngydQC7caNQffMojJKP13FZ2XPadROBYNiRK3v5JKOm/ChUf5ldZSOkC11AxXCS29NNycFAuUi8P9Ve7uFG99qhsuv/5Iwa+0M76hQYdFnRiCuiw9gF4r8QOvm3rYm26S2QVH9jG9dONSeIL7HlRv1hdBrI41Axpi7xkQA1AZ9Ftjv9aVZ14KCe6Y5uTQetCjC5NrwbujAHObkFjMVhysCqnnz2RATsc3sSfTMMU4nfcWWZZrU8TBMULjb7wUdXd4tjUrHFKwHVd7N6Ifg+GS0S7GkG97BmvcQv+wSpyNJ0GCPhCyiOMx8+zbb5dbLl/2wHFR2KxDhj6+3siT1C4K77cWJ9ZIbhTTT0Qr9o0ibWEC7q7MVm4KyVRWBuRCYkDFfmsPEHl+yytkGjns1FyqYiXc6YPfQ7f+xD3Pl9B0zYj6wFNDxZbhCnyPLOm+2oE3Lm0brhwL4cDlpoJ84o1cYFaoUEDtOLMazyBf62ur2wDO5yl1rpfwr2cUo0bEUiqq6L1OQD9SAKHk8jAhQA726hqFmH0YbZaVjkOFrHlTaefv34wikPNcLXgqSlrhQA1cOculSii2UBunlSVNdY82RVXncaDRQjjlg06PiAaC/RUkj63QiFi8o8OkfjLuUPyrgBgib+sFfj8vkPDcr3sTvN8QV5cm40jFItdjuWAV5HqrZpiDgWGjX9nmyP8SehZ3Cyb9eeUvlazg/x/2JEs5PWpkYSsBTvqLQI5o035hIzr3DAp5F0qXDC4OHED/udwdyy59fbTDcRBGqTVDqj+hVEbKhmsWDdpUDhhcZvgWgXhLheLP261rx3wNL9PRGDRTe/m+zRkmzAmwMOU2kbZr4TRc2urvWoY5NceBSEXbioN4oXe+nFhcl1BppGmpy54y17JGoxNmtKVISCWvCHVS1uXRyRa2TLQSdE8Zf2a+1ZixGerRN4Qkjkwufndonh9MnZor06A0JQFr6lgqfcAQu3R9qeFhS1HIctgpDXdNAyC7GVKKzoPue6jIZlveSuk1D/iFn4RmBKTpQ0FTECF1Ud4ZkSewmy5VkD6TAjPEsczfy2rfEIkSjjhbBNVvx3hw6SB1gg8KNXWIDMDpgAYRdmtWk7apP0N7uSRTocLoY7aG2ZrvziOmGf9z78PX9XeY9isw5iRJtqmutKIeXBZ3cBgRX/gmnToZMrY3LehIoNpwk5QO96aCKYb5vfYM8r/5ox8Mx0Q2EIDeV+u6lyqazY5rOTD1jKktqJGZd/kJqtgKwdFCgpxBFqGmi67WxEmCK21BNS5EFozTW/9MpEWGqpJtfu4GlV0jvwHrDn2HDq7FpWb1M/TvhWRg3Fftn44yPjdbkPz1hD7QZ2pAvm9Nhs90ZuuiFOQmsP8Qa7V5rdycDQ1ZbuBlFDj+wuXbbVjI2S+UV6JSmkBOvD098GO9gGIgGDqAL/ZBadqcn9rzEgLRap9nfzkALC6vBd9WSm7HRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 29089,
+    "completion_tokens": 805,
+    "total_tokens": 29894,
+    "cost": 0.12115125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 29079,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.12115125,
+      "upstream_inference_prompt_cost": 0.10907625,
+      "upstream_inference_completions_cost": 0.012075
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 327,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

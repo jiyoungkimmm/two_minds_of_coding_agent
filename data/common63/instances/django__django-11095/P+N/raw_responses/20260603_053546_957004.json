@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432547-yGxzxMzWob58FEo4AvnR",
+  "object": "chat.completion",
+  "created": 1780432547,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me see more context around the `inlines` attribute and understand the class structure better:",
+        "refusal": null,
+        "reasoning": "Now I understand the structure. The `get_inline_instances` method currently reads from `self.inlines` directly (line 584). The PR is asking to add a `get_inlines()` hook that allows you to customize which inlines are returned based on the request or object instance.\n\nThe current flow is:\n1. `self.inlines` is a class attribute (list of inline classes)\n2. `get_inline_instances(request, obj=None)` loops through `self.inlines` and creates instances\n\nThe requested change is to:\n1. Add a `get_inlines(request, obj=None)` method that returns a list of inline classes\n2. Modify `get_inline_instances` to call `get_inlines` instead of directly accessing `self.inlines`\n\nThis would allow users to override `get_inlines()` to dynamically determine which inlines to use based on request or obj, without having to copy the entire for loop logic from `get_inline_instances`.\n\nLet me look at the complete context around the inlines attribute and get_inline_instances method:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01E5KFws1zPDiAum6wPWn5ks",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '540,600p' /testbed/django/contrib/admin/options.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the structure. The `get_inline_instances` method currently reads from `self.inlines` directly (line 584). The PR is asking to add a `get_inlines()` hook that allows you to customize which inlines are returned based on the request or object instance.\n\nThe current flow is:\n1. `self.inlines` is a class attribute (list of inline classes)\n2. `get_inline_instances(request, obj=None)` loops through `self.inlines` and creates instances\n\nThe requested change is to:\n1. Add a `get_inlines(request, obj=None)` method that returns a list of inline classes\n2. Modify `get_inline_instances` to call `get_inlines` instead of directly accessing `self.inlines`\n\nThis would allow users to override `get_inlines()` to dynamically determine which inlines to use based on request or obj, without having to copy the entire for loop logic from `get_inline_instances`.\n\nLet me look at the complete context around the inlines attribute and get_inline_instances method:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EucICkgIDhABGAIqQJ+Ty+ybbjjTlTTfOXHLA7L2LfLBUsyB1Lu+IkwUEOmojUVWZptFgH7veFkuHtzW+bDtLkGIsoQQBACEm/zpxPgSDBNtbOKxIsGFNxnQDhoMKR4o0p1gbg+j6KpOIjCg7CCMefQMiTbFE4FEd/73M2uVeT2tA8pqZAl3exOi+/lpiXGT6QdgIFg2oEPzAOMqzAcGg0fdqLLq7aMtt5QtB9rwtAMyOyvEVKa8VXM6z5dHi8GytriS1RiYKlWl1GoEH2CxEhmwST7oulc9AkoyrxzDHUPiC+qdHfVWbWnUfcqrcANy96HaOp4yW3Yy05C+ALZQR3TLcJdGlWbm1SVdF1/45qKPDutEsFtNleJbOYP4HUd5LjnVqUTDsFEYaP0YPrvoU5UBK0LpTnhcY2uGMYOpG6xanUwYADvNNVSXrirHcDaqa9dlBUwu4a3JZFcT+wHmB5HmOFN88xYK4fzrpVXnssVBQIZ3bIEvjqSpLo4Noc2wlLSSLa4tJjlMzfrtZd7O7l59Z96NaHcRSP8wNOIAGWjnabUUdXypI2q9TKfQOfQC5ehonj1+TPYEVgz4CMD1zn7B+ZYL8QZA6vBi+ytEZppSIPN0HGutFY7u9uG+QloIs8z5H/Hv8kjYnkx+PIK3ELHlGtbq4+1UCwFhNgX3KEk36udu7suS4lGwgWfTdrCtTM8MKVO68mkgcjQQIYlAqVXJ6gAVIgzSw5HPwhgVa9p/NLIAfMqqe7k4LTX4zFxe+CZk94YrfTBYnSv1nGoGpndYYYZLXIAl+7vQWooJwyvDnJ7MHw3tdPMxIz/U5GtoxfyM8FMprZ9NdHTUAQZIPwiy8X4R00ri1j6tQCeFNDOziWwOqzarDP1/CRCemNp/nXPYLygNY7puYFkjDMsj04BUdUukGn+mJcaTJRWXikqRj4grJQgN0LfMZnz/YMH2+BjY1xVuSBSGwBz9OZAF4V4O08UsUvoLnlLauhvIJk2tVAZFu23QpmIxqD4PjLaSUemMKPQ31m/4Cegs7caaUwd3FLlTv8xsnl4B+Yv7lUJ5LdV71eSpEn6b91OfOKvO1U6Z2erYv7Zxwk+ahRxUvoTCKBYnaSGs7ioOQZHU4+adB6Kys6K8Jq0e1Pwu9eUvYARl98BA5vZAXp4K+yvJSteaYHmrf++zzRIONzNGCfS19cT7BJPRPjS575O6H5/xJnsjbc2eVxGhXeswu+heR2Ubrz0kslClVkMeWoAkFe2rknHmsw88zPfRFLucA7HlgDer2MEp0CdC0pG+UBcxQBKxtDBAR+Ex5ohHR+4dhxKrr7W65PNRPHQXToYeh+bmwDwU2zX0/Ot/3FDsQzUIAsucjgpbPrlgeVV1fccQhB3zA5lPpXUxMxiw48ix5ltXIRobDpynm/vTUmHFI6JHdTWDHmWkE9j/zw3NAHNuxiKNuBihS2ADYoqGbLjZwoxd8aNZZA1y084xr0x/302jQ1wcB0hRoQMqZccYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4107,
+    "completion_tokens": 346,
+    "total_tokens": 4453,
+    "cost": 0.02058375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4097,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02058375,
+      "upstream_inference_prompt_cost": 0.01539375,
+      "upstream_inference_completions_cost": 0.00519
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 250,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

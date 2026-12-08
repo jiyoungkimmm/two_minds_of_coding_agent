@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432502-8tVJgSfLuacT3Ht6qtm1",
+  "object": "chat.completion",
+  "created": 1780432502,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Great! The output shows `save() called with: using=other_db, update_fields={'model'}` which confirms our fix is working! Let me update the test to handle the `clear_cache()` call:",
+        "refusal": null,
+        "reasoning": "Good! We can see it printed `save() called with: using=other_db, update_fields={'model'}` which means our fix is working! The error is just because our mock doesn't have a `clear_cache()` method. Let me update the test to handle that.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01U3Q2u1Ki6v3NceiezTdKRH",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_fix.py << 'EOF'\\n\\\"\\\"\\\"\\nSimple test to verify that RenameContentType._rename() uses the correct database\\n\\\"\\\"\\\"\\nfrom unittest.mock import Mock, patch, MagicMock\\nimport sys\\nimport os\\n\\n# Add testbed to path\\nsys.path.insert(0, '/testbed')\\n\\n# Mock the ContentType class to track which database is used\\nclass MockQuerySet:\\n    def __init__(self, db):\\n        self.db_used = db\\n        \\n    def get_by_natural_key(self, app_label, model):\\n        ct = MockContentType()\\n        return ct\\n\\nclass MockManager:\\n    def __init__(self):\\n        self.databases_used = []\\n        \\n    def db_manager(self, db):\\n        self.databases_used.append(db)\\n        return MockQuerySet(db)\\n    \\n    def clear_cache(self):\\n        print(\\\"  clear_cache() called\\\")\\n\\nclass MockContentType:\\n    objects = MockManager()\\n    DoesNotExist = type('DoesNotExist', (Exception,), {})\\n    \\n    def __init__(self):\\n        self.model = 'oldmodel'\\n        self.save_called_with = {}\\n        \\n    def save(self, using=None, update_fields=None):\\n        self.save_called_with = {'using': using, 'update_fields': update_fields}\\n        print(f\\\"  save() called with: using={using}, update_fields={update_fields}\\\")\\n        # Store for verification\\n        global save_using_param\\n        save_using_param = using\\n\\n# Mock the apps\\nclass MockApps:\\n    def get_model(self, app, model):\\n        return MockContentType\\n\\n# Mock schema editor\\nclass MockSchemaEditor:\\n    def __init__(self, alias):\\n        self.connection = Mock()\\n        self.connection.alias = alias\\n\\n# Global to capture the using parameter\\nsave_using_param = None\\n\\n# Now test the actual code\\nprint(\\\"Testing RenameContentType._rename() database routing...\\\")\\nprint(\\\"=\\\" * 60)\\n\\n# Import the actual RenameContentType class\\nfrom django.contrib.contenttypes.management import RenameContentType\\n\\n# Mock necessary Django components\\nwith patch('django.contrib.contenttypes.management.router') as mock_router, \\\\\\n     patch('django.contrib.contenttypes.management.transaction') as mock_transaction:\\n    \\n    mock_router.allow_migrate_model.return_value = True\\n    \\n    # Create a context manager mock for transaction.atomic\\n    mock_atomic_cm = MagicMock()\\n    mock_atomic_cm.__enter__ = Mock(return_value=None)\\n    mock_atomic_cm.__exit__ = Mock(return_value=None)\\n    mock_transaction.atomic.return_value = mock_atomic_cm\\n    \\n    # Create the RenameContentType instance\\n    rename_op = RenameContentType('testapp', 'oldmodel', 'newmodel')\\n    \\n    # Create mock schema editor with 'other_db' as the database\\n    schema_editor = MockSchemaEditor('other_db')\\n    \\n    # Create mock apps\\n    apps = MockApps()\\n    \\n    print(f\\\"\\\\n1. Schema editor is using database: '{schema_editor.connection.alias}'\\\")\\n    \\n    # Call _rename\\n    print(\\\"\\\\n2. Calling _rename()...\\\")\\n    rename_op._rename(apps, schema_editor, 'oldmodel', 'newmodel')\\n    \\n    # Check that transaction.atomic was called with the correct database\\n    print(f\\\"\\\\n3. Verification:\\\")\\n    \\n    # Check transaction.atomic call\\n    if mock_transaction.atomic.call_args:\\n        call_kwargs = mock_transaction.atomic.call_args[1] if mock_transaction.atomic.call_args[1] else {}\\n        using_param = call_kwargs.get('using')\\n        print(f\\\"   - transaction.atomic(using='{using_param}')\\\")\\n        \\n        if using_param == 'other_db':\\n            print(\\\"   ✓ transaction.atomic() received the correct database!\\\")\\n        else:\\n            print(f\\\"   ✗ FAILED: transaction.atomic() received '{using_param}' instead of 'other_db'\\\")\\n    \\n    # Check save call\\n    if save_using_param == 'other_db':\\n        print(f\\\"   - content_type.save(using='{save_using_param}')\\\")\\n        print(\\\"   ✓ save() received the correct database parameter!\\\")\\n    else:\\n        print(f\\\"   ✗ FAILED: save() received using='{save_using_param}' instead of 'other_db'\\\")\\n    \\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"✓ TEST PASSED: The fix correctly routes save() to the specified database!\\\")\\nprint(\\\"=\\\" * 60)\\nEOF\\npython /testbed/test_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! We can see it printed `save() called with: using=other_db, update_fields={'model'}` which means our fix is working! The error is just because our mock doesn't have a `clear_cache()` method. Let me update the test to handle that.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpUDCkgIDhABGAIqQEOdkoFQm5/The12Rgy3orApZV4bXjwwpE6SeZsuntcKgXyUBQwSvlsQW8BkcdgQwnUXTL3REaxXrEYWfryFuMUSDIDUltGhQQqG+QqhnxoMlp9b7u5tvNdVSFCzIjAJHXGomplWwSD1cLQRIOmdOxmm5WDAhUf+LfycHaW6e/6Jc6BjcZTRakobXsmZCPcq+gFFq7sfkF/tEPpm0yKujZFCrm7WmTN7o4ZIPKUiqoSGuWQUKC7/HoiYVq57pkvtVyGkcSZM30pwQE1KoToTyXk4lvIb4/9CghISMqgCUpm6sXBlJecXZyjYQ2zCM2ZhWmetWkMUhHTaHCs0BVTHHQbeVrcamxUfzSjGQxrAYKCpKgEt1OahJYC5v0vGcAW4kPhm483AdcgftfCeNkTYTvND7+fSsZ/oIQXc2nXMc/tlrVbmwrNIIrPuNnvBi4x7eGM1wo0IC9KgjvZju/6kwTBBXRCbex2HaupMlzNTcVAgg7Fphf4ZgSVf9v1PP8+U0DQTCiPQ9kvN980WGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8180,
+    "completion_tokens": 1357,
+    "total_tokens": 9537,
+    "cost": 0.0510225,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8170,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0510225,
+      "upstream_inference_prompt_cost": 0.0306675,
+      "upstream_inference_completions_cost": 0.020355
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 59,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

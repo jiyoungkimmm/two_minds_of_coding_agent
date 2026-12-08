@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433032-iJxVS1k2ssi8D2nISPj4",
+  "object": "chat.completion",
+  "created": 1780433032,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! Both test cases pass. Let me also test edge cases to ensure we didn't break anything:",
+        "refusal": null,
+        "reasoning": "Great! Both test cases pass. Let me also test the edge case where there's truly no migrations directory (to ensure we didn't break that check):\n\n1. Namespace package migrations (without __init__.py) - ✓ Works\n2. Normal package migrations (with __init__.py) - ✓ Works\n3. Need to test: Empty migrations directory or migrations.py file (not a package)\n\nLet me test these edge cases as well.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UiQyLmnFYU4CTfaNDEsuHf",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_edge_cases.py << 'EOF'\\n\\\"\\\"\\\"\\nTest edge cases: empty dirs and migrations.py files\\n\\\"\\\"\\\"\\nimport os\\nimport sys\\nimport tempfile\\nimport shutil\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\nimport django\\nfrom django.conf import settings\\n\\ndef test_case_1():\\n    \\\"\\\"\\\"Test app with migrations.py file (not a package)\\\"\\\"\\\"\\n    print(\\\"\\\\n=== Test Case 1: migrations.py file (not a package) ===\\\")\\n    temp_dir = tempfile.mkdtemp()\\n    \\n    try:\\n        app_dir = os.path.join(temp_dir, 'app_with_file')\\n        os.makedirs(app_dir)\\n        \\n        with open(os.path.join(app_dir, '__init__.py'), 'w') as f:\\n            f.write('')\\n        \\n        with open(os.path.join(app_dir, 'models.py'), 'w') as f:\\n            f.write('from django.db import models\\\\n')\\n        \\n        with open(os.path.join(app_dir, 'apps.py'), 'w') as f:\\n            f.write('''\\nfrom django.apps import AppConfig\\nclass AppWithFileConfig(AppConfig):\\n    name = 'app_with_file'\\n    label = 'app_with_file'\\n''')\\n        \\n        # Create migrations.py file instead of directory\\n        with open(os.path.join(app_dir, 'migrations.py'), 'w') as f:\\n            f.write('# This is a file, not a package')\\n        \\n        sys.path.insert(0, temp_dir)\\n        \\n        settings.configure(\\n            DEBUG=True,\\n            DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},\\n            INSTALLED_APPS=['app_with_file'],\\n            SECRET_KEY='test',\\n        )\\n        django.setup()\\n        \\n        from django.db.migrations.loader import MigrationLoader\\n        from django.db import connection\\n        \\n        loader = MigrationLoader(connection, load=True)\\n        \\n        if 'app_with_file' in loader.unmigrated_apps:\\n            print(\\\"✓ Correctly marked as unmigrated (migrations.py is not a package)\\\")\\n        else:\\n            print(\\\"✗ Should be marked as unmigrated\\\")\\n            return False\\n            \\n    finally:\\n        shutil.rmtree(temp_dir, ignore_errors=True)\\n    \\n    return True\\n\\ndef test_case_2():\\n    \\\"\\\"\\\"Test app with no migrations at all\\\"\\\"\\\"\\n    print(\\\"\\\\n=== Test Case 2: No migrations module ===\\\")\\n    temp_dir = tempfile.mkdtemp()\\n    \\n    try:\\n        app_dir = os.path.join(temp_dir, 'app_no_migrations')\\n        os.makedirs(app_dir)\\n        \\n        with open(os.path.join(app_dir, '__init__.py'), 'w') as f:\\n            f.write('')\\n        \\n        with open(os.path.join(app_dir, 'models.py'), 'w') as f:\\n            f.write('from django.db import models\\\\n')\\n        \\n        with open(os.path.join(app_dir, 'apps.py'), 'w') as f:\\n            f.write('''\\nfrom django.apps import AppConfig\\nclass AppNoMigrationsConfig(AppConfig):\\n    name = 'app_no_migrations'\\n    label = 'app_no_migrations'\\n''')\\n        \\n        # No migrations module at all\\n        \\n        sys.path.insert(0, temp_dir)\\n        \\n        # Need to reset settings for new test\\n        from django.conf import settings as django_settings\\n        django_settings._wrapped = None\\n        \\n        settings.configure(\\n            DEBUG=True,\\n            DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},\\n            INSTALLED_APPS=['app_no_migrations'],\\n            SECRET_KEY='test',\\n        )\\n        \\n        # Need to reset apps\\n        from django.apps import apps\\n        apps.app_configs = {}\\n        apps.apps_ready = apps.models_ready = apps.ready = False\\n        \\n        django.setup()\\n        \\n        from django.db.migrations.loader import MigrationLoader\\n        from django.db import connection\\n        \\n        loader = MigrationLoader(connection, load=True)\\n        \\n        if 'app_no_migrations' in loader.unmigrated_apps:\\n            print(\\\"✓ Correctly marked as unmigrated (no migrations module)\\\")\\n        else:\\n            print(\\\"✗ Should be marked as unmigrated\\\")\\n            return False\\n            \\n    finally:\\n        shutil.rmtree(temp_dir, ignore_errors=True)\\n    \\n    return True\\n\\n# Run tests\\ntry:\\n    result1 = test_case_1()\\n    result2 = test_case_2()\\n    \\n    if result1 and result2:\\n        print(\\\"\\\\n✓✓✓ All edge cases passed! ✓✓✓\\\")\\n    else:\\n        print(\\\"\\\\n✗ Some edge cases failed\\\")\\n        sys.exit(1)\\nexcept Exception as e:\\n    print(f\\\"\\\\n✗ Error during testing: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\n    sys.exit(1)\\nEOF\\npython /tmp/test_edge_cases.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! Both test cases pass. Let me also test the edge case where there's truly no migrations directory (to ensure we didn't break that check):\n\n1. Namespace package migrations (without __init__.py) - ✓ Works\n2. Normal package migrations (with __init__.py) - ✓ Works\n3. Need to test: Empty migrations directory or migrations.py file (not a package)\n\nLet me test these edge cases as well.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErAECkgIDhABGAIqQJSGWzFokFHBMpyr9Q6peufRzEND6DBEylGI82wy/DiVAr5fpsVE3pFIqyqgIWVzRwnbKMzRmdB17rpeFKW/hEESDKTbU+DyF6FpeRptVhoMAjuSwjjt9gVNieJDIjAJVfLzrza+lSgzT8ysQi/sR5eCtfZerGUhuQJbXPGRBMFz8Upk1hhs04/4vJtm9hcqlQMSfAtiL6va1IcmqugXIKvJAd5mTI+wEi6KCfCu+kNcOM9gv877+jmH54lc8/Kv9/VF4PCNVBuVwZtVhOJnJv2GZnietqJ7RpEogVHpSd/Tg8EVNXru+HZvIn1ftDSO/j49T3BqzB8CMsOowg0ovUlgH7lM2f6Uw0kmrUvwg0nUFY0dpaXpwAD4uAXj5z+9kt4OI93Kr3MPfJS0R1eCyc5jsJz2kYbS8SKv9LmHErrCKWRTY5nIyoSwF7ymxny/avG3u5h/thbMrXL4sXY5CWa7Avi2y3gJUwCR8POZPIn/a88VfcF2CwLgVZyeJamp6EGk5L6VMFQ1/z24I6hOpP6FoobFnShmvgTTaOD50tRl3s5r7XMk2wzPw4ClFGj9zONYX1UUfmj3he0B1foa9EbgtrrCuiBCecfbMvU5xhb12GDYqB3RetIdB4otEUYwiLoX9edaU43GvTyoD2vG7Qcp3EzqabGeggq0KB3nyg/Jtm2qlkJ1rla5CjkP+4SqrQv82FGWmbawQ7BfRVbL1wttYJkEU6MYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18298,
+    "completion_tokens": 1538,
+    "total_tokens": 19836,
+    "cost": 0.09168,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 18288,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.09168,
+      "upstream_inference_prompt_cost": 0.06861,
+      "upstream_inference_completions_cost": 0.02307
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 103,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

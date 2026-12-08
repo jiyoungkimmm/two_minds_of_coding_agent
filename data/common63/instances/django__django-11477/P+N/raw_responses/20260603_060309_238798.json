@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780434189-ycqlzTSLAKwCS3vHw0Bs",
+  "object": "chat.completion",
+  "created": 1780434189,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Perfect! The task is complete. Let me summarize what was done:\n\n## Issue\nThe `translate_url()` function in Django was creating incorrect URLs when optional named groups were missing in the URL pattern. When a URL pattern had an optional named group (e.g., `(?P<optional>\\w+)?`) that wasn't present in the actual URL, `resolve()` would return `match.kwargs = {'optional': None}`. Then `translate_url()` would try to reverse the URL with `kwargs={'optional': None}`, causing `reverse()` to attempt building a URL with the literal string \"None\", which would fail with a `NoReverseMatch` exception.\n\n## Solution\nThe fix filters out `None` values from `match.kwargs` before calling `reverse()`. This is done by adding a simple dictionary comprehension:\n```python\nkwargs = {k: v for k, v in match.kwargs.items() if v is not None}\n```\n\nThis ensures that optional named groups that are not present (have `None` values) are not passed to `reverse()`, allowing it to correctly generate the URL without the optional parts.\n\n## Testing\nThe fix was thoroughly tested with:\n1. Single optional groups\n2. Multiple optional groups\n3. Mixed required and optional parameters\n4. Real-world scenarios (blog with year/month/day filters, articles with optional slugs, categories with optional subcategories)\n5. Edge cases (numeric 0, which is falsy but should not be filtered)\n6. All existing Django i18n pattern tests pass\n7. All URL reverse tests pass\n\nThe patch only modifies the `django/urls/base.py` file, specifically the `translate_url()` function, with a minimal 3-line change (one comment and two code lines replacing one existing line).",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The task is complete. Let me summarize what was done:\n\n## Issue\nThe `translate_url()` function in Django was creating incorrect URLs when optional named groups were missing in the URL pattern. When a URL pattern had an optional named group (e.g., `(?P<optional>\\w+)?`) that wasn't present in the actual URL, `resolve()` would return `match.kwargs = {'optional': None}`. Then `translate_url()` would try to reverse the URL with `kwargs={'optional': None}`, causing `reverse()` to attempt building a URL with the literal string \"None\", which would fail with a `NoReverseMatch` exception.\n\n## Solution\nThe fix filters out `None` values from `match.kwargs` before calling `reverse()`. This is done by adding a simple dictionary comprehension:\n```python\nkwargs = {k: v for k, v in match.kwargs.items() if v is not None}\n```\n\nThis ensures that optional named groups that are not present (have `None` values) are not passed to `reverse()`, allowing it to correctly generate the URL without the optional parts.\n\n## Testing\nThe fix was thoroughly tested with:\n1. Single optional groups\n2. Multiple optional groups\n3. Mixed required and optional parameters\n4. Real-world scenarios (blog with year/month/day filters, articles with optional slugs, categories with optional subcategories)\n5. Edge cases (numeric 0, which is falsy but should not be filtered)\n6. All existing Django i18n pattern tests pass\n7. All URL reverse tests pass\n\nThe patch only modifies the `django/urls/base.py` file, specifically the `translate_url()` function, with a minimal 3-line change (one comment and two code lines replacing one existing line).",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26114,
+    "completion_tokens": 408,
+    "total_tokens": 26522,
+    "cost": 0.10404,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26104,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10404,
+      "upstream_inference_prompt_cost": 0.09792,
+      "upstream_inference_completions_cost": 0.00612
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 423,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

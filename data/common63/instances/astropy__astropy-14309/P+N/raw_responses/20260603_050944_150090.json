@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430984-G51yC6BlNUMtmKHV7Mij",
+  "object": "chat.completion",
+  "created": 1780430984,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the git diff to see what changed in the commit:",
+        "refusal": null,
+        "reasoning": "The installation is taking too long. Let me try to directly test the issue by importing the module differently or looking at the code more directly. The issue is clear from the PR description:\n\nThe problem is in the `is_fits` function in `/testbed/astropy/io/fits/connect.py`. When `filepath` is a string without a FITS extension, the function was returning None, but now it tries to execute `isinstance(args[0], ...)` which causes an IndexError when `args` is empty.\n\nLooking at the code:\n```python\ndef is_fits(origin, filepath, fileobj, *args, **kwargs):\n    if fileobj is not None:\n        pos = fileobj.tell()\n        sig = fileobj.read(30)\n        fileobj.seek(pos)\n        return sig == FITS_SIGNATURE\n    elif filepath is not None:\n        if filepath.lower().endswith(\n            (\".fits\", \".fits.gz\", \".fit\", \".fit.gz\", \".fts\", \".fts.gz\")\n        ):\n            return True\n    return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nThe issue is with the last line. When:\n1. `fileobj` is None\n2. `filepath` does not end with a FITS extension (e.g., \"bububu.ecsv\")\n3. `args` is empty\n\nThen the function tries to check `args[0]` which causes an IndexError.\n\nThe fix should be to check if `args` has any elements before trying to access `args[0]`. Before the commit 2a0c5c6, the function likely had an explicit return statement that prevented this.\n\nLet me look at what the commit changed:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01P4yVb2x4TwaETdsfRc9oLr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && git show 2a0c5c6f5 --stat\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The installation is taking too long. Let me try to directly test the issue by importing the module differently or looking at the code more directly. The issue is clear from the PR description:\n\nThe problem is in the `is_fits` function in `/testbed/astropy/io/fits/connect.py`. When `filepath` is a string without a FITS extension, the function was returning None, but now it tries to execute `isinstance(args[0], ...)` which causes an IndexError when `args` is empty.\n\nLooking at the code:\n```python\ndef is_fits(origin, filepath, fileobj, *args, **kwargs):\n    if fileobj is not None:\n        pos = fileobj.tell()\n        sig = fileobj.read(30)\n        fileobj.seek(pos)\n        return sig == FITS_SIGNATURE\n    elif filepath is not None:\n        if filepath.lower().endswith(\n            (\".fits\", \".fits.gz\", \".fit\", \".fit.gz\", \".fts\", \".fts.gz\")\n        ):\n            return True\n    return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nThe issue is with the last line. When:\n1. `fileobj` is None\n2. `filepath` does not end with a FITS extension (e.g., \"bububu.ecsv\")\n3. `args` is empty\n\nThen the function tries to check `args[0]` which causes an IndexError.\n\nThe fix should be to check if `args` has any elements before trying to access `args[0]`. Before the commit 2a0c5c6, the function likely had an explicit return statement that prevented this.\n\nLet me look at what the commit changed:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6677,
+    "completion_tokens": 503,
+    "total_tokens": 7180,
+    "cost": 0.03257625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6667,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03257625,
+      "upstream_inference_prompt_cost": 0.02503125,
+      "upstream_inference_completions_cost": 0.007545
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 377,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

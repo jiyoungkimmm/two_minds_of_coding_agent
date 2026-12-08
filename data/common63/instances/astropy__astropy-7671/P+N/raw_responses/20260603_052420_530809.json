@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431860-gr8tHxxXKdJ0Olj8LkOl",
+  "object": "chat.completion",
+  "created": 1780431860,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test script that doesn't import the whole astropy:",
+        "refusal": null,
+        "reasoning": "It seems like there's an issue with the configobj module using `collections.Mapping` which was moved to `collections.abc.Mapping`. This is a separate issue. Let me try to import directly instead.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01MiZW1PAxe97FJr7xYKupo9",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_minversion.py << 'EOF'\\n# Test LooseVersion issue directly\\nfrom distutils.version import LooseVersion\\n\\nprint(\\\"Testing LooseVersion comparison issues:\\\")\\nprint(\\\"-\\\" * 50)\\n\\n# This should fail with TypeError\\nprint(\\\"\\\\n1. LooseVersion('1.14.3') >= LooseVersion('1.14dev')\\\")\\ntry:\\n    result = LooseVersion('1.14.3') >= LooseVersion('1.14dev')\\n    print(f\\\"   Result: {result}\\\")\\nexcept TypeError as e:\\n    print(f\\\"   TypeError: {e}\\\")\\n\\n# This should work\\nprint(\\\"\\\\n2. LooseVersion('1.14') >= LooseVersion('1.14dev')\\\")\\ntry:\\n    result = LooseVersion('1.14') >= LooseVersion('1.14dev')\\n    print(f\\\"   Result: {result}\\\")\\nexcept TypeError as e:\\n    print(f\\\"   TypeError: {e}\\\")\\n\\n# Test what alternatives exist  \\nprint(\\\"\\\\n\\\\nTesting alternatives:\\\")\\nprint(\\\"-\\\" * 50)\\n\\n# Try pkg_resources\\nprint(\\\"\\\\n3. pkg_resources.parse_version\\\")\\ntry:\\n    from pkg_resources import parse_version\\n    result = parse_version('1.14.3') >= parse_version('1.14dev')\\n    print(f\\\"   parse_version('1.14.3') >= parse_version('1.14dev'): {result}\\\")\\n    print(\\\"   Available: YES\\\")\\nexcept ImportError:\\n    print(\\\"   Available: NO\\\")\\n\\n# Try packaging module\\nprint(\\\"\\\\n4. packaging.version.parse\\\")\\ntry:\\n    from packaging.version import parse as parse_version\\n    result = parse_version('1.14.3') >= parse_version('1.14dev')\\n    print(f\\\"   parse_version('1.14.3') >= parse_version('1.14dev'): {result}\\\")\\n    print(\\\"   Available: YES\\\")\\nexcept ImportError:\\n    print(\\\"   Available: NO\\\")\\n\\nEOF\\npython /testbed/test_minversion.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "It seems like there's an issue with the configobj module using `collections.Mapping` which was moved to `collections.abc.Mapping`. This is a separate issue. Let me try to import directly instead.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eu4CCkgIDhABGAIqQL8fikX5WqOVpN/kXbgSH3ZPVI6PebrFqYbRMHNgxELe5k/s9p6MTeE6CtiuLa+3groi+YeKj/vYnzjrnxMaR48SDNM+CfWpQbJjIa08axoMfowe1eSFVlPhINoxIjBancYlt8G24TfHMcF0zq5hxK8/Pv9BIx2+xFYFEuC+cypwDRVyRMGGQWlVwgcO54Mq0wF+BeEcMSoHRlzlHG8OzIr2IZzqq91+qgmoOIZ/5DHawbUaWaINpzlkYnjIiY5kPRrvaDCmVB1PXtScaQXyNLUgt/Da/CIp2tsRP0jEipIhAgtGkUAR98bNP4+XPdG2u05fVI51o76NvALNoYzvLgvF+lDavbtTy82gBj2gmkR2zdZnidrVaczs48Qnc0hRzwgYupvsp10kOw6jDk8qGapceul995Dec9CggTCMbUOfnkbVDUfLlr7lnTHPe8ZS9Fx/fuYo/05FoektWmbC25gsABw/GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7213,
+    "completion_tokens": 622,
+    "total_tokens": 7835,
+    "cost": 0.03637125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7203,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03637125,
+      "upstream_inference_prompt_cost": 0.02704125,
+      "upstream_inference_completions_cost": 0.00933
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 49,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

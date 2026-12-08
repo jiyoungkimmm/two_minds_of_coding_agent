@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780430393-HRfYlTMLaZZVGloAeTa1",
+  "object": "chat.completion",
+  "created": 1780430393,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix this issue with `SlicedLowLevelWCS` where `world_to_pixel` returns incorrect results after slicing a WCS. Let me start by exploring the codebase and reproducing the issue.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the issue described in the PR:\n\n1. There's a 3D WCS with dimensions for space, space, and wavelength\n2. It has a non-trivial PCij matrix that couples spectral and spatial dimensions\n3. `world_to_pixel` works correctly on the full (unsliced) WCS\n4. But when slicing to get a 2D WCS (single wavelength slice), `world_to_pixel` returns an erroneous result for one dimension (essentially infinite)\n5. However, `pixel_to_world` works correctly for both full and sliced WCS\n\nThe problem seems to be with `SlicedLowLevelWCS` in astropy's WCS API.\n\nMy plan:\n1. First, let me explore the codebase structure to find the relevant files\n2. Create a reproduction script based on the provided code\n3. Locate the `SlicedLowLevelWCS` implementation\n4. Understand what's happening when slicing and why `world_to_pixel` fails\n5. Fix the issue\n6. Test the fix\n\nLet me start exploring.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01WwgMKrmct9NkKMxRtjJbVa",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.py\\\" | grep -i \\\"wcs\\\" | grep -E \\\"(slice|low)\\\" | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01RH7CafQLHEtNvjZzXG1eiD",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/astropy/wcs/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the issue described in the PR:\n\n1. There's a 3D WCS with dimensions for space, space, and wavelength\n2. It has a non-trivial PCij matrix that couples spectral and spatial dimensions\n3. `world_to_pixel` works correctly on the full (unsliced) WCS\n4. But when slicing to get a 2D WCS (single wavelength slice), `world_to_pixel` returns an erroneous result for one dimension (essentially infinite)\n5. However, `pixel_to_world` works correctly for both full and sliced WCS\n\nThe problem seems to be with `SlicedLowLevelWCS` in astropy's WCS API.\n\nMy plan:\n1. First, let me explore the codebase structure to find the relevant files\n2. Create a reproduction script based on the provided code\n3. Locate the `SlicedLowLevelWCS` implementation\n4. Understand what's happening when slicing and why `world_to_pixel` fails\n5. Fix the issue\n6. Test the fix\n\nLet me start exploring.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ep8ICkgIDhABGAIqQGOLacu3yf7m+vgEyRdLmuHUM/z0FQ4Kvz2aSlccF0eDAyN3QF6OYJgVSxMlupCzVBLdX3qU7YZVCOB+uMRYjRsSDJQjPIU+e5uMC0UmABoMk/anba1EZ7zqv3/UIjCyuMy9kvbG7hYdCSUbywBxpUEDeQwL+VWhTuTlcWy3Ol4Jun4lqfTSC6p52Po1HJAqhAdKRXfvr7/i6XP0SOa1VP9wQsD640LB5z6m4JDq1Bi5GTkx6cFLgGouV1CAUsIvS9lm1Y02RCZCjUkrFJr30sPnEAnx8ub6Bd/JFDwpeaK7BbPEaqhX0BWaUNCuTWbackk5gigcoPZjjUpunMiXbMsuXvFC1+dzK5LkVkDq42N1jxfXmSqaULw/l4VPqLMV1spO2/z8BHKHVSc2WhHAR5rDuksM33devD3tDxR4T3JoYC6f2hqF6EE6oOtralFWFhdreJCZ1aqxv7IuYkwB209qVb3TSUFurs9sG7dB0waGhEcJK9pv4+sFLF+/LfEbn3PCxjJjlGU0UMDZ7C9khuU3EhK4x+hAtQLqUR6rrLj0/Rm/vt48jxptN45qnnHANsTYpIiqHYsG1fgDtSZWf2iPBx9tPaV19JJmLa8lWwPYHrQ7Lwb1vEI0H3JvkUgSs4x4OWcSAMMaIvlK63YwYIwOJ0zuiZ/dD54dUdLnqBSQBNcI3C7iwEoxcQDqX0EK9kUVsXrTkYEyoPC+Pe9Q2tZGZaqPtJkSiK0MmhbK0BM+QYbaelr9xGSpazqHG4cKwgHx8g2bCvx9NqUEPvgazNUtBCxDj5532HqRmcaGUdv1xYpWj8HVTjtugHwhLV99OZUrlTjAsxK3B7MCEtoNGqQWN5OuAQ6nKNmbL98auvOVSct5JDBzOhpK/g0XkECtlKL0VRtZhIVanFQhPOYv/YaviRAdlKyNYl0M9I8R5Ub2yXcsr3HZLQSrecsIsloU/gBDPvaZ3gW1vSJcR/AqoXnnVB3NHSLfOdHZl87o9v7uJ9iuFbj5E18Z5aUj1CEcmJ/OFxzEtNhCoRAMc07ZwKiHsvEMlTzU9IG//WN6DZ/ljR4Xc0losN6Shgo774egzIRml9G9zdwy8bkDgbFu3HPCnrBr4YI0rSu0JRRoEWXjvRadzTd2bFrSRdAe6wZA5944evMYs7d9tABnQV8l/6JY3vMFo52RHTkv5dg93sSBPNcO2kZpWHLW90HuRigFjHKByCuMdxyMxGFFsA52GUqxSBLDVvh1VumFzmGcuGTHqrxJTL5bnom7KArF8+lri+s+1dQPrhhHyzg/l31fa6AznlX/OKY406cVoLv1eXaVPnRB0vwvmubD4nWhqR3xl8yhCxYPi1zlAQidnpin08an7zuvmqZIdEJdnh7Ld8Y+n5aPlKAYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3398,
+    "completion_tokens": 446,
+    "total_tokens": 3844,
+    "cost": 0.019425,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3388,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.019425,
+      "upstream_inference_prompt_cost": 0.012735,
+      "upstream_inference_completions_cost": 0.00669
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 238,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

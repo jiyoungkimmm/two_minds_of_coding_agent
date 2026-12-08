@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433261-lv2QEouNaRjOA34s0j4w",
+  "object": "chat.completion",
+  "created": 1780433261,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI successfully fixed the issue where `delete()` on model instances without dependencies wasn't clearing their primary keys.\n\n### Changes Made:\n\n**File**: `django/db/models/deletion.py`\n- **Line 281**: Added `setattr(instance, model._meta.pk.attname, None)` in the fast delete optimization path\n\n### The Problem:\nWhen Django deletes a model instance with no dependencies, it uses an optimized \"fast delete\" path (lines 275-281). This path was returning early without clearing the instance's primary key, unlike the normal deletion path which correctly clears PKs at line 326.\n\n### The Solution:\nAdded one line to clear the PK in the fast delete path, ensuring consistency with the normal deletion path behavior.\n\n### Testing:\n1. ✅ Created and ran reproduction scripts confirming the bug and fix\n2. ✅ Tested various scenarios (simple models, cascade deletions, etc.)\n3. ✅ All 25 existing Django `delete` tests pass\n4. ✅ All 4 existing Django `delete_regress` tests pass\n\nThe fix is minimal, targeted, and maintains complete backward compatibility while solving the reported issue.",
+        "refusal": null,
+        "reasoning": "The task has been completed successfully. Let me summarize what was done:\n\n## Summary\n\n**Problem**: When deleting a model instance with no dependencies (using the fast delete optimization path), the primary key (PK) was not being cleared to `None` after the deletion, unlike the normal deletion path.\n\n**Solution**: Added a single line `setattr(instance, model._meta.pk.attname, None)` in the fast delete optimization path in `/testbed/django/db/models/deletion.py` at line 281, right after the delete operation completes.\n\n**Testing**:\n1. Created reproduction scripts that confirmed the bug\n2. Applied the fix\n3. Verified the fix works with multiple test scenarios:\n   - Simple model deletion (fast path)\n   - Multiple model deletions (normal path)\n   - Parent-child cascade deletions (normal path)\n   - Child model deletion alone (fast path)\n4. Ran Django's existing test suite:\n   - All 25 tests in `delete` tests passed\n   - All 4 tests in `delete_regress` tests passed\n\n**Change Made**: Only one line added to `/testbed/django/db/models/deletion.py` to ensure consistency between the fast delete path and the normal deletion path regarding PK clearing.\n\nThe patch has been successfully created and submitted.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The task has been completed successfully. Let me summarize what was done:\n\n## Summary\n\n**Problem**: When deleting a model instance with no dependencies (using the fast delete optimization path), the primary key (PK) was not being cleared to `None` after the deletion, unlike the normal deletion path.\n\n**Solution**: Added a single line `setattr(instance, model._meta.pk.attname, None)` in the fast delete optimization path in `/testbed/django/db/models/deletion.py` at line 281, right after the delete operation completes.\n\n**Testing**:\n1. Created reproduction scripts that confirmed the bug\n2. Applied the fix\n3. Verified the fix works with multiple test scenarios:\n   - Simple model deletion (fast path)\n   - Multiple model deletions (normal path)\n   - Parent-child cascade deletions (normal path)\n   - Child model deletion alone (fast path)\n4. Ran Django's existing test suite:\n   - All 25 tests in `delete` tests passed\n   - All 4 tests in `delete_regress` tests passed\n\n**Change Made**: Only one line added to `/testbed/django/db/models/deletion.py` to ensure consistency between the fast delete path and the normal deletion path regarding PK clearing.\n\nThe patch has been successfully created and submitted.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuAKCkgIDhABGAIqQNPR3lgagggxGe9WjhWU9VvHlEF9BJQqEIiY8+yPzHShSbsIjXHMya8vaYih3pPWsFvNcaENimmzD/x6SgKY/ykSDO6b61kG+moAAm6ZMxoMrOPvkEd9A5OoccqfIjDX2tU49c8mJrRjokgSHQgtT0dv3FCfOiKYUjrGheagCzhF3bm96kFr0rG9n1fXjXIqxQn9NJ1TEwE1Bhku1BLpD6TXU1Bx94b9q6u1fIE0hQ7AHjtIem+cfe6WvLDn5A9GZQ9TytZ/JYgRAtF/25+mtiQ54aqwR1ILLDd0isznBMDV12fIYz7YhjgAMD3d+B8lAQ534COiWWqyCJTSE3Na29PGAdYdNbFMRQY6xojtVhbIi36FxoLiLiSW4V6hZkF9tOtb7wljuPycCKl4Jne6e16HTKi05J0iGr2FKXFfT63SCjqJ6QjlhpjFnB4Y7/aSKV6ukhJIuRHAfOt/1yBmTziEnTVTMdC8tniyQ72TAyJrc7GWPYZ1OPd8wIDU8MeZwxB9wa6R5A25uekp7VNa7P6cxDoODOIwl4h3c8dzgofNStDTSh5nL1LAvisYDRed45VsYDvqm8q1oho+xqMH2/DtvWx4QrnCgnL0kMrZtwPViiePtG3aP/L/Z2TwHRsD1DRD3oJbBaKMBYKv7dFA3iEDxCtAfd9f8MTSKQ28CbL4pfVniWIW2tETbQXh/N1ahZRDhlW94lG5GsyWpe6/Y7TnDVLWmyIk14m94Lk10dWI99lZcfIANHy1Xfk+s8392nTT6L2ANhr155ce/2h6U0U1PfrBIXzCDPIR7SrqJ/IKjL9P06j1W/cg1DD0dPBF0DRW8YZ9EIdGTx6HjbnBJIKh6Y5dWAfKFXRKtCTbbgzT9HLIgOtZiypgqLM2Uuf4p9PaDV1EjnXhKjhK7GiUX7/Q72z4tSbd1NVEdWGoAcLGXhmobGGV7njLA/IlTLZjjEPQPg9YjV6G5wAEBAd0OcbinHp0CJEXWKb3qpHt9z452GcR9iOOhEDn8clKbfSRRPpIe0ssQlEbdeG9CKITsD050rj1qM/yP4yQjX2RsWOd3Ndi4AIq9NJ4zu0GGPsuBbSUFzL7/tNQ/5eBkknOg+upCONEqHPjaffipN0SUo9aN/X1cyY+hNRLt8gjqtGbZvTgCNQnSCVQvCk1RlItq7zFq4AXOtJwxX3eQF3wyBwNkMozl8d/wM0BEhucwKsClnWXKw9jcvrN8kd9XHY0Ptf819k1fPf3KXBxKP4VU92SZQzT2jzcO1NxvqQvRzYeN/qlTeU/nLeBP2sLSZvEA48feqe5hMjfrgbiHFvI/BiGX2da+yK6g5yuIY8dg9ajsM5TVhg/rtOvW+LEtuXj2M/VlYMQljlhmkljI01tB1Vv67SgBohm6l6z/5ZfQZ3cy/xV49j1LANSNOedArHJDvzGooQe4Np+DMUh0QRLviTvlYRT7KrEHbh2AVzAjqMKu6xiHEO3nH0oURPLUt37BOydvvz9qJ78ydUpqJX946d4yvPh3erb12gIaMkwyv/uelHAsIS6B7pIxMJp4I0DIa+KiE9lt4PB9kCRmEaNzWTnamhrHio/qO+o+qC6L5y4HK+8nuGSK+UB39YvvA0XbohFL7U742U5prwpIZ/A1FUeU8cFNVvRRlPGuYAb6RJmfZXXudztx8x3/UwKpeLF66Tj7TZUDha7eVmgMPPwBMXu+BiH+TiLi0FGsExTaRbs2CzaoAgCCYqXPZWR9u5Zdy/UBMxaqE6m5S4/Tt48+uBPKypI3nhhPmcbPTu4eFMaZz1cloB8+Xs1V3O9YscOx+DH0liig1IYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16167,
+    "completion_tokens": 587,
+    "total_tokens": 16754,
+    "cost": 0.06942375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16157,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06942375,
+      "upstream_inference_prompt_cost": 0.06061875,
+      "upstream_inference_completions_cost": 0.008805
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 320,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

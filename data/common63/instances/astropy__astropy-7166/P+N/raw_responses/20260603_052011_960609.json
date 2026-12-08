@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431612-0hHbUNQWr9UUH7uhAmiJ",
+  "object": "chat.completion",
+  "created": 1780431612,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! The fix works. Now let me apply it to the actual source file:",
+        "refusal": null,
+        "reasoning": "Great! The fix works. Now let me apply it to the actual file. Let me first look at the current implementation more carefully to ensure I don't break anything:\n\n1. The fix needs to handle:\n   - Regular functions (already working)\n   - Properties (the main issue)\n   - Classmethods and staticmethods (bonus fix)\n\n2. The structure should preserve the existing logic for functions but add support for properties and other descriptors.\n\nLet me now apply the fix to the actual file.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01MNM6xxkLvo3c2kzTB4GC6k",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/fixed_inherit.py << 'EOF'\\nclass InheritDocstrings(type):\\n    \\\"\\\"\\\"\\n    This metaclass makes methods of a class automatically have their\\n    docstrings filled in from the methods they override in the base\\n    class.\\n\\n    If the class uses multiple inheritance, the docstring will be\\n    chosen from the first class in the bases list, in the same way as\\n    methods are normally resolved in Python.  If this results in\\n    selecting the wrong docstring, the docstring will need to be\\n    explicitly included on the method.\\n\\n    For example::\\n\\n        >>> from astropy.utils.misc import InheritDocstrings\\n        >>> class A(metaclass=InheritDocstrings):\\n        ...     def wiggle(self):\\n        ...         \\\"Wiggle the thingamajig\\\"\\n        ...         pass\\n        >>> class B(A):\\n        ...     def wiggle(self):\\n        ...         pass\\n        >>> B.wiggle.__doc__\\n        u'Wiggle the thingamajig'\\n    \\\"\\\"\\\"\\n\\n    def __init__(cls, name, bases, dct):\\n        def is_public_member(key):\\n            return (\\n                (key.startswith('__') and key.endswith('__')\\n                 and len(key) > 4) or\\n                not key.startswith('_'))\\n\\n        for key, val in dct.items():\\n            if not is_public_member(key):\\n                continue\\n                \\n            # Handle regular functions\\n            if inspect.isfunction(val) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__doc__ = super_method.__doc__\\n                        break\\n            # Handle properties\\n            elif isinstance(val, property) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_prop = getattr(base, key, None)\\n                    if super_prop is not None and hasattr(super_prop, '__doc__'):\\n                        val.__doc__ = super_prop.__doc__\\n                        break\\n            # Handle classmethod and staticmethod\\n            elif isinstance(val, (classmethod, staticmethod)) and val.__func__.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__func__.__doc__ = super_method.__doc__\\n                        break\\n\\n        super().__init__(name, bases, dct)\\nEOF\\ncat /tmp/fixed_inherit.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix works. Now let me apply it to the actual file. Let me first look at the current implementation more carefully to ensure I don't break anything:\n\n1. The fix needs to handle:\n   - Regular functions (already working)\n   - Properties (the main issue)\n   - Classmethods and staticmethods (bonus fix)\n\n2. The structure should preserve the existing logic for functions but add support for properties and other descriptors.\n\nLet me now apply the fix to the actual file.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoIFCkgIDhABGAIqQCZRc9MurbUVVhlw3y2xbeCxtO+5SmEZYsB0SS4jhT2TbhieXtqrBkqIgRm6f8cFsJTLrNeQO86SDONMLHnAGdISDKY30jbjyZbGN9EeBBoMwUy2yJU+poj9c93MIjDt5dG6x435AawivxHRLo2nxOiQMOKCX8rcSm1fByj9nyC4j/YnNYinKDTFvqouCxcq5wM0owNlJUkN9uHayrigBiVtj+XAhsBQa/jHHnkRCWglv59KZzdb+NyIZUv3JmK96Wo7tMbUmTesUMPkPF6abbog/+/a4AIUIon4Okh2UlUb78skdmQkHmTxkV/0C9DH7hnlJg0s3Vzbct1aZ80cR1DhnwJK6ZY2nsuL0fKzR8TfyAPVF3qQicyjKrPW0WKoWOp4/LF9H3mf1B1Xuj94rAG0rp1H/fa3m8/0JA7VBgex8WhMPwaQHsUVOJHcUl+O4Znwy3mMDh1PWDY4nIVjv2bh8NoS1q81HoA3pWOJva7aYcHtgc5Bricxdi50qI+9WU/EUgj8T4PpMG5EiLOM6uzMZ2sKlj3mUe5Qp1hXhkabQ9tL4sOVoMMD1RQsoLmUcSZssFUw8aIkBPdiBtGm15qFAlWy2mH9opHqkDsSgC66idZ9ROEHO1KXGVk4QHmJbqOwv5Tw+XA6xPrWe+T1SmOl+UyMtOW6rv/91Gm5AiphyC9av/568qlextrDqpZnf5VVoRQL5ayA1AJGOpM7SPJ9bEsewWSd921JOAkTG/zCLDj7t6P+8inWT/Zg7riEQY0IBTyucSNFJRDr9GsIFNGqCCIsXj9yd1ODM/+N3msVh4IbNPDwRWMZiOdS+enSdA2hYsklzRPZGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10786,
+    "completion_tokens": 831,
+    "total_tokens": 11617,
+    "cost": 0.052905,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10776,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.052905,
+      "upstream_inference_prompt_cost": 0.04044,
+      "upstream_inference_completions_cost": 0.012465
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 126,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

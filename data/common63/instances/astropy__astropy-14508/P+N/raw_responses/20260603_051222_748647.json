@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431142-eb4jcUV0LinMac9JWm4j",
+  "object": "chat.completion",
+  "created": 1780431142,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a reproduction script to understand the issue better:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The `_format_float` function currently always uses `f\"{value:.16G}\"` to format floats, which can result in unnecessarily long representations when Python's default `str(value)` would be shorter and accurate.\n\nAccording to the PR description:\n- The value \"0.009125\" is being expanded to \"0.009124999999999999\"\n- The suggestion is to first try using `str(value)` and only use the `.16G` format if the string doesn't fit in 20 characters\n\nLet me first create a reproduction script to confirm the issue, then I'll fix the `_format_float` function.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_015MgA8kjJRVHikPrx9k33ZE",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > test_float_issue.py << 'EOF'\\nfrom astropy.io import fits\\n\\n# Test the issue described in the PR\\nvalue = 0.009125\\nkeyword = 'ESO IFM CL RADIUS'\\ncomment = '[m] radius arround actuator to avoid'\\n\\n# Try to create a card\\nprint(\\\"Creating card with value:\\\", value)\\nprint(\\\"str(value):\\\", str(value))\\nprint(\\\"Length of str(value):\\\", len(str(value)))\\n\\n# Create the card\\nimport warnings\\nwith warnings.catch_warnings(record=True) as w:\\n    warnings.simplefilter(\\\"always\\\")\\n    new_c = fits.Card(f'HIERARCH {keyword}', value, comment)\\n    if w:\\n        print(\\\"\\\\nWarnings:\\\")\\n        for warning in w:\\n            print(f\\\"  {warning.category.__name__}: {warning.message}\\\")\\n\\nprint(\\\"\\\\nCard representation:\\\")\\nprint(\\\"repr(new_c):\\\", repr(new_c))\\nprint(\\\"\\\\nCard string:\\\")\\nprint(\\\"str(new_c):\\\")\\nprint(str(new_c))\\nprint(\\\"\\\\nCard string length:\\\", len(str(new_c)))\\n\\n# Check what _format_float does\\nfrom astropy.io.fits.card import _format_float\\nformatted = _format_float(value)\\nprint(\\\"\\\\n_format_float result:\\\", repr(formatted))\\nprint(\\\"Length:\\\", len(formatted))\\nprint(\\\"\\\\nCompare with str(value):\\\", repr(str(value)))\\nprint(\\\"Length:\\\", len(str(value)))\\n\\n# Another test with value that should stay compact\\nprint(\\\"\\\\n\\\" + \\\"=\\\"*60)\\nprint(\\\"Additional test with value 0.5:\\\")\\ntest_val = 0.5\\nprint(\\\"str(test_val):\\\", str(test_val))\\nprint(\\\"_format_float(test_val):\\\", _format_float(test_val))\\nEOF\\npython test_float_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The `_format_float` function currently always uses `f\"{value:.16G}\"` to format floats, which can result in unnecessarily long representations when Python's default `str(value)` would be shorter and accurate.\n\nAccording to the PR description:\n- The value \"0.009125\" is being expanded to \"0.009124999999999999\"\n- The suggestion is to first try using `str(value)` and only use the `.16G` format if the string doesn't fit in 20 characters\n\nLet me first create a reproduction script to confirm the issue, then I'll fix the `_format_float` function.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuQFCkgIDhABGAIqQIC47qp7m4IjekICupReIfXaHccB6kT+VKaAgmYLSbxdohp34RUFc2MmYloQ427ifhgIDK/Wn8jg9pdKcNjrIuMSDNpG28P0uejUg0CiJhoMgGpJlly9WrFA3RPUIjCX0t8ELGT5F6NPHCNjYtrCnqQreVCQShLNWrp7QyY3KSZwytfU6rvF4oIU46/eOvUqyQQ8Lgnk66Nc5QO7TLJx3foE8xZW8TLtggMtSVPuWQox+DwrUr7SmwyAqOIkNWDam4YFBQ6cqkjTlj0jZfh3SdUREcug1Jlf+jSu8EwBXx4xSA0CRlaEzanzxgjoEBnNsHr4gF3bq64padyd3NC2OlwKInTt3Bf8p4wHsQiXwg4XVlFCFV1mfksv/8Q1QxtsyAY4wnCvxXXut0XtqQu0V7ZJfxBxS6b5Eadlbkbdcr8XW2aZUY8RtJNJWs5uVDxC/aaU41+ibGfrbxIvWf0WXQIuBv/1YVu7VAPUR9emeKn5TuNG3QiY4MsToBPCz6mH/6bpCYuAhpykrKSkvfHZncR6c75NY+xtDPMbwuNQPYVPyXERIonbB6mH6azFTfgFV572/IIyGs3KnmHpX7X4oEizasjjw4VTzM7EEGlXf6+xPR7zcjHf7/paaW/ikqb9Kl086YgaJnuWgVz57EuiDxWF1slNxJHTEMkLtVKpjhbb8RIai3oslcB2h9ntLL7P4VYOjw4iYOF9ChRK3KNwNXcIDYygKWcXpUmtYu3yif89C5B4AgTgz9sQg5yh9fizLfQT6vu+/DgPMkHk3izocGe8Bw5y9sStwkw9p08WgrReAFtg75eB4SAO8/oOBYYBxfWzBHbr2Wx5SpjkxQL6hwSzG4KV9NQqD/PUu2ZqTxJMvhE4sdpQEk2LEvbatJw12anj7SNYE2+sgpBZlqyPEl0gKWct+KNtH/qgmMkCekOz3OmnZmjp8cq/u4yHqLL14Tb0bnfd6PwXARIYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6142,
+    "completion_tokens": 677,
+    "total_tokens": 6819,
+    "cost": 0.03318,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6132,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03318,
+      "upstream_inference_prompt_cost": 0.023025,
+      "upstream_inference_completions_cost": 0.010155
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 148,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

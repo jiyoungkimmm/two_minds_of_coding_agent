@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432636-CD8FZcyp0HOX31bhIxnX",
+  "object": "chat.completion",
+  "created": 1780432636,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've fixed the issue where `RenameContentType._rename()` wasn't saving the content type to the correct database. \n\n### What was done:\n\n1. **Identified the issue**: The `content_type.save()` call on line 27 of `django/contrib/contenttypes/management/__init__.py` was missing the `using=db` parameter, causing it to save to the default database instead of the database specified by `schema_editor.connection.alias`.\n\n2. **Applied the fix**: Added `using=db` parameter to the save call:\n   ```python\n   content_type.save(using=db, update_fields={'model'})\n   ```\n\n3. **Verified the fix**:\n   - Created test scripts demonstrating the fix works correctly with multiple databases\n   - Ran existing Django contenttypes tests - all passed\n   - Created a comprehensive multi-database test showing the ContentType is correctly saved to the specified database\n\nThe patch has been submitted and contains only the necessary single-line change to fix the issue as described in the PR description.",
+        "refusal": null,
+        "reasoning": "Great! The submission was successful. Let me summarize what was done:\n\n## Summary\n\n**Problem**: The `RenameContentType._rename()` method in `django/contrib/contenttypes/management/__init__.py` was not saving the content type to the correct database when using dynamic database routing. Even though the save operation was wrapped in `transaction.atomic(using=db)`, the actual `save()` call didn't specify which database to use, causing it to default to the default database.\n\n**Solution**: Added the `using=db` parameter to the `content_type.save()` call on line 27, changing:\n```python\ncontent_type.save(update_fields={'model'})\n```\nto:\n```python\ncontent_type.save(using=db, update_fields={'model'})\n```\n\n**Testing**: \n1. Created multiple test scripts to verify the fix works correctly\n2. Ran existing Django tests for contenttypes_tests.test_operations - all passed\n3. Created a comprehensive multi-database test that demonstrates the fix resolves the issue\n\nThe fix is minimal, targeted, and consistent with Django's database routing patterns used elsewhere in the codebase.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The submission was successful. Let me summarize what was done:\n\n## Summary\n\n**Problem**: The `RenameContentType._rename()` method in `django/contrib/contenttypes/management/__init__.py` was not saving the content type to the correct database when using dynamic database routing. Even though the save operation was wrapped in `transaction.atomic(using=db)`, the actual `save()` call didn't specify which database to use, causing it to default to the default database.\n\n**Solution**: Added the `using=db` parameter to the `content_type.save()` call on line 27, changing:\n```python\ncontent_type.save(update_fields={'model'})\n```\nto:\n```python\ncontent_type.save(using=db, update_fields={'model'})\n```\n\n**Testing**: \n1. Created multiple test scripts to verify the fix works correctly\n2. Ran existing Django tests for contenttypes_tests.test_operations - all passed\n3. Created a comprehensive multi-database test that demonstrates the fix resolves the issue\n\nThe fix is minimal, targeted, and consistent with Django's database routing patterns used elsewhere in the codebase.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtsJCkgIDhABGAIqQFTUrC5LRfaH53xm5kFDj5BNRcTlw0zxu4CVmgn+jz76smN186uGhQg+3ycGlbly9hUzLPcCNvO8xsk2iXb1umsSDGbtPvt2WEsCI+yAxxoMmb4XQot97wvUOM6FIjAtri1xCATWfajePfPh9yHmXwdtKLffXL0M6dy79/mMvRQkguihyMpNwCEVvV9FXhMqwAjlrPOGPzgiiwHivBbhS9fQ/cSqdS7NGyzyBLBPo4RmK9uXQvjaudJA1OyPrts1KGSLTeytKj4O/iucSQ0vJXjXMgEpbGu7MLTnak6cNfuLU9rVRfbyVbwm/YzQkZ3XeIZ+RSbG7FXXzMIgbuuyTvOvgPEDBsY/M9HQ1UlhZDAsbydvzeziAmi6BUEj3G1OJVhiR5vzUraSCV/SXG3upvMyxCxbdAla6/44V0Kr1A6VDewpbU7M7gpApg/khamN30CYQ23+azNgMT5pW4r/ku/uqhbfPUDUDArduxKPCtRgzOpIcNSzIW5Tf73JuDfHKHRougIifgC34K0ACKsAYJw/sepZcbdCJ9AGPlp7Ekm2EbIADR9jqHPhhIznPg7m8VzZhHfepiN3vYy0zLy1l5yez3noKZY23zxi1RJdquT9rFjFQz2o4VjSCIXfQ9jFEOEKsm4oXpwC2RqbMTsWGmdT8A1sibL0E7fys4tirQJLoQkPITRswt2V1ps+oYho7yIUO2a/d9XtrqQqu/WKcZntS9lqZbFvZppoMCeQJT845XrJWMJvTc2cRYsFYuersNxbLFtR12WA7CGeOvGceguYb3ftL4TEBGu8PkuZutLp35FeFycwUqagh1Zg8IYQJ9cZaTtFBXAQautAOmd/wxAxdWO6TWr8oC9K0qODL1LWCwuH6ctfFCtpTWJe1pyuPW/lcHIeGUpFD/zltIJ6d7QSPK0lMQAsoE4C8QUknljSmTB3H3Z74KjRC5mxhVxv1BYqUhHcAE/NT10HhOk7zwZQjK5YBSwFnwG+h91/p+RIVJtpVYOEXfWj5UpAhhRnl4wlQ0fJeQoI477rvz2j4dmJbVr6UfJ50954dvACn4VESJZZhnECulseHeTG0NGcjsG9eFuIVt8TmAFltVtcgQvwAnGm9D4bNCWr3qz8uoWfqN88OYQrFWUF6P58FX0GHzbCAjVpnhTXwgqbjdq0Sr6DzxSv65i19sxrQvGYR42d9PFc19roDb2cJl4ktkVubA+5KG596nfoQ7ig60KIq7/+cDSghpn/EZMlkWGce7y3xsB0XhSt4rB37goKzFOo2VXRXxU98YvvrlL14TR7VrsNlJQWrc7E/T4PzVmlJPKNpiLhlFAYHWMS6isBfSucCGvm0YYkQ0NwdnVk/tf0QrYT1lGVwmLBS+vegAsGDfyCUtuwYgt01b9tovMcGqlk05/8RZHDsQhPXqBFwpGW6lGVYrYs/8pB0EGoPedvp76LdmAxbC+DWoXguIO+mgrtvhGJ8YDuF9K85mJtjMl33VXpDLmVW+ct+RfLfFl4GfPvOmbci5vviSG+KhQOrYZIvVx5AnX8Uu3fhvekOsn9FTa3v8kLceZU5di9kFdXg7SDU+j7Z4qyatTm5VCUXl/2UqDEIvE4LrmD2wuDFcQPW1ZtHfhyC9TJPb/Cfp7un7IvfBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16365,
+    "completion_tokens": 526,
+    "total_tokens": 16891,
+    "cost": 0.06925125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16355,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06925125,
+      "upstream_inference_prompt_cost": 0.06136125,
+      "upstream_inference_completions_cost": 0.00789
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 284,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

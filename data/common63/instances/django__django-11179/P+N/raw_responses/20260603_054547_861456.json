@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433147-fSuwAjqtnjGpnPHY3mKj",
+  "object": "chat.completion",
+  "created": 1780433147,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the issue clearly. The problem is in the fast delete optimization path (lines 275-281). When a model has no dependencies and can be fast-deleted, it returns early without clearing the primary key. However, the normal deletion path at the end of the function (around line 323-327) does clear PKs for all deleted instances.\n\nLet me create a reproduction script to verify the issue:",
+        "refusal": null,
+        "reasoning": "I can now see the issue clearly. Looking at the deletion.py file:\n\n1. Lines 275-281 (approximately) handle an optimization for the case with a single object and no dependencies (fast delete).\n2. On line 280, there's a `return count, {model._meta.label: count}` statement that returns immediately after deleting.\n3. But if we look further down in the file (around lines 323-327), there's code that sets the PK to None for deleted instances:\n\n```python\nfor model, instances in self.data.items():\n    for instance in instances:\n        setattr(instance, model._meta.pk.attname, None)\n```\n\nThe issue is that when the fast delete path is taken (lines 276-281), it returns early and never reaches the code that clears the PKs. So models without dependencies don't have their PKs cleared after deletion.\n\nThe fix is to clear the PK before returning on line 280. Let me confirm this understanding by looking at the exact line numbers and then creating a reproduction script.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013cyx2QRXaY74uCeddNKZJc",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\nimport django\\n\\n# Configure Django settings\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'django.conf.global_settings')\\n\\nfrom django.conf import settings\\n\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        SECRET_KEY='test-secret-key',\\n    )\\n\\ndjango.setup()\\n\\nfrom django.db import models\\n\\n# Define a simple model with no dependencies\\nclass SimpleModel(models.Model):\\n    name = models.CharField(max_length=100)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create the table\\nfrom django.db import connection\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(SimpleModel)\\n\\n# Test the deletion behavior\\nprint(\\\"Testing PK clearing on deletion...\\\")\\n\\n# Create an instance\\nobj = SimpleModel(name=\\\"Test Object\\\")\\nobj.save()\\nprint(f\\\"Created object with PK: {obj.pk}\\\")\\n\\n# Delete the instance\\nobj.delete()\\nprint(f\\\"After deletion, PK is: {obj.pk}\\\")\\n\\n# The PK should be None after deletion\\nif obj.pk is None:\\n    print(\\\"✓ SUCCESS: PK was correctly cleared to None\\\")\\nelse:\\n    print(\\\"✗ FAILURE: PK was not cleared, still has value:\\\", obj.pk)\\n    sys.exit(1)\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I can now see the issue clearly. Looking at the deletion.py file:\n\n1. Lines 275-281 (approximately) handle an optimization for the case with a single object and no dependencies (fast delete).\n2. On line 280, there's a `return count, {model._meta.label: count}` statement that returns immediately after deleting.\n3. But if we look further down in the file (around lines 323-327), there's code that sets the PK to None for deleted instances:\n\n```python\nfor model, instances in self.data.items():\n    for instance in instances:\n        setattr(instance, model._meta.pk.attname, None)\n```\n\nThe issue is that when the fast delete path is taken (lines 276-281), it returns early and never reaches the code that clears the PKs. So models without dependencies don't have their PKs cleared after deletion.\n\nThe fix is to clear the PK before returning on line 280. Let me confirm this understanding by looking at the exact line numbers and then creating a reproduction script.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EusICkgIDhABGAIqQGY1fmPt9T95P+gkXKlfQq/0ZL1Xj7B8F5TGmkSFxPYngMOhijmUEE7czsJnV1UMBgJq6ry4JG5Ojs+0ZS4jMvgSDPl/xrBjA53zFcJIDRoM4yAuXnt9ixmaFGNXIjCCzVUJQW2rHn7x9Wa5l+k2joil26fbJk8kLVCKW7os9JwuZoIdkcqHwn6fOnH7Hlwq0AdzXjHE48kxPvsoIpS2cttdnq5ILOCFK+i1h2VdBZ5plQhWYu96LaJC4BYHVkVaQrzYbicTtu9Fn5a2DoTDPGF7kf8/n+I3gqyL/ohxgJkIh93AQJF7V2qAw/YnJgT0hIL7xO1t3hYbeKjN2MuScuOi/2Y1KO+ce/1ljTljX22bk7Os8mvO0S/ZFvPOszX6HfwL529DpZm7NmChDRWsNvf/vqYt2D9YC7Sfy0LvJV328xUQO3KrW2EWb6XRotp67aWKqiA6lA5xScZcdkDJ4qNrYzegNXvpcJamBjIULjnRsjmzx6WNsNovvwFoL7lemFhT07NDImmlEKryMqvTFQpi6MEDOwo+GgOuKUE9NWCQFfRZjUtcD3+nnbLxxAoEZmxoFE172dvsZZYrEKVC/i6sCZjcwvtY9kBa7N5Bccs/LTVepueEXW+GaOHmImaQV6laFYcVmtQGYvBMo6TBiFgVcLSIWiR40N0LvnrgxM84nUiKMbXpPiaMJg1TcvgqS2EfFKVakX5BnQqtkK8QeELm71/9Gj/A/AUcRald9iO6Fqo3c8Em8kozZc8TsH+9yOYDQAL3vkAFOAJ4WvANUUryVU5YZnkm8lxm38pZWF9bW362th3ah3AcBZ74i/grLvFrzhC0bK1iYdb1lSPiGK4dHV5QdK4dWKsfkjjTPcj4nLoq0vzLibxtyf9NGKg+9e4evs0jnN6sT5ce1gDKfIFUy0wcN4B1J6e3u+zF5wBk5lyzPT+sfY6baR21DUPUYZjftlRzzepfQiSkqoepYwZxAoT9UQS+dkpDL5nSXj3B4uAgBVlKRqd6HeIkAJ2Vhs2t9d+fHqV/aw/wT3dozAo+zdOt7QGPDyqobHIw3WoGy9vyIF3XW5J3BIDEZO7M/Rftb7dvrpCqqUF/G8Z22xQAQaT4tT7Ik/bFdtSqSFH4PQ+6o84hAHiZXA6fHksEch7ZkpHP0NgLdk9rQfJ4pG67FyUNyd3dZr1FyuBH+8rHErODlM4nsbCK0w0n3TSDYoS6bVKUnMlg6ahMDvb9Sl6IREihN7BIl+6JndvnEXqvUQkdHdWQbrEE6/cFTjxyBZoL3nxOP3Ropgqxsy3xhFSB7m3c8axNuEip7lKb6jlWdrYE+vRd+y2yrsLdQhcnlMKEaIUkCOiJbJsiHbPteqaOe20XwydGETulrFCol8cAk3qJoBhZ+OKry2g3Sq5FkVr65NYC6M9Q4KFDxncc9oTkmcXUQEx0j7cwwbVvGjN4QTOB6fHQQvr15xlueiDSZkiS0/bRgKTQH73j10MUcp/VGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6656,
+    "completion_tokens": 808,
+    "total_tokens": 7464,
+    "cost": 0.0370725,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6646,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0370725,
+      "upstream_inference_prompt_cost": 0.0249525,
+      "upstream_inference_completions_cost": 0.01212
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 252,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

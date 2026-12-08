@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434300-P1jNUAfgN8tTwRSjah6V",
+  "object": "chat.completion",
+  "created": 1780434300,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me search for how Meta.ordering is processed:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The PR description mentions:\n1. The bug occurs when using a query expression for ordering during multi-table inheritance\n2. The field is an OrderBy object, not a string, during get_order_dir\n3. The issue is that get_order_dir expects a string but receives an OrderBy object\n\nLooking at the code:\n- `get_order_dir(field, default='ASC')` expects a string and does `field[0]` to check if it starts with '-'\n- But when Meta.ordering contains expressions (OrderBy objects), they're being passed to get_order_dir\n\nLet me find where Meta.ordering is handled and where it might be calling get_order_dir with OrderBy objects:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CdTBPoiEcbc2iY6EzfHMGc",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -r \\\"Meta.ordering\\\" /testbed/django/db/models --include=\\\"*.py\\\" -B 2 -A 2 | head -50\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The PR description mentions:\n1. The bug occurs when using a query expression for ordering during multi-table inheritance\n2. The field is an OrderBy object, not a string, during get_order_dir\n3. The issue is that get_order_dir expects a string but receives an OrderBy object\n\nLooking at the code:\n- `get_order_dir(field, default='ASC')` expects a string and does `field[0]` to check if it starts with '-'\n- But when Meta.ordering contains expressions (OrderBy objects), they're being passed to get_order_dir\n\nLet me find where Meta.ordering is handled and where it might be calling get_order_dir with OrderBy objects:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqkGCkgIDhABGAIqQNO6u09eDF91Xxbz7XepIu05ipqGq2uNeWzZQhVi4r2LAwpTRrQX0YCoHWV10ftf9BwX832lTvomfsrD2Ea32/MSDFR0ouyANzfxJLLu6BoM/cNK/7N40yIvo0y2IjDpyqxRvi+AdDAU93HT2ndblvQ2H2st+WpttIUJsdhBwuotf4tw6KWlD/k19C05TFYqjgVrbIS++8ATRujoc8OSsbn0YZDRHV8+/jd2FZgUvDXhLDixeP+ZX0JX2r17aMsfYyBFRsJlPcTBw/aDNgq85DvubfPXVQbifxTnIGBQqTznQ8v/B4jgsHIFLN1Az2eL+1zVb48TzLVxSEdEYoxPxBDwEbVnQ760/XmIzYLQAbxyFpN/U2+ElbD3YAKL5LBQofrnfiSmgUiPcagZhmcMmIuPTKzjV5jQlYssyyGAXWsS8ILBZPLknCM1I7OeSArDI4G+aK2heqWDoFiSTQMYmsfXEVLDTc4IN3fhK6jqD2iFyviI+Nk/vFPvjKzC0+FX5lR5rdxhSRWKPQE/ZUor6JNR9OGzG+xB7+L8Zno0vpvia1OcMJkLZrs8PvVLYvBlM81qPHHUjhju2wjsiptK0+FTgrFSGiW12AIdEOOg52GoZJ1AnE218UBA1lIJ85/1+QEoefnGm9B1jU8bJm8nrMxPAoMpSQKZGknO6HHHDdp+nyzrrU6e5ceCgOoTF9xmcbVOzZCt0DPNqUW/fv8uQtNjtoYNxFsW69lVU9poIaj6DfgBtBXptgsKimY8TmNPM0YqrBFHDZftGzTNohxSkiLf9TVysmzXB4P23/J4IKI2LgXUxfXxKIcTOoNA+OI6ur1GpO++KKqgM1qnxY/UlIwzDcWRR+2D/Z9K8PyFdt9tNYRwUjWhpKluez4aZ6uXtJy3LJPZk75H2Ek59qdzDMWaSBuPfGbAU2M7lJgOkbZsc/TPOU+LeuPa1KIfLReOaQLCcymuz/EBF/XuNyxcZ7ZKP+B5uc8Xleck2lQ51kpVA3tDcHut5Y+BbNx3k5sorwu9EM/CL/86o2jwUUlYu/lPVve+tI45mxE89TDquZAYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4824,
+    "completion_tokens": 270,
+    "total_tokens": 5094,
+    "cost": 0.0221325,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4814,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0221325,
+      "upstream_inference_prompt_cost": 0.0180825,
+      "upstream_inference_completions_cost": 0.00405
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 168,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

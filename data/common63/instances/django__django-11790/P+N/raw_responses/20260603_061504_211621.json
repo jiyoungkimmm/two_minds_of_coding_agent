@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434904-vIJAk6udxwJI1MZTzEuF",
+  "object": "chat.completion",
+  "created": 1780434904,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check more context around line 339 in widgets.py:",
+        "refusal": null,
+        "reasoning": "The traceback showed line 174 in fields.py with a __get__ method, but I can't find it. Let me check if maybe it's in widgets.py instead. Actually, looking at the traceback more carefully:\n\n```\nFile \"/testbed/django/forms/widgets.py\", line 339, in build_attrs\n    attrs.update(self.attrs)\n\n  File \"/testbed/django/forms/fields.py\", line 174, in __get__\n    widget_attrs = obj.widget_attrs(self.widget) if hasattr(obj, 'widget_attrs') else {}\n```\n\nIt seems like `self.attrs` is a descriptor that's defined in fields.py. But when I look at line 174, it's just a return statement. Let me look more carefully.\n\nActually, wait - maybe the issue is that widgets.py line 339 is calling self.attrs, and self.attrs might be coming from somewhere that involves fields. Let me check line 339 in widgets.py:\n\nActually wait, I think I need to look at the newer version of widgets.py or there's a different implementation. Let me search for build_attrs in widgets.py and check line 339:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CUGij4qG6XoYA5JJZjhkLb",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '330,350p' /testbed/django/forms/widgets.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The traceback showed line 174 in fields.py with a __get__ method, but I can't find it. Let me check if maybe it's in widgets.py instead. Actually, looking at the traceback more carefully:\n\n```\nFile \"/testbed/django/forms/widgets.py\", line 339, in build_attrs\n    attrs.update(self.attrs)\n\n  File \"/testbed/django/forms/fields.py\", line 174, in __get__\n    widget_attrs = obj.widget_attrs(self.widget) if hasattr(obj, 'widget_attrs') else {}\n```\n\nIt seems like `self.attrs` is a descriptor that's defined in fields.py. But when I look at line 174, it's just a return statement. Let me look more carefully.\n\nActually, wait - maybe the issue is that widgets.py line 339 is calling self.attrs, and self.attrs might be coming from somewhere that involves fields. Let me check line 339 in widgets.py:\n\nActually wait, I think I need to look at the newer version of widgets.py or there's a different implementation. Let me search for build_attrs in widgets.py and check line 339:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvIICkgIDhABGAIqQB30IYh+S1KasWxUZ0HA40MvZi4EYjgN9FfQcnM7YM7oBNk/7fMOO4PTrQLIcLMC6sHMdprFRxq63aMD4861xnISDMO/C/dlOxc9a5+EKxoMnCMRJz3Sf3r+O3qhIjDR2L4DEwAtEUbJ7UXo91xf6Q7SEGX4x5V0J1aFKl4PkXWAb/co6W7t0vowsyi3BFQq1wez1dfoxofm9TUpFzeZDu0j8Zs7eHYU/cGQwQ1aRzyyKCMg+H09SVIEuZ1yCavWtyCg9/YLBWpxumB2CZGjE0PMmoNtaAOxzXKJQRHC8gCCuOaeOCoYY1Vc2jNQ80Hho2g046CSW+dWLYrltvOkptChksUahQAeH73WAoZ2rBGkHEe501I7Tr4dnZh8/p7WGN8LSeNJHKLiz7PjhtnAWXHqJENUMTWzXSILupD/iCeNKeXoFr6jY2/jdLaIAUj7lgcDjz58m/eLTUZayxyxksDsSj5BNBP0ayMyMzboduimaS5Cyqzu3ITSZqtv61qbd8GpgwEtEY9UBnxNtsCI6iu2z1WmR7B5skKKbJUZqUun6EvOSJgFt3STE7t8o0B9B+8PEtu9jv1SLtMEiQWcE6R3empDcYxiu/h+Mpe6xwOqFanV+hDgMxBLmPyB7ha1t0bTqaSt1Hud1wfCYFmZRafJvdVmxpmpqHJ1cCie2vQu2UET14vcc5aQFwygxW7oV4STD3DOLDDE/DT7bZmUjpGMN0ePwuMwD1kTkb5yGJ8LTw0GrUS/M5vMAI1DgWd34/7SOPp31Pau30SaPOHN1RxLIPa4rJLbU3nnUa2eZWWQmcg1fg7jWAlG0DJWWP7JcDjB+7P5AUXtr2mi7x73sl/1VCFxoEuIk7PDE49BgaNAf7rCGAqLuGZAOGTNL5vqo3WSyWs8fld0l+GQpwiSzMDRzbYeYFog6geS4JkFU+pDVng4oLnq/wpX4xwkHuivsCtZfoO5lUpQ73v9WJx+9bMTvW8yPL7SFj0bya22b6RRQzw5W4xj13IfRSLqOU4hX7TUHnqj5GrpqYAdr7Peiuo6ZOTX69WOQI1yRHP7UNbzzNU2cmhg+ETDIRb80FuxpqvYGcNwk7S6gakiFZMH1l0Tev/XlliAoaxsIIvyNX+AqNYRIvvz6btW7iXXxUT8G/8N2dMAJv3rgmJOsQEIZP0yKOcfTh2IivBdc8SFsDQLj1wkgfu/0fogybG9xsORkOq5qiMKqlMEqqKkVXM/k99/mKwzNPAdu/k2ndNmSfxDmgFzWprohe0vIhXfA4TDXN0qjNWWdscOyl3sD8yEkpSEcMByMa4rvfW8ONYrOuQLpvtYraQikFjssldzxD/RZXe6uaOgpbVo3/xaZKEJYB1CUGPxPdScOh2IrocJOySHm5siwfUBlH6GqXntD5ncyz0SDQMvCE6rm/Xw8GMd7CTQ99V3BWGgSg4qt6ahor8x2nPkhbJi9BVkWx7sIrWv/kmHMchFEwRa01ogyHb8q2C9Ian424JUtRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26158,
+    "completion_tokens": 364,
+    "total_tokens": 26522,
+    "cost": 0.103545,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26148,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.103545,
+      "upstream_inference_prompt_cost": 0.098085,
+      "upstream_inference_completions_cost": 0.00546
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 254,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

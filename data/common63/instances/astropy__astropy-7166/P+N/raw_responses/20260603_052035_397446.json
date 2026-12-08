@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431635-Gdi9FoykUwyloIThCFgA",
+  "object": "chat.completion",
+  "created": 1780431635,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a Python script to replace the InheritDocstrings class:\n\n```bash\ncat > /tmp/fix_misc.py << 'EOF'\n#!/usr/bin/env python\n\"\"\"Script to fix the InheritDocstrings class in misc.py\"\"\"\n\nwith open('/testbed/astropy/utils/misc.py', 'r') as f:\n    lines = f.readlines()\n\n# Find the start and end of the InheritDocstrings class\nstart_line = None\nend_line = None\nfor i, line in enumerate(lines):\n    if 'class InheritDocstrings(type):' in line:\n        start_line = i\n    elif start_line is not None and end_line is None:\n        # Look for the next class or function at the same indentation level\n        if line.startswith('class ') or (line.startswith('def ') and not line.startswith('    ')):\n            end_line = i\n            break\n\n# The new implementation\nnew_implementation = '''class InheritDocstrings(type):\n    \"\"\"\n    This metaclass makes methods of a class automatically have their\n    docstrings filled in from the methods they override in the base\n    class.\n\n    If the class uses multiple inheritance, the docstring will be\n    chosen from the first class in the bases list, in the same way as\n    methods are normally resolved in Python.  If this results in\n    selecting the wrong docstring, the docstring will need to be\n    explicitly included on the method.\n\n    For example::\n\n        >>> from astropy.utils.misc import InheritDocstrings\n        >>> class A(metaclass=InheritDocstrings):\n        ...     def wiggle(self):\n        ...         \"Wiggle the thingamajig\"\n        ...         pass\n        >>> class B(A):\n        ...     def wiggle(self):\n        ...         pass\n        >>> B.wiggle.__doc__\n        u'Wiggle the thingamajig'\n    \"\"\"\n\n    def __init__(cls, name, bases, dct):\n        def is_public_member(key):\n            return (\n                (key.startswith('__') and key.endswith('__')\n                 and len(key) > 4) or\n                not key.startswith('_'))\n\n        for key, val in dct.items():\n            if not is_public_member(key):\n                continue\n                \n            # Handle regular functions\n            if inspect.isfunction(val) and val.__doc__ is None:\n                for base in cls.__mro__[1:]:\n                    super_method = getattr(base, key, None)\n                    if super_method is not None:\n                        val.__doc__ = super_method.__doc__\n                        break\n            # Handle properties\n            elif isinstance(val, property) and val.__doc__ is None:\n                for base in cls.__mro__[1:]:\n                    super_prop = getattr(base, key, None)\n                    if super_prop is not None and hasattr(super_prop, '__doc__'):\n                        val.__doc__ = super_prop.__doc__\n                        break\n            # Handle classmethod and staticmethod\n            elif isinstance(val, (classmethod, staticmethod)) and val.__func__.__doc__ is None:\n                for base in cls.__mro__[1:]:\n                    super_method = getattr(base, key, None)\n                    if super_method is not None:\n                        val.__func__.__doc__ = super_method.__doc__\n                        break\n\n        super().__init__(name, bases, dct)\n\n\n'''\n\n# Replace the old implementation with the new one\nnew_lines = lines[:start_line] + [new_implementation] + lines[end_line:]\n\n# Write back\nwith open('/testbed/astropy/utils/misc.py', 'w') as f:\n    f.writelines(new_lines)\n\nprint(f\"Replaced lines {start_line+1} to {end_line}\")\nEOF\npython /tmp/fix_misc.py\n```",
+        "refusal": null,
+        "reasoning": "Now I can see the class ends at line 540. Let me create a Python script to replace the InheritDocstrings class with the fixed version. I'll read the entire file, replace the class body, and write it back.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FhjrGnNH2sMwBnjwhNws43",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/fix_misc.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Script to fix the InheritDocstrings class in misc.py\\\"\\\"\\\"\\n\\nwith open('/testbed/astropy/utils/misc.py', 'r') as f:\\n    lines = f.readlines()\\n\\n# Find the start and end of the InheritDocstrings class\\nstart_line = None\\nend_line = None\\nfor i, line in enumerate(lines):\\n    if 'class InheritDocstrings(type):' in line:\\n        start_line = i\\n    elif start_line is not None and end_line is None:\\n        # Look for the next class or function at the same indentation level\\n        if line.startswith('class ') or (line.startswith('def ') and not line.startswith('    ')):\\n            end_line = i\\n            break\\n\\n# The new implementation\\nnew_implementation = '''class InheritDocstrings(type):\\n    \\\"\\\"\\\"\\n    This metaclass makes methods of a class automatically have their\\n    docstrings filled in from the methods they override in the base\\n    class.\\n\\n    If the class uses multiple inheritance, the docstring will be\\n    chosen from the first class in the bases list, in the same way as\\n    methods are normally resolved in Python.  If this results in\\n    selecting the wrong docstring, the docstring will need to be\\n    explicitly included on the method.\\n\\n    For example::\\n\\n        >>> from astropy.utils.misc import InheritDocstrings\\n        >>> class A(metaclass=InheritDocstrings):\\n        ...     def wiggle(self):\\n        ...         \\\"Wiggle the thingamajig\\\"\\n        ...         pass\\n        >>> class B(A):\\n        ...     def wiggle(self):\\n        ...         pass\\n        >>> B.wiggle.__doc__\\n        u'Wiggle the thingamajig'\\n    \\\"\\\"\\\"\\n\\n    def __init__(cls, name, bases, dct):\\n        def is_public_member(key):\\n            return (\\n                (key.startswith('__') and key.endswith('__')\\n                 and len(key) > 4) or\\n                not key.startswith('_'))\\n\\n        for key, val in dct.items():\\n            if not is_public_member(key):\\n                continue\\n                \\n            # Handle regular functions\\n            if inspect.isfunction(val) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__doc__ = super_method.__doc__\\n                        break\\n            # Handle properties\\n            elif isinstance(val, property) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_prop = getattr(base, key, None)\\n                    if super_prop is not None and hasattr(super_prop, '__doc__'):\\n                        val.__doc__ = super_prop.__doc__\\n                        break\\n            # Handle classmethod and staticmethod\\n            elif isinstance(val, (classmethod, staticmethod)) and val.__func__.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__func__.__doc__ = super_method.__doc__\\n                        break\\n\\n        super().__init__(name, bases, dct)\\n\\n\\n'''\\n\\n# Replace the old implementation with the new one\\nnew_lines = lines[:start_line] + [new_implementation] + lines[end_line:]\\n\\n# Write back\\nwith open('/testbed/astropy/utils/misc.py', 'w') as f:\\n    f.writelines(new_lines)\\n\\nprint(f\\\"Replaced lines {start_line+1} to {end_line}\\\")\\nEOF\\npython /tmp/fix_misc.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the class ends at line 540. Let me create a Python script to replace the InheritDocstrings class with the fixed version. I'll read the entire file, replace the class body, and write it back.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvcCCkgIDhABGAIqQAiY7cvyK/67v0XrEf2DnxLTNZbkc012GSfefYGQ2sEJIWnINDi6vBwV9PTlPp9Fxn5eJdf9MaUP6RXPagcOo74SDLfPypJg78fcGGqNTRoM9bWbHKI9OzEpPa9VIjBqHjm0q/6nD9NRWuUqThhMp8T6LlNN+V4a4Vxh6KdS0fc0zLi4gW1wwldiOtq2H+Iq3AFHITJy0wBxjn/gMywGv95cf4ant9KWfOP8Vgn6Jmqp+SmklmjMor6uQLN17JrrbGc7CL6XfK2i+lncl5KYEXanQ445HKj6/fw+r8/EuFhgdd/Ujxdc1lz5D9PyIasxhIvuHJ60Iiihv0mGa77s7VvFmoKEWn51l90GRIrml9hRg4p/I32qwQNHwyIENwJkLzftetGldkJauI0iWJAG/xgYaGaqM49wWnVZyyFzWtfWkC3gLLXqz/Th/y4Ax+plkRWlqSLTwQhOBDLINetY1kYTgNerwIQmK8+IsslOGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12754,
+    "completion_tokens": 2021,
+    "total_tokens": 14775,
+    "cost": 0.078135,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12744,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.078135,
+      "upstream_inference_prompt_cost": 0.04782,
+      "upstream_inference_completions_cost": 0.030315
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 51,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

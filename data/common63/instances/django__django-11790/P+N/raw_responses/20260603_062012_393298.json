@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780435212-GbCjpNDMK7IJOYe24voE",
+  "object": "chat.completion",
+  "created": 1780435212,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! I've fixed the regression where AuthenticationForm's username field wasn't rendering with the maxlength HTML attribute.\n\n**The Issue:**\nThe `Field.widget` property in `/testbed/django/forms/fields.py` was permanently baking field-level attributes into the widget's attrs dict during field initialization, before `max_length` was set. This caused the maxlength attribute to be missing.\n\n**The Fix:**\nRemoved the code that updates `widget.attrs` with `widget_attrs()` results in the Field.widget property. Field-specific attributes should only be applied at render time through `BoundField.build_widget_attrs()`, not permanently stored in the widget.\n\n**Verification:**\n- AuthenticationForm now correctly renders `maxlength=\"150\"`\n- All 71 auth form tests pass\n- Widget and CharField tests pass\n- All attributes (maxlength, autocapitalize, autocomplete, autofocus) are properly rendered",
+        "refusal": null,
+        "reasoning": "The user has successfully completed the task. The solution is correct:\n\n1. The issue was that the Field.widget property was calling widget_attrs() and permanently updating widget.attrs during initialization\n2. This happened before max_length was set in AuthenticationForm.__init__\n3. The fix removes the code that permanently bakes field attrs into widget attrs\n4. Now widget_attrs() is only called at render time by BoundField.build_widget_attrs\n5. All tests pass and the fix is working correctly\n\nThe patch has been submitted successfully with the required command.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user has successfully completed the task. The solution is correct:\n\n1. The issue was that the Field.widget property was calling widget_attrs() and permanently updating widget.attrs during initialization\n2. This happened before max_length was set in AuthenticationForm.__init__\n3. The fix removes the code that permanently bakes field attrs into widget attrs\n4. Now widget_attrs() is only called at render time by BoundField.build_widget_attrs\n5. All tests pass and the fix is working correctly\n\nThe patch has been submitted successfully with the required command.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtwFCkgIDhABGAIqQM8IDqY3S3XstCuVL7W44gWr1nN7SEo+zjrroe/VxF/Sh0wwfC9lo0sSLeN7aFrOxs9F3Smrs6ZSTiRYYKdEtpQSDBi5vUBkIJ6Mzkoy+RoMIvIn8PqW2wJXYrlCIjBO17CbSz/Hveuuz7CLIiilNjzJN8ysyfB4RFH1ruPyTsBP7pTtPnJo8teQ/xDFLj8qwQRSGK4Bqy0/3oM9YWnHlYUVTazxDLtp6VD0n87M5dXQNZyZmZEedX1+Wmam5CoxeTxjLTRFNodfciYaGDofz0f6kg3wDgY0jKNhqmUEoTOf1ySgYdY0pgb8mOm8JG/GzRLaq85V1UxO5S017+P3W/ZwN6eH/4ri3wpFLK/7TZ/rQXX4p/jMJq4jK6vAw8Qb7IRteIbFcqmFatVGn95ea6SuNZi0rXjOI7IXsawLjL02+IkKhlt9WUBjHbZdlu3OPhGNEGilsoI905rsdGQKLSpTsKpSrhKXA8bCDleqtGEICrF03IC7zIIK0ydmul9B2IEqG5U7M9tk4/IeNa+t7YipJNi/k+qll5H+4c4AtRlGVuMCAAjr9VOwFLVD4XlVskgHzFSsbSFOIHbXGOhtGK2fm29FZb8MvNVTtivG8RQmkAZ7VK6ciCtd8K+gSsIr75BV3+mQ6NsNzsyTGmOl3qjy+hdjhtQhZSP21OmnDDS/6CkKYA9oXd5ikqjJhVaixEUHd/3cib5kaoy6VvFxjCZ6NS3XtsrJbrAcug8I8PGs2CCqyEpA0OLrX6AuVMR00s/B78jHFJ5vFknuGaertyUsAUcg61ErqtmQhNqL1xjfr/e6o9S1Ph5sjyW9Fmcu7moNfPW8glHJWSTCKt5iDyGwoSi7wtNr6RIzBDSWXnsA6DQ3oZrvlzUwdj47kVrXSK7S7Xj2+995JaJ51IXfjrml1dTs4Df45sUjUkkSnH3KNNizE2E3Vo8icVHFFWAxzcO9GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 47849,
+    "completion_tokens": 351,
+    "total_tokens": 48200,
+    "cost": 0.0196467,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 47839,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0196467,
+      "upstream_inference_prompt_cost": 0.0143817,
+      "upstream_inference_completions_cost": 0.005265
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 148,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

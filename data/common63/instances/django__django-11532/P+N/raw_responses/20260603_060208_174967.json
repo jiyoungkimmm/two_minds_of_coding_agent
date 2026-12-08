@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780434128-vYSUKO3cOwuVUppTjtNn",
+  "object": "chat.completion",
+  "created": 1780434128,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the relevant files to understand the issue better.",
+        "refusal": null,
+        "reasoning": "Now let me look at the key files mentioned in the PR description. The issue is that when the hostname contains non-ASCII characters (like \"正宗\"), and the email encoding is set to a non-unicode encoding like iso-8859-1, the Message-ID header generation fails because it tries to encode the non-ASCII domain name which cannot be represented in iso-8859-1.\n\nThe fix should convert the domain name to punycode before using it in the Message-ID header. Let me first examine the relevant code:\n\n1. /testbed/django/core/mail/message.py - where the Message-ID is set\n2. /testbed/django/core/mail/utils.py - where DNS_NAME might be defined\n\nLet me start by reading these files.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_019Sje6tUiST3QcKC3j3tU9z",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/core/mail/utils.py\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01QSuhAmFPT2d9uYZo1m3r5p",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"head -300 /testbed/django/core/mail/message.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now let me look at the key files mentioned in the PR description. The issue is that when the hostname contains non-ASCII characters (like \"正宗\"), and the email encoding is set to a non-unicode encoding like iso-8859-1, the Message-ID header generation fails because it tries to encode the non-ASCII domain name which cannot be represented in iso-8859-1.\n\nThe fix should convert the domain name to punycode before using it in the Message-ID header. Let me first examine the relevant code:\n\n1. /testbed/django/core/mail/message.py - where the Message-ID is set\n2. /testbed/django/core/mail/utils.py - where DNS_NAME might be defined\n\nLet me start by reading these files.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsgGCkgIDhABGAIqQFsLbRUBwJLvxX1tYyc0OyHV92aYDYpYRVA12CGxCPg8X3hdLMp1/UmGM/i+a/Z+1HirsSzLbUlSid6c7BL0p9ISDFlpPSEcMVOEMWt3UBoMf1/S/yQN32Oi+yBcIjCSlHSQY1zHXqeNDaKdPsvSGrSTiFN9N6KDkR5CnNsVqZukPzXVwT6ND1Z4VDTTQ7EqrQXFO/j9yIl4LnTCmUPvgyNcic/T5G0Z0wM4mBocncAvISP1axB8Nb3COsNq3eAux2RFH6bTkRzt9lvG+1aIpB/SbFTceRDl7c5OeRendtnPYgG4Thum9vyPSjgNboqq1YRTwJaH0vUG45Efp1nIGuPNv4BnIefp3vR6ZTuigOU1Tssi4bSWG4MFzDH0I4sCUfZVEtyGFKJ6x4kXxbgjiz7Wv4eu4VnJkgaPPR4fwlax2aUej+Ix7qXJlsP6JrriPfPyuCiSieoN182HohoiG+fVzYelGDmaqH8SWCsWVGfDAXHrxSJdesIdo8oC0bFOw7r7RvPrvxbccZLARpaqyvlMefDVStUrsE/29d9QbksEK+MR882Es3t5qF2Mhi4EKHpqlLimJtQX+i/12SZ0vwz3xPu7+DE8TT1i56xy7wU/w88gyujBoYGg3uAGYEUJrlsAZ6hfaxkI7ldJkVx/LmqLHj3n31SngbGGtGT8Xs2aOQxZqvM1cX+onXw0Hn8LV3QEcsZJjxgFKq7C4e1Upch5zwEHIdgXdH9YJCCNFWzuThA2FmbXnwvBFoQpu+iKPSxAIJfUQy0ZQOEp0SLpQp5A04vL1j4ece9FzXT+xcecfslTkFy08jmHbzLyTrcF03Zu07OoAfGoKUOeeO44gR0PcoV9RVZH1yTVEBcNhwwbp556qBHIqgCkjuCrUvn+o1WdEnhxb86F+iw3VtQ2NfLtkPUwlI0f61rafcw2zjozkXvFmomo1slpO7+kwsSBIzM/7OSQzMm1KfZvK5Wdi00IivZ2Ls0wCJpJCjfTATX8n1YMFgrGjZT+DdysMUvl7DYKFyXkZVZkOHNOC86CWA1bPOQKMKtuip7i1tZTbQDrlLJq4JAUAKEfjcqG3JvWVM1wBRcGAJMZPhV/gT7JGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2964,
+    "completion_tokens": 305,
+    "total_tokens": 3269,
+    "cost": 0.0156825,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2954,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0156825,
+      "upstream_inference_prompt_cost": 0.0111075,
+      "upstream_inference_completions_cost": 0.004575
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 174,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

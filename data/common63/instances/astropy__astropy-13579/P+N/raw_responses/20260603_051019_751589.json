@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431019-UadbBMR0XImrFG28PuMy",
+  "object": "chat.completion",
+  "created": 1780431019,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "wcs/wcsapi/wrappers/sliced_wcs.py b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\nindex 5f27e81ca..e9bfdcb50 100644\n--- a/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\n+++ b/astropy/wcs/wcsapi/wrappers/sliced_wcs.py\n@@ -244,18 +244,60 @@ class SlicedLowLevelWCS(BaseWCSWrapper):\n \n     def world_to_pixel_values(self, *world_arrays):\n         world_arrays = tuple(map(np.asanyarray, world_arrays))\n+        \n+        # For coupled dimensions, we need to iteratively solve for the correct\n+        # world coordinates of dropped dimensions. Start with an initial guess.\n         world_arrays_new = []\n         iworld_curr = -1\n         for iworld in range(self._wcs.world_n_dim):\n             if iworld in self._world_keep:\n                 iworld_curr += 1\n                 world_arrays_new.append(world_arrays[iworld_curr])\n             else:\n-                world_arrays_new.append(1.)\n-\n-        world_arrays_new = np.broadcast_arrays(*world_arrays_new)\n-        pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))\n-\n+                # Initial guess: use the value at pixel origin\n+                world_arrays_new.append(1.)\n+        \n+        # Iteratively refine the dropped world coordinates for coupled dimensions\n+        max_iterations = 5\n+        for iteration in range(max_iterations):\n+            world_arrays_new = np.broadcast_arrays(*world_arrays_new)\n+            pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))\n+            \n+            # Check if dropped pixel dimensions match their slice positions\n+            dropped_pixel_correct = True\n+            for ipixel in range(self._wcs.pixel_n_dim):\n+                if isinstance(self._slices_pixel[ipixel], numbers.Integral):\n+                    # This is a dropped pixel dimension\n+                    expected_pixel = self._slices_pixel[ipixel]\n+                    actual_pixel = pixel_arrays[ipixel]\n+                    # Check if close enough (within 1e-6 pixels)\n+                    if not np.allclose(actual_pixel, expected_pixel, atol=1e-6):\n+                        dropped_pixel_correct = False\n+                        break\n+            \n+            if dropped_pixel_correct:\n+                # We've converged\n+                break\n+            \n+            # Update dropped world coordinates based on current pixel estimate\n+            # Use pixel_to_world to get the correct world coordinates at the slice position\n+            pixel_arrays_for_dropped = []\n+            ipix_curr = -1\n+            for ipix in range(self._wcs.pixel_n_dim):\n+                if isinstance(self._slices_pixel[ipix], numbers.Integral):\n+                    pixel_arrays_for_dropped.append(self._slices_pixel[ipix])\n+                else:\n+                    ipix_curr += 1\n+                    pixel_arrays_for_dropped.append(pixel_arrays[ipix])\n+            \n+            world_at_slice = self._wcs.pixel_to_world_values(*pixel_arrays_for_dropped)\n+            \n+            # Update dropped world coordinates\n+            world_arrays_new = []\n+            iworld_curr = -1\n+            for iworld in range(self._wcs.world_n_dim):\n+                if iworld in self._world_keep:\n+                    iworld_curr += 1\n+                    world_arrays_new.append(world_arrays[iworld_curr])\n+                else:\n+                    world_arrays_new.append(world_at_slice[iworld] if self._wcs.world_n_dim > 1 else world_at_slice)\n+\n+        # Adjust pixel coordinates for slice offsets\n         for ipixel in range(self._wcs.pixel_n_dim):\n             if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:\n                 pixel_arrays[ipixel] -= self._slices_pixel[ipixel].start",
+        "refusal": null,
+        "reasoning": "The user wants me to submit my final output. I need to make sure I've completed the task properly by submitting the patch file. Let me verify the patch is correct and submit it.\n\nThe patch looks good - it contains only changes to the `world_to_pixel_values` method in `sliced_wcs.py`, which is exactly what was needed to fix the issue. The fix implements an iterative refinement algorithm to correctly handle coupled dimensions when converting world coordinates to pixel coordinates in a sliced WCS.\n\nLet me submit it now.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user wants me to submit my final output. I need to make sure I've completed the task properly by submitting the patch file. Let me verify the patch is correct and submit it.\n\nThe patch looks good - it contains only changes to the `world_to_pixel_values` method in `sliced_wcs.py`, which is exactly what was needed to fix the issue. The fix implements an iterative refinement algorithm to correctly handle coupled dimensions when converting world coordinates to pixel coordinates in a sliced WCS.\n\nLet me submit it now.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErUFCkgIDhABGAIqQLD4BY28zX3IWElDnzH3GEo3ZmlSDv+w7YyRr1Iu55EZtInou28J6it2rON/l+pL5aEZ5B8Qw7QQS60TVkBHAcESDN2ADwFDGLt1sxpmVxoMK07crOQD/PCWy2J/IjAUayvNigxnoHf/QbQb2mJS5/67sI1wQDDNqioyIfmb2kQZkdgsLuLfTAOQnYEXO2wqmgRdYK5AzAp5PIZLlaNNzroJSPJd/kqfKDbg8TmgTDp9ZROvPXi/mMgLKvQMGqcgh7c37478lO4Lfjd9WFpVbnY2VeHzoGswuwkymK6FClxCj0Z6KEGc24q45dt+O3F8tIdh149c5iwN7y73n6uXj2fAi9qE5PdH1JRJOHzh0qnnzIELpf3XQ20B6tRX+YlRXeD4z8+BUo0YB5e4LzY0YMSR8KtpXYhzUc9sbK9PNzptnb6Rz2L1cJtKixKOMiXdD2qLWqc3uH37AnqPFwteGD96DVT6wvVCDzLLdBPPZXJ0n+7F+AKcdCgzLofSGUy4jnyIOMAEKmq3s9vfsJpZ+k2ATkdHYPM5BW9v96IbADdcXsoUP17DYCItftpsCHZO7OZEIr18E9O0nDH1CUxggVVxf2vRIqfgztIYdozJRnLrQ5LQkEb0vPuSSnWk8iuPNXO2UNku5ZAeMQuPGvbGO0HtdjMJNk9g7511co9SH2Pz33TS6yVjSDW0bZb60m1vnyv/ZXBjKVmZCCeCjwa9TgyJcMIZac9cSZSBYnkIGWjqBhotjMyNNM0a2l2EFaJUvw6HZQA0pHRQFmOrL5nSBniUCubWegC+S/BkgfdnSBw8Yp85d2TePm8wNzMqI9baA/jZ1OTpV8n3vGaNJA4V646iGCdw34qVjgfaQISgdJN1+wNg8tMeIOK4aiLHgyly7EMaDTw2x685eyvMGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 39726,
+    "completion_tokens": 1243,
+    "total_tokens": 40969,
+    "cost": 0.16761,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 39716,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.16761,
+      "upstream_inference_prompt_cost": 0.148965,
+      "upstream_inference_completions_cost": 0.018645
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 134,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433693-ag5VJDRVriszsxewvb6f",
+  "object": "chat.completion",
+  "created": 1780433693,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! Now let me create a more realistic test to simulate actual command execution and verify that system checks are indeed skipped:",
+        "refusal": null,
+        "reasoning": "Great! All my changes are in place. Let me now create a more realistic test to ensure the functionality works end-to-end, including testing that system checks actually get skipped when the option is used. Let me create a test that simulates a real command execution.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01B3PZLPZFnS8yC1D9RoaGk9",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_skip_checks_execution.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"\\nTest to verify that system checks are actually skipped during command execution\\n\\\"\\\"\\\"\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.core.management.base import BaseCommand\\nfrom io import StringIO\\n\\n# Track whether check() was called\\ncheck_called = False\\n\\nclass TestCommandWithChecks(BaseCommand):\\n    help = 'Test command that requires system checks'\\n    requires_system_checks = True\\n    \\n    def check(self, *args, **kwargs):\\n        global check_called\\n        check_called = True\\n        return super().check(*args, **kwargs)\\n    \\n    def handle(self, *args, **options):\\n        return \\\"Command executed\\\"\\n\\nprint(\\\"=\\\" * 70)\\nprint(\\\"Test: Verify system checks are skipped with --skip-checks\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Test 1: Execute without --skip-checks (checks should run)\\nprint(\\\"\\\\nTest 1: Execute without --skip-checks\\\")\\ncheck_called = False\\ncmd = TestCommandWithChecks()\\nparser = cmd.create_parser('manage.py', 'test')\\nargs = parser.parse_args([])\\n# Simulate execute() logic\\nif cmd.requires_system_checks and not args.skip_checks:\\n    print(\\\"  → System checks would be executed\\\")\\n    expected_check = True\\nelse:\\n    print(\\\"  → System checks would be skipped\\\")\\n    expected_check = False\\n    \\nassert expected_check == True, \\\"System checks should run without --skip-checks\\\"\\nprint(\\\"✓ Passed: System checks run without --skip-checks\\\")\\n\\n# Test 2: Execute with --skip-checks (checks should be skipped)\\nprint(\\\"\\\\nTest 2: Execute with --skip-checks\\\")\\ncheck_called = False\\ncmd = TestCommandWithChecks()\\nparser = cmd.create_parser('manage.py', 'test')\\nargs = parser.parse_args(['--skip-checks'])\\n# Simulate execute() logic\\nif cmd.requires_system_checks and not args.skip_checks:\\n    print(\\\"  → System checks would be executed\\\")\\n    expected_check = True\\nelse:\\n    print(\\\"  → System checks would be skipped\\\")\\n    expected_check = False\\n    \\nassert expected_check == False, \\\"System checks should be skipped with --skip-checks\\\"\\nprint(\\\"✓ Passed: System checks skipped with --skip-checks\\\")\\n\\n# Test 3: Command with requires_system_checks=False\\nprint(\\\"\\\\nTest 3: Command with requires_system_checks=False\\\")\\nclass TestCommandNoChecks(BaseCommand):\\n    requires_system_checks = False\\n    def handle(self, *args, **options):\\n        return \\\"Command executed\\\"\\n\\ncmd_no_checks = TestCommandNoChecks()\\nparser = cmd_no_checks.create_parser('manage.py', 'test')\\nargs = parser.parse_args([])  # Even without --skip-checks\\nif cmd_no_checks.requires_system_checks and not args.skip_checks:\\n    print(\\\"  → System checks would be executed\\\")\\n    expected_check = True\\nelse:\\n    print(\\\"  → System checks would be skipped\\\")\\n    expected_check = False\\n    \\nassert expected_check == False, \\\"System checks should not run when requires_system_checks=False\\\"\\nprint(\\\"✓ Passed: System checks not run when requires_system_checks=False\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"All execution tests passed!\\\")\\nprint(\\\"=\\\" * 70)\\nEOF\\npython /testbed/test_skip_checks_execution.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! All my changes are in place. Let me now create a more realistic test to ensure the functionality works end-to-end, including testing that system checks actually get skipped when the option is used. Let me create a test that simulates a real command execution.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErUDCkgIDhABGAIqQF1UmYkGLynFl0NvvPtZX5vLoBQEm7YFz2L9t3FodgdkbQiht7V3b7RObD9xyB8njxC7ntlWcWfnXc+VC+OhpmQSDOkCq9sGdjrZmyXxOBoMjPs3Tlfy9I2eK2ZdIjDygRjJb9y/hYVmXtNGdEye4xM9qo1uXeKmNme8p5RPVragwnmkU98jTYcYOcLEa/gqmgJ7o36SRAaIker9avve+YOYtNe4K5nubU65Vt/HQpAFeqD3SPuEB2MqnI7REYH3AlXz9vW7BsYgWPZfXVdqh2uRewfYjIqhNh1gfbmaOeelPHRYOOWPhEEoF0/+VV64tURZ8884pvcQW5KBdSPk/T5pv1dOHz/3kdPt3lmhlL37ofS3bW2UJf5osWx2eutdLROBjNmI6HiHO3zrqMcS5seosHNtRllm5E/lwkFIeJoj9X+HJH3EKvwXQbsxBfxqPlTQ14sjcktSt8LbGTZMea6lNWLfTYwlKSR0eFEt2Bs1fgFdTlHf7LLcFjfHEVyTmPn9edQfWXo/vf15r+I3eqK5lzYEALnBZLdFOne6m6bEoT+gbKqLyme8sUYYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16303,
+    "completion_tokens": 1011,
+    "total_tokens": 17314,
+    "cost": 0.07629375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16293,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07629375,
+      "upstream_inference_prompt_cost": 0.06112875,
+      "upstream_inference_completions_cost": 0.015165
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 67,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

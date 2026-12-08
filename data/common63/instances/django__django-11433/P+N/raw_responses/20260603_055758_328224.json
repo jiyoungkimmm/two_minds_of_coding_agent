@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433878-yD76UU3vQOKBerOESEZ7",
+  "object": "chat.completion",
+  "created": 1780433878,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the GitHub PR mentioned in the description to understand the issue better:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue! In the `construct_instance` function, there's a check on lines 51-53 that says:\n\n```python\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThe problem is that this check looks at the raw form data (form.data, form.files) to see if a value was omitted, and if the field has a default, it skips setting the value. This means even if the user has manually set a value in `cleaned_data` (for example, in the form's `clean()` method), it will be ignored if the field wasn't in the original POST data.\n\nThe fix should be to check the raw form data, but **only skip if the field is not present in cleaned_data or if it has the same value as the default**. Actually, I think the correct fix is to only skip if the value_omitted_from_data returns True AND the field was not explicitly set in cleaned_data with a different value from what would be the default.\n\nWait, let me think about this more carefully. The issue is:\n1. A field has a default value on the model\n2. The field isn't in the POST data (e.g., `value_omitted_from_data` returns True)\n3. But the user has explicitly set a value in `cleaned_data` (perhaps in the form's `clean()` method)\n4. Currently, the code skips setting the value even though it's in `cleaned_data`\n\nThe fix should be: if the field is in cleaned_data, we should use it regardless of whether it was in the POST data and regardless of whether it has a default.\n\nActually, looking at the code more carefully, there's already a check on line 43:\n```python\nor f.name not in cleaned_data:\n    continue\n```\n\nSo if the field is not in cleaned_data, it already skips. \n\nThe real problem is that after confirming the field exists in cleaned_data (line 43 passes), the code then checks if it has a default and was omitted from POST data (lines 51-53), and skips anyway even though the field IS in cleaned_data. Since we've already verified the field is present in cleaned_data at that point, the subsequent check for defaults and omitted values shouldn't cause us to skip—we should use the value that's already been set.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01JSjufiJXaoEouLZzLNfLaC",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"has_default\\\\|value_omitted\\\" ./django/forms/models.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue! In the `construct_instance` function, there's a check on lines 51-53 that says:\n\n```python\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThe problem is that this check looks at the raw form data (form.data, form.files) to see if a value was omitted, and if the field has a default, it skips setting the value. This means even if the user has manually set a value in `cleaned_data` (for example, in the form's `clean()` method), it will be ignored if the field wasn't in the original POST data.\n\nThe fix should be to check the raw form data, but **only skip if the field is not present in cleaned_data or if it has the same value as the default**. Actually, I think the correct fix is to only skip if the value_omitted_from_data returns True AND the field was not explicitly set in cleaned_data with a different value from what would be the default.\n\nWait, let me think about this more carefully. The issue is:\n1. A field has a default value on the model\n2. The field isn't in the POST data (e.g., `value_omitted_from_data` returns True)\n3. But the user has explicitly set a value in `cleaned_data` (perhaps in the form's `clean()` method)\n4. Currently, the code skips setting the value even though it's in `cleaned_data`\n\nThe fix should be: if the field is in cleaned_data, we should use it regardless of whether it was in the POST data and regardless of whether it has a default.\n\nActually, looking at the code more carefully, there's already a check on line 43:\n```python\nor f.name not in cleaned_data:\n    continue\n```\n\nSo if the field is not in cleaned_data, it already skips. \n\nThe real problem is that after confirming the field exists in cleaned_data (line 43 passes), the code then checks if it has a default and was omitted from POST data (lines 51-53), and skips anyway even though the field IS in cleaned_data. Since we've already verified the field is present in cleaned_data at that point, the subsequent check for defaults and omitted values shouldn't cause us to skip—we should use the value that's already been set.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5108,
+    "completion_tokens": 808,
+    "total_tokens": 5916,
+    "cost": 0.0312675,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5098,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0312675,
+      "upstream_inference_prompt_cost": 0.0191475,
+      "upstream_inference_completions_cost": 0.01212
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 562,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

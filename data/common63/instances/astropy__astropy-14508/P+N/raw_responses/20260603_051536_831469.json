@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431336-wYHeEB42xFT8U8wPorW0",
+  "object": "chat.completion",
+  "created": 1780431336,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I need to handle special float values (inf, nan) properly:",
+        "refusal": null,
+        "reasoning": "Oh I see an issue with special values like inf and nan - they don't have decimal points but they're not numbers in the traditional sense. Let me update the logic to handle these special values better:\n\nThe current code is incorrectly adding \".0\" to \"inf\", \"-inf\", and \"nan\". These are special floating point values and should not have \".0\" appended.\n\nLet me improve the solution:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01JbW4WNWYJUr2E5xykZbkRZ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Test my improved solution\\ndef _format_float_new(value):\\n    \\\"\\\"\\\"Format a floating number to make sure it gets the decimal point.\\\"\\\"\\\"\\n    # First try Python's str() representation which is often more compact\\n    value_str = str(value)\\n    \\n    # FITS requires uppercase E for exponents, Python uses lowercase e\\n    if 'e' in value_str:\\n        value_str = value_str.upper()\\n    \\n    # FITS requires a decimal point for floats (except special values like inf, nan)\\n    # Check for special values\\n    lower_str = value_str.lower()\\n    is_special = 'inf' in lower_str or 'nan' in lower_str\\n    \\n    if not is_special and \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n        value_str += \\\".0\\\"\\n    \\n    # If the string representation fits in 20 characters, use it\\n    if len(value_str) <= 20:\\n        # For scientific notation, normalize the exponent padding\\n        if \\\"E\\\" in value_str:\\n            significand, exponent = value_str.split(\\\"E\\\")\\n            if exponent[0] in (\\\"+\\\", \\\"-\\\"):\\n                sign = exponent[0]\\n                exponent = exponent[1:]\\n            else:\\n                sign = \\\"\\\"\\n            value_str = f\\\"{significand}E{sign}{int(exponent):02d}\\\"\\n        \\n        # Check again if it still fits after normalization\\n        if len(value_str) <= 20:\\n            return value_str\\n    \\n    # Fall back to the original .16G format if str() is too long\\n    value_str = f\\\"{value:.16G}\\\"\\n    if \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n        value_str += \\\".0\\\"\\n    elif \\\"E\\\" in value_str:\\n        # On some Windows builds of Python (and possibly other platforms?) the\\n        # exponent is zero-padded out to, it seems, three digits.  Normalize\\n        # the format to pad only to two digits.\\n        significand, exponent = value_str.split(\\\"E\\\")\\n        if exponent[0] in (\\\"+\\\", \\\"-\\\"):\\n            sign = exponent[0]\\n            exponent = exponent[1:]\\n        else:\\n            sign = \\\"\\\"\\n        value_str = f\\\"{significand}E{sign}{int(exponent):02d}\\\"\\n\\n    # Limit the value string to at most 20 characters.\\n    str_len = len(value_str)\\n\\n    if str_len > 20:\\n        idx = value_str.find(\\\"E\\\")\\n\\n        if idx < 0:\\n            value_str = value_str[:20]\\n        else:\\n            value_str = value_str[: 20 - (str_len - idx)] + value_str[idx:]\\n\\n    return value_str\\n\\n# Test with various values\\ntest_values = [\\n    0.009125,           # The issue case\\n    0.5,                # Simple case\\n    1.0,                # Integer-like\\n    1e-10,              # Scientific notation\\n    123456789012345.0,  # Large number\\n    1.23456789012345,   # Many digits\\n    float('inf'),       # Edge case\\n    float('-inf'),      # Edge case\\n    float('nan'),       # Edge case\\n]\\n\\nprint(\\\"Testing new _format_float:\\\")\\nfor value in test_values:\\n    result = _format_float_new(value)\\n    print(f\\\"value: {str(value):25s} -> '{result}' (len={len(result)})\\\")\\n    # Validate it round-trips (except nan)\\n    if str(value) not in ['nan']:\\n        round_trip = float(result)\\n        if str(value) == 'nan' or round_trip == value or (str(value) in ['inf', '-inf'] and str(round_trip) == str(value)):\\n            pass  # OK\\n        else:\\n            print(f\\\"  WARNING: Round-trip failed! {round_trip} != {value}\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Oh I see an issue with special values like inf and nan - they don't have decimal points but they're not numbers in the traditional sense. Let me update the logic to handle these special values better:\n\nThe current code is incorrectly adding \".0\" to \"inf\", \"-inf\", and \"nan\". These are special floating point values and should not have \".0\" appended.\n\nLet me improve the solution:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqQECkgIDhABGAIqQLsB13YVQdKL+5dmCums9rVwPJSDonjrvqJtVwugnly0aBXIMv1TeuACuVYyCQSqbT/TPWGH91MNdLzYR1/0o7cSDHc3eKAFylwX27/LjBoMNgYlhbXiGND7c8ThIjAXHCC9XEXkp8NVrlSHfqIliPZbGeNVDbbetYQm4AbnyKBIv1JaIBmFCGZbx7UvOSsqiQNcVsu1NE55QhP5NG9GU/3T/LOTm+zhh15eOBlnE6sdvxdHus23fz8WpgIR3vFMEVeqCsssXWZ8QdXN4OtxLYjBi3ODaDBhrG//wVk/6VFXHX3ijVhWrKTg4y/OFFx7iNk6EmVMkGBwBV8QyKzrCfzyFB8hcXuD88/nVbI9O5DA+myLRFJjhx7T/SDjghDsVsJmSW+ArG1buzx5EfQxrGda5SS2jno6bOH+zWDsqTNYcrbzT2mUVm59spjJ64GZnzp2B0iDZIQEWtnOABQl2Hbz42hOkrE4ssZEtTIbv4mduVi6rLPZhfCfty5fU5H9nGWIJNyMj9qHacseSuol0g7dDkkSJtyRRyQCtg/qGwQRjIuuMrYPpje9LKS3K04cu5hpmI3WtwpCuzKwB0Pr9DZuslr/5gyMD3uh/IfLzwyViBVl0CXtRdyDwgNuLcVDacsxex1cF8N+PKdF/GPTd2QCJ5UngLQCcPrA+yP09OsBYwbt1deI5FQDw3IygxrG9ZPlcQ5ur+FuH7oYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11708,
+    "completion_tokens": 1145,
+    "total_tokens": 12853,
+    "cost": 0.0610725,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11698,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0610725,
+      "upstream_inference_prompt_cost": 0.0438975,
+      "upstream_inference_completions_cost": 0.017175
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 98,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432140-6TRMNHTsRcDJCmQwagQr",
+  "object": "chat.completion",
+  "created": 1780432140,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me trace the actual mutation:",
+        "refusal": null,
+        "reasoning": "This is interesting! The combined_queries tuple contains the same object references in both `qs.query` and `derived.query`. This means that when we create `derived` using `qs.order_by().values_list('pk', flat=True)`, both querysets are sharing the same combined queries objects.\n\nLet me check what happens with values_select:\n\nThe issue is that when we call `values_list()` on the derived queryset, it sets `values_select` on its query. Then, when executing the derived queryset, the compiler modifies the combined_queries to set their `values_select` too. But since qs and derived share the same combined_queries objects, this affects qs.query too!\n\nLet's look at the get_combinator_sql method again:\n\n```python\nfor compiler in compilers:\n    try:\n        # If the columns list is limited, then all combined queries\n        # must have the same columns list. Set the selects defined on\n        # the query on all combined queries, if not already set.\n        if not compiler.query.values_select and self.query.values_select:\n            compiler.query.set_values(self.query.values_select)\n```\n\nThis is the problem! It's modifying the combined queries directly, mutating shared state.\n\nLet me verify this theory:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01A8MUALsaXbudgPzqaj8MB5",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"\\nimport os\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models, connection\\n\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(Number)\\n\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\n# Test the issue\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\n\\n# Create derived - values_list with pk\\nderived = qs.order_by().values_list('pk', flat=True)\\n\\nprint('After creating derived with values_list:')\\nprint('  derived.query.values_select:', derived.query.values_select)\\nprint('  qs.query.combined_queries[0].values_select:', qs.query.combined_queries[0].values_select)\\n\\n# Execute derived\\nlist(derived)\\n\\nprint('\\\\nAfter executing derived:')\\nprint('  derived.query.values_select:', derived.query.values_select)\\nprint('  qs.query.combined_queries[0].values_select:', qs.query.combined_queries[0].values_select)\\nprint('  qs.query.combined_queries[1].values_select:', qs.query.combined_queries[1].values_select)\\n\\n# Try to execute qs - this should fail\\nprint('\\\\nTrying to execute qs:')\\nqs._result_cache = None\\ntry:\\n    list(qs)\\n    print('SUCCESS!')\\nexcept Exception as e:\\n    print(f'FAILED: {e}')\\n\\\"\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "This is interesting! The combined_queries tuple contains the same object references in both `qs.query` and `derived.query`. This means that when we create `derived` using `qs.order_by().values_list('pk', flat=True)`, both querysets are sharing the same combined queries objects.\n\nLet me check what happens with values_select:\n\nThe issue is that when we call `values_list()` on the derived queryset, it sets `values_select` on its query. Then, when executing the derived queryset, the compiler modifies the combined_queries to set their `values_select` too. But since qs and derived share the same combined_queries objects, this affects qs.query too!\n\nLet's look at the get_combinator_sql method again:\n\n```python\nfor compiler in compilers:\n    try:\n        # If the columns list is limited, then all combined queries\n        # must have the same columns list. Set the selects defined on\n        # the query on all combined queries, if not already set.\n        if not compiler.query.values_select and self.query.values_select:\n            compiler.query.set_values(self.query.values_select)\n```\n\nThis is the problem! It's modifying the combined queries directly, mutating shared state.\n\nLet me verify this theory:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuEKCkgIDhABGAIqQM0+/CibaQJNibo+QXv5vypEHnG4JQTKRF4fE2pSLRh3pnhYSDMF5KNMf9OuSJMUZCQMqBP6WSi+q4Wv5PehPzYSDDP2ZBy2XLa+RO7KfxoMuR6DuTEMOhAlGhHbIjCkAvGxS8a041kAQNfDHyiBbNFa0SQm9eqhXsAjY7tmFXXijPsLv5hSfDD6iinsIOEqxglkNWs81LViyl2/GMPRzZiJDIzZvnuMmfyAiZvOhdRA2qcfmFJQ90mrbfdeON94OwWfNp2GmB/7y62o4iq/zzNSRFIucJk3QrSo6w3snkC/lJtN2E7NyMq14C9KTATwmN6Xg1nP9TIVi2ZIzodCT0YhD7HbKu8ShsVAoId44eyyMGe/7POh7ZXTuws8ZEs5ZpOXpUm6noXu+IY/iWKSnZ8W5RZ/dAnxN6K6lRwarGn7fXDMsfnNVZE8+dzvAbWs/CI5zNf8czqYx01IRs0PTN3Q6s4+ZUTyQZ3nCO4Q+nxStiwHTDr0vE2zmpoSUdvGkbpeAPnSoix5+osndWtqFDsN2nUPz8a94ANIXNZklDHYZMwJGPJw0dZSQTW6L3y0lk8T2RgzcF1QeAgmraMAP7K3XaN+7G9R1zAEcHni5QneQ7mdL2ugcbplDFImBgMltW+ylP4F/xGS8xAW8CD4AUMvV/h+xAPFs0IXMT2oM50uyd9caEVImZdFPIlm0tfP+6HojgRvjzHjPMgiQ23HDOjqFC+5zTuLnICYVYmeoTS2PGnBqjE89S525/8scPAtLqAWYjWPNaSvU6IOue9Fu+HRzkTeh5AodJ4d1Wz3srkVJYBzRFh89RTUl/hJpGJ5fs1cGkr/rjKQ5NeZVnpM9VyukS3cRKBYBXudYHriwcI+d6aV3+UzbmhfYE0kV0MvUE43/UZJ+WM44AHcDIjCV9wKuNstLwE9xlHkyivfFO4o7UFR8dCl6lsKm9KHhiVSh5ugmCNtmxN3ETp2axUVJeOR2HaMn4rVxoga4kJDvUwH56sd7YGS327ZYQtPCj5/KrADAUQ8Y3MYKBSzYOZt4iuAGwclj1skGDhG2FqJqC6MHri0x+KM9ywUNoJE5TC3l/h8qsDRETmBKZZXVURjTkG0a2UHDyN7/+BZXMAaHcrl0kXUGznBarC8oYRVI9xK7WI7c7VEgUfttB4wMDwRBZtrXnUQVScpIPsVywQuVUh/uG1Z11HNoy7vJdmL2H4aNSH8I/RI70pHAH1bPnNgZPlJ3zkiL5CVQuoo1Ei3CDqhUnwG9UkFwQCAQwHZkw/kGikV0usZZK9ygy6ZTCu0Zh7+IXTk7BFmyH0767Y+JEsZ3rcOAjyrfzKcxyW99urZiXuBxTp1iM9nWh3iSxHH6TRQi37kz33nw9rNZSPFEHw5mYL18IqZlZ9RRHx+AR+U/Wp8mhODqp6+DZyooqGKmheqSonilTY6lTmkmas0FY7dDnsJPRk8BxfzyWsOH+zQrzXI9BNizqkksD7wxhhV7mbnymvXEIrnjB/1SUsoHTmKay2qg3vgghioO2RrELVRWQO0RgSVwt4aMx/M6NICf/pYAOHRlsIBz7FJReHSwlrMuaVyQdSU2LfWrj3uhQMeFoBVf0XAhM3/O0h+ifHvKtU71Y1NXWHWohiIWmjHIdKwTSKsd+OExditUHl0gvaJQtt1KpHORykqoVP+e3ACKwYjxQLUJ5VfbYkyKp/W0oh0RsT8Ny89aNEF9sqJZoZByx802qZn5I9AjyatTZXgm4XgkSxC5EwpYxk8N+3bcTX/MeIJS/DhDw1TjN+45XRaHejxgBMdaxc6Lg7pVVc4Gb0o5PbjKVggGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17813,
+    "completion_tokens": 829,
+    "total_tokens": 18642,
+    "cost": 0.07922625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17803,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07922625,
+      "upstream_inference_prompt_cost": 0.06679125,
+      "upstream_inference_completions_cost": 0.012435
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 318,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780431129-fpOfc7khb3xSvYNyUe3N",
+  "object": "chat.completion",
+  "created": 1780431129,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll analyze the issue with `io.fits.Card` using unnecessarily long float representations. Let me start by examining the relevant code.",
+        "refusal": null,
+        "reasoning": "Let me start by examining the card.py file to understand the issue. According to the PR description:\n\n1. The issue is in `io.fits.Card._format_float()` function\n2. It's creating a value_str of `0.009124999999999999` when `0.009125` is used as input\n3. The line mentioned is around L1300-L1302: `f\"{value:.16G}\"`\n4. The suggestion is to try using `str(value)` first, and only format it ourselves if it doesn't fit in 20 characters\n\nLet me first look at the card.py file to understand the current implementation.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01LeDHeUvzobfEmL6RnNMj3j",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && head -100 astropy/io/fits/card.py\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01Mo3RHqABJaunxACorUax6s",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -n \\\"_format_float\\\" astropy/io/fits/card.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by examining the card.py file to understand the issue. According to the PR description:\n\n1. The issue is in `io.fits.Card._format_float()` function\n2. It's creating a value_str of `0.009124999999999999` when `0.009125` is used as input\n3. The line mentioned is around L1300-L1302: `f\"{value:.16G}\"`\n4. The suggestion is to try using `str(value)` first, and only format it ourselves if it doesn't fit in 20 characters\n\nLet me first look at the card.py file to understand the current implementation.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqYFCkgIDhABGAIqQO7JQcd5XhEe/vI5eYfliwYDSKUEW5XmJpo3PVj+CVuZ2hi1CwhhkXxS7O75hAV6csqo4nN9aBl8tcxpokF0Y/YSDD/eAX3PDnGv3wQc9RoM+GHuda7TIHvbvOyZIjDhXaxRlQDalxHq8d1WCA/T6aT3fYnkDDt10ufbD4wHNd4rjzyfv/BY0kXnRg4C7VoqiwRmgTiZUAkJFGXs1cMfTk5qT+OJNyjRbnrzrwFVFt20ieNfuLhoDx7XCGYeKfIBwrUFyZX0yI1hm7Otusulhw4I8+tGuJSa0QsMy1bhLTBIEWUb/dCGKksxbyTzBytpJSlR1NLC1pVpcXxVq4W2EeJBW0DwbysQZ0b3HI+/ZCKPDOqnFmCOW0UK7yNW4ljwyDsvPt4PG5xxCsBjNrhxDHbTe4J6ZdVCjyMgNZBHinWyYnHqo2jFFWjGfGTVR5JGapYdJFT5y3TrJLXGWC7s7lJgJDjZcQKFPr08I41W2zgbAHeCMHQKXXBp18ZEx0F5iwxp4gVnwR86z4OwYV/t6PIyHN1aNYGPPZfIVR7BeL9gYB5nA9QC3IKIWQf3pItNqRRcyFTiyoc/osqaR8bbQ6CN+Xe7arWsf0R85uZTPGpMeQv8YDE2jTKMrkKuAYowdbGs6+2AGF/Qh32e0D43/w11Za4L+Y339lvaNGWuobbojtZX5RxTHHS7TzxgaoMr6PwQZsXnnqtTeWUbpbjhS9CiUJP0JgusfzHLKLhZPb4F9gjgkxZTkeWBu5srC5G3nslGD3OQRa8HIbzfq4Dpr6NudWApWz42u1JTmJlYGgQDjcCdCIrtjFJYdTICzFE+xlMlp1Y6WqDrS5v9g5xy0L0vcms0jr9404LoJSSm9BXHdtY6FUFNMosjkT4pGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3715,
+    "completion_tokens": 310,
+    "total_tokens": 4025,
+    "cost": 0.01857375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3705,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01857375,
+      "upstream_inference_prompt_cost": 0.01392375,
+      "upstream_inference_completions_cost": 0.00465
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 133,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

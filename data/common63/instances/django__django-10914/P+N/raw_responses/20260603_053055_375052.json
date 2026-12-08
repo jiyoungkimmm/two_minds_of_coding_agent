@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432255-v05kZtFz5Lbrrlhyukb6",
+  "object": "chat.completion",
+  "created": 1780432255,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the problem and the solution. The fix is to change the default FILE_UPLOAD_PERMISSIONS from None to 0o644. This will ensure consistent permissions regardless of whether a file is uploaded via MemoryUploadedFile or TemporaryUploadedFile.\n\nLet me implement the fix:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The problem is:\n\n1. When FILE_UPLOAD_PERMISSIONS is None (the default), files uploaded via MemoryUploadedFile get permissions based on the default umask (typically 0o644 when created with os.open(..., 0o666)).\n2. When FILE_UPLOAD_PERMISSIONS is None and files are uploaded via TemporaryUploadedFile, the temporary files created by tempfile.NamedTemporaryFile have 0o600 permissions. When these files are moved using os.rename(), the permissions are preserved.\n3. This causes inconsistent permissions depending on the upload method.\n\nLooking at the code in storage.py:\n- At line ~264, when content has `temporary_file_path()` method, it calls `file_move_safe(content.temporary_file_path(), full_path)`\n- At line ~291, after saving, if `self.file_permissions_mode is not None`, it does `os.chmod(full_path, self.file_permissions_mode)`\n\nSo the fix should be to:\n1. Change the default FILE_UPLOAD_PERMISSIONS from None to 0o644 in global_settings.py\n2. This will ensure that after any file save (whether via temporary file or memory), the permissions are explicitly set to 0o644\n\nThis is the simplest and most straightforward solution that matches the PR description: \"Set default FILE_UPLOAD_PERMISSION to 0o644.\"\n\nLet me implement this fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Qa6V1DyTZVs82hEZ6eQi85",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/conf/global_settings.py | grep -A 5 -B 5 \\\"FILE_UPLOAD_PERMISSIONS = None\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The problem is:\n\n1. When FILE_UPLOAD_PERMISSIONS is None (the default), files uploaded via MemoryUploadedFile get permissions based on the default umask (typically 0o644 when created with os.open(..., 0o666)).\n2. When FILE_UPLOAD_PERMISSIONS is None and files are uploaded via TemporaryUploadedFile, the temporary files created by tempfile.NamedTemporaryFile have 0o600 permissions. When these files are moved using os.rename(), the permissions are preserved.\n3. This causes inconsistent permissions depending on the upload method.\n\nLooking at the code in storage.py:\n- At line ~264, when content has `temporary_file_path()` method, it calls `file_move_safe(content.temporary_file_path(), full_path)`\n- At line ~291, after saving, if `self.file_permissions_mode is not None`, it does `os.chmod(full_path, self.file_permissions_mode)`\n\nSo the fix should be to:\n1. Change the default FILE_UPLOAD_PERMISSIONS from None to 0o644 in global_settings.py\n2. This will ensure that after any file save (whether via temporary file or memory), the permissions are explicitly set to 0o644\n\nThis is the simplest and most straightforward solution that matches the PR description: \"Set default FILE_UPLOAD_PERMISSION to 0o644.\"\n\nLet me implement this fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpMLCkgIDhABGAIqQJPUUnXIqfrL8Wcd0a6trPSVS0/3wEOxu36ATqK66DH6L/F3ZGowfj16IoOdWLDFOdnhOwUbkQjK0GAX5I5dmnISDBGikC3HXtriMBafAxoMDG18Y9fRYAJyOOlSIjCOvD3XHYk1/Cm9liPyzqFK1efpDkFkqarOayPVZLZM7c0jazSMsc7KjWdKzxGNWbYq+AnzH1XJfg37isUK0Zxk7ROhsFG2fRD5z2rP3Afu38UHsN2Ka+q1eURTY5wsUFxEtQ3V8GKd9e0JsezeAujOrgDSryzLlcW6ZhEupH8AshCP78w/ZKR7kGC4ZgOMgBZoLvliQM0Z1BvDdqgmO4SDD/HpZxUluZmi4nEjnFAa1QDzRPlTzy642N72pmOcfNut1aw0ztyepsBj1be/gxZ9nAC80Re0w3RmWcHMD63fdYtBmi8arN75UFKlJnbMzgJCHJYqXR6ZOGF7N+JPYOBhJMIMfW6SVVTtjaFBd3b8EIxOy9FZcUhTnTVYLgqeng3og7kqYMnnXoU0V6RA8h/Dl07AbmgmxiT7grI+1UbRIuJCBrFeyvA867rh94JQ9ApKMqGBY6n1XzT5gQRosC3ny/4p+4TvWcGjkLQxH9pjRPHQJDQZyVPg/sFY0KgcOQknjw2pCgalIWQtQAfXpbrrcfP2CaEBADscFbhl8Pmhi/xP+FhkNS2UQgiEDU8hkLQ2gdVpCgSNiw5BO2jFvT9CP+EwaapggngorbirPirhSM3WUdPG+g1+DxgYoETEPtYMRymUqjYeMkLH5K+jrgN3dqkviPIJgxBrWO1mWEp2cwfCY8ej08MJHd+0Zlz81d7lnaZeTMw0lKf1IB2WBNJXG3QkTmPeJVP4Vmh6v2Xo7sNsbhsX4PH9w4Zr1GCIoKggZowVdhXHmR2Z21uKS98hScSjVG7f+kXnm4NYS8nMASa2wmMasA3DZSph4cG61MiRYF+PdretA5mnXLy9FhoAcPsrMeG8zkJ/J5vBArIQhz7Z5Hv4k+Dj+YzpJKNHl5NbnC7l1um8rYm1392g5ftRquMNvTl1XwHUXnA5hryVrXcwyFVkg1Cgon9f2CoQetdMM1kzbwd1ELaTlat+mCRofcfjoOk3WIZUza0vf1mJkyDY/s5tYVEtLGVgeSzIuDG+nC9oNGePvpr3o+yGok/swKVeQ6bzC+u+BNCbB8VZPn74nGGgBlp8Ljmaq0ZwXdU8b2UD+MmVBytQuUTaIIIN8hmHN0r1FuHF829kYDXZXDuLxZQ4ze/R8I83atLjqBrzYUW4MumkccOsYRrHND9weP5yrmjiQKkaDdt+xhiVnVY0cySK0N5fGSmhi/k1qxhPYKNipxz0Oz7L/74QxhrO7BEH7Fb6+Dbpuhv0WQIvpnO/TymVitjnj3JztoQKVlbtFDx6a28F3Dl/qXO93J4e1RSVSQjgGd3qbgQc+WVXuBbUE9xu23yIQhoBlNHxpGpGxuX43BUCpzKcKT84b7A0gE1KyCTaGUv8NXnrCFDGxL9mKmUkrp8Cq7KNUsnJCNZBDDWdzYfk2Wu5eIzeBJeXbTWrLHlhfp5PCuIJe9vd2K3poTPO0WKg5hKsAYOZwDgVCDsr035BESB3KzdZPws4oFodKtYe8Gr5hlGOHFKfOBmaHdCoVL7Y+h0WpNjpgjpH0NWB5q3Fym6JASUhzaOUxGD0bFtxLXz1x1AoH/qyujR+/zw+9xLJaUC3IK2HLWfTzN7jd/6m2GVE+tpYeSCJ8zs/x8XlUezdbW2hQB9em96MoRKadMkxQSuobon7jYiOkrR6w9/zo73ya8Hc7gcLnhdVHf9CTi9a5Ie/hVbQkZ1ZJ36PBJjjoc3WYzutHj+wJiqdtCJd/EjLQ556dTvn8TdhUseGOSqpOnQYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10492,
+    "completion_tokens": 505,
+    "total_tokens": 10997,
+    "cost": 0.0469125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10482,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0469125,
+      "upstream_inference_prompt_cost": 0.0393375,
+      "upstream_inference_completions_cost": 0.007575
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 329,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

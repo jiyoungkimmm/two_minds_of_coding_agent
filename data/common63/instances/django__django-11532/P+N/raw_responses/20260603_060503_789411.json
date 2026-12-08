@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434303-wQDAqi1TB4piGCZCFZbt",
+  "object": "chat.completion",
+  "created": 1780434303,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The patch is ready. Let me verify it one more time:",
+        "refusal": null,
+        "reasoning": "Perfect! Let me verify the patch looks correct and then submit it.\n\nThe patch shows:\n1. I'm modifying only the `django/core/mail/utils.py` file\n2. The change is in the `CachedDnsName.get_fqdn()` method\n3. The fix converts non-ASCII domain names to punycode (IDNA encoding) before caching them\n4. This is consistent with how Django already handles non-ASCII domains in email addresses (in the `sanitize_address` function in message.py)\n\nThe fix:\n- Tries to encode the fqdn as ASCII\n- If that fails (UnicodeEncodeError), it converts it to punycode using IDNA encoding\n- This ensures that when the domain is used in the Message-ID header, it won't cause encoding errors even when the email encoding is set to non-unicode encodings like iso-8859-1\n\nThis is the correct solution as described in the PR.\n\nNow I need to submit it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CXhngV4wuP5kYunqunccZS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/patch.txt\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! Let me verify the patch looks correct and then submit it.\n\nThe patch shows:\n1. I'm modifying only the `django/core/mail/utils.py` file\n2. The change is in the `CachedDnsName.get_fqdn()` method\n3. The fix converts non-ASCII domain names to punycode (IDNA encoding) before caching them\n4. This is consistent with how Django already handles non-ASCII domains in email addresses (in the `sanitize_address` function in message.py)\n\nThe fix:\n- Tries to encode the fqdn as ASCII\n- If that fails (UnicodeEncodeError), it converts it to punycode using IDNA encoding\n- This ensures that when the domain is used in the Message-ID header, it won't cause encoding errors even when the email encoding is set to non-unicode encodings like iso-8859-1\n\nThis is the correct solution as described in the PR.\n\nNow I need to submit it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtwHCkgIDhABGAIqQImhCy6F1Lva1p/POPEUZGbICjua66O3XoCiHdG6my8wafw/TAXCT7237VrpKgdHtFCxkjOncZFl8QqdfNA0J5USDLiFJ20ZDubrKBKq8xoMeSvESAUzjTmxLQM3IjBl9BohXax/G2GIthd5bo+M+Y/ANQ16aI3TWeEDKc8+otMmz76X8r5o9QMcSoR6dIcqwQaMEfJAXk+w2tr4pYtUSexYBLFMOP4O4uBbp+pz/Fnu/qK6yt8QpFskB+ZHvntoxeXhze8DB3vYYvkc4F+kKKJPX8YJ+rOUF4Y8dlryaoQYlGogaWgE/VZJ/FjuFLn8A3TpCJa1FMtb99ylsuCufgSh4UBZEdQzPL/6399FyVIi9a2d4NnBaIHaaOTobo5V9NF66mtFf1x+Ob3lq3bg5zoZ66jCGZhXXhRqRyVUpyJ8b2ZAR7fwzSGmjwUjfKIhSCdZa55W6zXsnsm7/UEWDkAgZMwEcyb1RqHqoMmNKRy9VV+O1p3DsAuFoxmGuIL6l0uawA89wK5KIUfap+4LQUInNsSBBez7t4PanQf8j6shZ8TZehnArpBjUJOYAKEx/tSHj0YlWJfvJkDppi+KuG9sYgSpCxOTPi32N7n1+/NFCFXgP247mcip/7IhQIWBQn9Sd9t0VPmioab943kcvVrPgiOQkZM0yYS1JgjmKbz24WAqNYtNWcAWOgzmFqy116aODNB6+OiqY9TpdDzRvDp/gzYRn5K+p97dJeSarFQWD97RxdfAWTVqQQ3EtLpXbwyYHIwj7aep+iq5OockUHpXnEO8iXr+dCDi50XR2mmc0mD822lgOYGWCVsACQYy0j8yg+ONGkNtY6Vt+mpjT9UZR+5lXOgDHpItceHK6qcsAQFdhKZ6wVgjzVgKOdFc8Mo5VKMzCw6PtreWhJiY4ZQc3wBZistnniAmg8oVP4u2KpTGKE4kqGUnujXHtB9U0kcmNdQhDXtF1PSxw2ywW+C37pDm8djnXlwHTGqIWTnqvJhi0GW3x18cP43Dh+mq9k0QllgOGWyAKOfNckhhIg8N+ZpI/7oaQWvzdkZb06UAH1/Oe90bBIhBIr5ij3W1RRU3TrHeJ/ph6t7ZxcpT/GOpUxmL7V3MOviHqQGbOl4/jLYTOl1JQUS+BpTAbn6smMhPi7htO9BIBtxu0t4JSJFhmHTEdG5QgC/I8siqKJztgeUYXW7IdlXgxcgXp8RQ763I69SiY5WwD8bXkOnq580ZN1avBQGYVuGpr8jtW9mlJRDJWRg7/hX5s25eR1F1zlSIZO3xzhEuM3bY8nZbKWY6mRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17507,
+    "completion_tokens": 308,
+    "total_tokens": 17815,
+    "cost": 0.07026375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17497,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07026375,
+      "upstream_inference_prompt_cost": 0.06564375,
+      "upstream_inference_completions_cost": 0.00462
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 217,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

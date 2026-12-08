@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430547-zo1plOJmgj7U8tNYQQLg",
+  "object": "chat.completion",
+  "created": 1780430547,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the section around line 617 where the error occurs:",
+        "refusal": null,
+        "reasoning": "Now I need to look at where the converters are created and where the error actually happens. From the traceback in the PR description:\n\n```\n..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\astropy\\units\\quantity.py:617: in __array_ufunc__\n    arrays.append(converter(input_) if converter else input_)\n..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\astropy\\units\\core.py:1042: in <lambda>\n    return lambda val: scale * _condition_arg(val)\n```\n\nSo at line 617 in quantity.py, it's calling the converter function, which is created in core.py at line 1042 (as a lambda), which then calls `_condition_arg` that raises the ValueError.\n\nLet me look at the actual line 617 and the surrounding context:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018MKDcKtEw7YUPaumJFEg2b",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '600,680p' /testbed/astropy/units/quantity.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I need to look at where the converters are created and where the error actually happens. From the traceback in the PR description:\n\n```\n..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\astropy\\units\\quantity.py:617: in __array_ufunc__\n    arrays.append(converter(input_) if converter else input_)\n..\\..\\..\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\astropy\\units\\core.py:1042: in <lambda>\n    return lambda val: scale * _condition_arg(val)\n```\n\nSo at line 617 in quantity.py, it's calling the converter function, which is created in core.py at line 1042 (as a lambda), which then calls `_condition_arg` that raises the ValueError.\n\nLet me look at the actual line 617 and the surrounding context:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoUHCkgIDhABGAIqQHpc2htObJCmTbUYyxtUUuHWZmGavI/ZQbJuOzeluXcXXRnCQqzu5Gb0oe9k35wbYSAw0PzFhCmJxSzy01zb2XYSDAeSoLFBjEWMCJ02jBoMuB2L6N7o0vUQjNqUIjArk3vUbvxIsR73JZwHOJYvbinxNDDJPtsDyPNRB5cm/TM/6vaaRWfwL0jYZIDRsU4q6gUttHHQgvYeko4sspmPVPEg81lWTxPH4v87hFz/WsGqpY9jMuiY0/wFBbwSRAMNmC8rFNsm+uT/CCstvUPGXGGrfZx2vIpoc64VMujsn8TyYsbOL2DXAzkWTzl4Se42XjuWIO9xsRaqmB9JWFaux3NQPpEvw5ha7iPpYdzSnFFn2ImaRsJRm0C5sSzKn+NJ2btzIsAubpsEjMglf66R+K8dxGA7SoXjugNiY4QnkZ1SZdbEahn/LGDbemsuPd/k9EKC+OTmE8kpOu6+9JMhNACdNEQh4xwFdTquchd/KAZDjcQvEn6VAFdNAT0Wt7vXOalvxja8QXICKUIP0Zm2ww6afhb/uMuMiIjLXjJkljNgNr0Ju9cJeV2X0Bf1/bUp4cj3sRipZ+9U6nX6jJVNILesFgKTmlckK/fEh2HyiRsS94Lfd5q8dvV+6T8s0w3+47T7eQFQJSrGH+YOdYlJNV5jMTRqpwDuMNpYShn2Z9kVYhXaGIBkV96/vx5yJNOchK5lUc8DcKHpD5GHshBi33OZJrqZXyoPdOFxhj5v6P+PZv1WnTZvL3xsSRi8l0mH0s0Qip827f/OEtO/Pguwy/u53gzEciG0QSSuYrXWh/ZCJuGrKb50AzbeJdVeDz19r5DXSoYjQVwk5yYtXV9e9Hz8lDLioxOwK7RlD4Et/h0D5vii6gvhxRg45SUYvw2NQPXA4I2G1xJmINF8OwxoSzQVcRKE+VyWzWNXs+I6PYg47uWfO474fd75Fn0J+SVVPLZZNuY5LFNrc1hooUqMx+MQY9Gu+B4K2oDOzuHJBI19j3x24JuC/TEGJ0BFELmhl1vaFNfiLten3GD5/DGRaTE3XTf/9ZlDRD9jkpPYbe6HU8b4/EpoUuoor2L2qwm3wilT37kXYKyuSzw7XuM7bZzFNuZ83TWLUw9TbJ3HFn5Ap9HWtgBTGRFQcbzxjF6WT1B93TA7Tk6+9GdRouRB2vbfPh0cTblkvNITahgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10835,
+    "completion_tokens": 310,
+    "total_tokens": 11145,
+    "cost": 0.04527375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10825,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04527375,
+      "upstream_inference_prompt_cost": 0.04062375,
+      "upstream_inference_completions_cost": 0.00465
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 192,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

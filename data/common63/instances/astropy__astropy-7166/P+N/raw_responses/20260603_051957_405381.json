@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431597-vjvqWvHFeHL6WaDOgV27",
+  "object": "chat.completion",
+  "created": 1780431597,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! I've confirmed the issue. Now let me create an improved version of the `InheritDocstrings` metaclass that handles properties and other descriptors:",
+        "refusal": null,
+        "reasoning": "Great! I've confirmed the issue. The problem is clear:\n\n1. Regular methods work fine - docstrings are inherited from parent classes\n2. Properties DO NOT work - docstrings are not inherited\n3. The root cause: `inspect.isfunction(val)` returns `False` for property objects\n\nNow I need to fix the `InheritDocstrings` metaclass in `/testbed/astropy/utils/misc.py` to also handle properties (and potentially other descriptors).\n\nThe fix should:\n1. Check if the value is a property (or other descriptor types)\n2. If it's a property without a docstring, inherit from the parent's property\n3. Need to be careful about other descriptors too (classmethod, staticmethod, etc.)\n\nLet me look at what types of decorators we might need to support:\n- `@property`\n- `@classmethod`\n- `@staticmethod`\n\nLet me write an improved version that handles these cases.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Ve7E6UqeAp4yJw85ANJi4Q",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_fix.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to verify the fix for InheritDocstrings with properties.\\n\\\"\\\"\\\"\\nimport inspect\\n\\n\\nclass InheritDocstrings(type):\\n    \\\"\\\"\\\"\\n    Fixed version that handles properties and other descriptors.\\n    \\\"\\\"\\\"\\n\\n    def __init__(cls, name, bases, dct):\\n        def is_public_member(key):\\n            return (\\n                (key.startswith('__') and key.endswith('__')\\n                 and len(key) > 4) or\\n                not key.startswith('_'))\\n\\n        for key, val in dct.items():\\n            if not is_public_member(key):\\n                continue\\n                \\n            # Handle regular functions\\n            if inspect.isfunction(val) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__doc__ = super_method.__doc__\\n                        break\\n            # Handle properties\\n            elif isinstance(val, property) and val.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_prop = getattr(base, key, None)\\n                    if super_prop is not None and hasattr(super_prop, '__doc__'):\\n                        val.__doc__ = super_prop.__doc__\\n                        break\\n            # Handle classmethod and staticmethod\\n            elif isinstance(val, (classmethod, staticmethod)) and val.__func__.__doc__ is None:\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__func__.__doc__ = super_method.__doc__\\n                        break\\n\\n        super().__init__(name, bases, dct)\\n\\n\\n# Test cases\\nclass A(metaclass=InheritDocstrings):\\n    def regular_method(self):\\n        \\\"\\\"\\\"Regular method docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        \\\"\\\"\\\"Property docstring.\\\"\\\"\\\"\\n        return 1\\n    \\n    @classmethod\\n    def my_classmethod(cls):\\n        \\\"\\\"\\\"Classmethod docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @staticmethod\\n    def my_staticmethod():\\n        \\\"\\\"\\\"Staticmethod docstring.\\\"\\\"\\\"\\n        pass\\n\\n\\nclass B(A):\\n    def regular_method(self):\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        return 2\\n    \\n    @classmethod\\n    def my_classmethod(cls):\\n        pass\\n    \\n    @staticmethod\\n    def my_staticmethod():\\n        pass\\n\\n\\n# Run tests\\nprint(\\\"Regular method:\\\", B.regular_method.__doc__ == \\\"Regular method docstring.\\\")\\nprint(\\\"Property:\\\", B.my_property.__doc__ == \\\"Property docstring.\\\")\\nprint(\\\"Classmethod:\\\", B.my_classmethod.__doc__ == \\\"Classmethod docstring.\\\")\\nprint(\\\"Staticmethod:\\\", B.my_staticmethod.__doc__ == \\\"Staticmethod docstring.\\\")\\n\\n# Print actual values\\nprint(\\\"\\\\nActual docstrings:\\\")\\nprint(f\\\"  Regular method: {B.regular_method.__doc__!r}\\\")\\nprint(f\\\"  Property: {B.my_property.__doc__!r}\\\")\\nprint(f\\\"  Classmethod: {B.my_classmethod.__doc__!r}\\\")\\nprint(f\\\"  Staticmethod: {B.my_staticmethod.__doc__!r}\\\")\\nEOF\\npython /testbed/test_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I've confirmed the issue. The problem is clear:\n\n1. Regular methods work fine - docstrings are inherited from parent classes\n2. Properties DO NOT work - docstrings are not inherited\n3. The root cause: `inspect.isfunction(val)` returns `False` for property objects\n\nNow I need to fix the `InheritDocstrings` metaclass in `/testbed/astropy/utils/misc.py` to also handle properties (and potentially other descriptors).\n\nThe fix should:\n1. Check if the value is a property (or other descriptor types)\n2. If it's a property without a docstring, inherit from the parent's property\n3. Need to be careful about other descriptors too (classmethod, staticmethod, etc.)\n\nLet me look at what types of decorators we might need to support:\n- `@property`\n- `@classmethod`\n- `@staticmethod`\n\nLet me write an improved version that handles these cases.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EugHCkgIDhABGAIqQK4CetsL2+vh++lZATePvoegUj3sILCAwJtN7osctLEVOAIvV+wuw5p/LUSQPjDDtViCgmxux3zT1GKrO+kD6YcSDPmO85dUILjsaWD8GRoMi0BC6fJUDZ5HaxOgIjCjod1KfLtLTwabBsjKjsGiEV34rSEWKRjHNgDbUWOPToFdVIGmLa3uGL1hgeGiyjMqzQa/jaZR4Px2T7scSh80+bTBWjbtd5/k2p7kNYK2JExMufckxiPMnSV6XQVPB0Vv7AhCVvBKZ2qij35G8nzpqKd2YnhwzELErInzc6VvkGe4FMntu/r8QWBA65OxJxemvhXc/hUnaP1/gyZR+yWOUW8xH7JW4oHmNpIuDNsBJ6+C2fBKK0YKkOt/K1f9JnezcgrUOBA1ycZvLWL5cjqMcnVFqiFpVjzXjZ5JL5/Ssr8EF2D7juPMH5qNkTht207rae6WIKvetISbtPgTgCuTDt3lEegfuuX2GCkGWWaXIA8UWkmSwmGRE5z++ENwqrjrwQN+ZuHAC73dvdVjaJ2BcrNLuw2X+uEVcB0J2Xxhx1YxwSt6wRpoEa4/4Pcb1AvRWEM5SqO86NiCB62Jsc+fCt8uF8jzTViEq7BGSXfIH3QHjyA7pL1tiN9KD/sn+xYsUXSR7YWrGUReCVNiW2RzQfcp8UUOlMWSoBXZUDYCKXXXXQa2ZT/B7RclkXVMbb1b5bgBNH0jIoSL381S8dWaMt2K/zJv6bU+6+EJ4+b8aTS8nlSRdUcz25M9SThQt7SSLHjjsJBjUh5+TLNd3aFBz8ChI0eOldaLP7PooUeIXAzXUhY/EAqP2TlmZ9CbT8/D4wEmWKcXAL2h6hn9dOdxU6ZM8AIN8aYutxiUqKeIC/9XCXhKBy/r3TfCZCz2rU5BPvn24GXZ+ommrCQ3EvlBnM7R5LLXjrIEy7IigwrjDWBkiQWTtNthkKSZmzFihOvzVWgjFvhenJaFHJBx04VbqdQQyY7b2samsP1GJcW0a/mb5Dj8EGgcIws7CpW0htjx9SjQWVhogU6nkfP6cF+iCECaTYZDzFlVNp2x+d7r+tyIzBJwipBDlyHC847jVYq53FKe5ZVqxg6ykX0T8/v2T6t9cDjTmeTzz9hHwA56eJw/KMLNpPTiW3CexHgKzFgJId9S9GzV2do6n6RjTpFeUjy2y94/9DrgCdpulVYThYlkID/oYLWCx/5bOWC8lqncCUfyUlhmr4Ed+RwFFNF5qr3D0R0RDg/yHr5pMndWhuCpY8dTKvxzH2cAAe+2gdfDfLzIcm2vO85hB1pHE/SdzQ8DYGgv2+Ww7LoMO9UqwBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9778,
+    "completion_tokens": 1170,
+    "total_tokens": 10948,
+    "cost": 0.05421,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9768,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05421,
+      "upstream_inference_prompt_cost": 0.03666,
+      "upstream_inference_completions_cost": 0.01755
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 224,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

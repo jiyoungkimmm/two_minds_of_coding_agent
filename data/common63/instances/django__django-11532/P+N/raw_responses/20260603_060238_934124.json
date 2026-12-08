@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434159-bAeTdykbk8dyL5bnkYUP",
+  "object": "chat.completion",
+  "created": 1780434159,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me simplify the reproduction script:",
+        "refusal": null,
+        "reasoning": "Let me simplify the reproduction script to avoid Django setup issues:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01M9WPB68RuGtxRqzS1FPx77",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\n\\\"\\\"\\\"Reproduce the issue with non-ASCII domain in email Message-ID.\\\"\\\"\\\"\\nfrom unittest.mock import patch\\nimport sys\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\n# Import without full Django setup\\nfrom django.conf import settings\\nsettings.configure(\\n    DEBUG=True,\\n    SECRET_KEY='secret',\\n    DEFAULT_CHARSET='iso-8859-1',\\n    EMAIL_USE_LOCALTIME=False,\\n)\\n\\nfrom django.core.mail import EmailMessage\\n\\nprint(\\\"Testing with non-ASCII DNS_NAME...\\\")\\n\\n# Patch DNS_NAME to use non-ASCII characters\\nwith patch(\\\"django.core.mail.message.DNS_NAME\\\", \\\"漢字\\\"):\\n    try:\\n        email = EmailMessage('subject', '', 'from@example.com', ['to@example.com'])\\n        email.encoding = 'iso-8859-1'\\n        message = email.message()\\n        msg_id = message['Message-ID']\\n        print(f\\\"✓ Successfully created message with Message-ID: {msg_id}\\\")\\n        \\n        # Check if it contains punycode\\n        if 'xn--' in msg_id:\\n            print(f\\\"✓ Message-ID contains punycode: {msg_id}\\\")\\n        else:\\n            print(f\\\"✗ Message-ID does NOT contain punycode: {msg_id}\\\")\\n    except UnicodeEncodeError as e:\\n        print(f\\\"✗ UnicodeEncodeError occurred: {e}\\\")\\n        import traceback\\n        traceback.print_exc()\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me simplify the reproduction script to avoid Django setup issues:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eu8BCkgIDhABGAIqQOBWxolm5vVRLT7Sdv5gGYs0mqfZ6AzGtVn/WIcvoj7+2Juih3E3n6roR1V03dy+Y5vHdjoAeI/O6juzB2epWwQSDAJ9woHpVOsohTOCkhoMclvkKlwLnRrZvJAcIjC2Z8wAvvbH0GtAAOVtRIE3e7E8ZfQ6jNEwlxQk7jEK0ztWInoO66KiRiFFMS79D1IqVd1KiAXBnAr2hhgyz3piJfnFYG+bCkgzPsBcfHEXNY5JsC9OeqIekZkkr/IUbHQZn3sK4T/vTBdqxGZOI+UvY/Z1N5JrrPtIvHU2oRgkLGoanWyafc4YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7251,
+    "completion_tokens": 481,
+    "total_tokens": 7732,
+    "cost": 0.03439875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7241,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03439875,
+      "upstream_inference_prompt_cost": 0.02718375,
+      "upstream_inference_completions_cost": 0.007215
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 18,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

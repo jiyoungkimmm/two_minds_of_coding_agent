@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432304-3COjA4mO33jwr6eclTOZ",
+  "object": "chat.completion",
+  "created": 1780432304,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The patch has been successfully submitted. \n\n## What was accomplished:\n\n1. **Identified the issue**: The URLValidator's regex pattern for userinfo used `\\S+` which was too permissive, accepting unencoded special characters like \"/\" and \"@\" that should be percent-encoded per RFC 1738.\n\n2. **Implemented the fix**: Updated the regex pattern to explicitly define allowed characters in username and password fields based on RFC 3986 Section 3.2.1:\n   - Alphanumeric characters\n   - Unreserved characters: `-`, `.`, `_`, `~`\n   - Sub-delimiters: `!`, `$`, `&`, `'`, `(`, `)`, `*`, `+`, `,`, `;`, `=`\n   - Percent-encoding: `%`\n   - Colon `:` allowed only in password (after first colon)\n   - Explicitly disallows unencoded `@` and `/` anywhere in userinfo\n\n3. **Thoroughly tested**: \n   - All invalid URLs from the PR description are now correctly rejected\n   - All 72 valid URLs from Django's test suite still pass\n   - All 67 invalid URLs from Django's test suite are still rejected\n   - Edge cases properly handled\n\nThe fix is minimal, focused, and solves the exact problem described in the PR while maintaining backward compatibility with all existing valid URLs.",
+        "refusal": null,
+        "reasoning": "The user has submitted the patch successfully. The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the task is complete.\n\nLet me verify what was done:\n1. I identified the issue in the URLValidator class in /testbed/django/core/validators.py\n2. I changed the regex pattern for userinfo from `r'(?:\\S+(?::\\S*)?@)?'` to `r'(?:[A-Za-z0-9\\-._~!$&\\'()*+,;=%]+(?::[A-Za-z0-9\\-._~!$&\\'()*+,;=:%]*)?@)?'`\n3. This properly restricts the characters allowed in username and password according to RFC 3986/1738\n4. I tested extensively to ensure the fix works correctly\n5. I created and submitted the patch\n\nThe task has been completed successfully.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user has submitted the patch successfully. The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the task is complete.\n\nLet me verify what was done:\n1. I identified the issue in the URLValidator class in /testbed/django/core/validators.py\n2. I changed the regex pattern for userinfo from `r'(?:\\S+(?::\\S*)?@)?'` to `r'(?:[A-Za-z0-9\\-._~!$&\\'()*+,;=%]+(?::[A-Za-z0-9\\-._~!$&\\'()*+,;=:%]*)?@)?'`\n3. This properly restricts the characters allowed in username and password according to RFC 3986/1738\n4. I tested extensively to ensure the fix works correctly\n5. I created and submitted the patch\n\nThe task has been completed successfully.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtMGCkgIDhABGAIqQGxkcJuLcGhxZvKdjjgw2+gftF9v17MjJZ5AnXrbCH4uMbiq+8Jz63hjv39zqD9cery9w1LoKFgOfwygkA2bg/4SDC+Ho9AC/bWQCS4AKRoMYTjOu5dx3aq1EUs8IjDFwUdNxRbW97WB7dx7Qz20dRqtEvb92Oj6WNUg9GKo9hg6Tm6JHX81G2l5vUmfr4wquAU/MzDsyW6BvV+YJe3GzYyy6xd1D57dWqrinz72ZaZZ9ox2XwfpNVcUpv3vszWGsQOYEbbAFUmbtvRIJVvXuFBfdKXZ4Kp9XQtAnaZ/2bKZgBykc3QOJq6BJyeKIYc9rgbYhKnMwMpxFziUcQic3YiEotYtSuBxA1pzOE9eEQEihnz9q+GjhXE3lTtPL6dxzBGJ8TrSiZdfjVq/eF0fUJAbngR7BruPFB46WaMsNiK/c8D0NsFa9yD6SPm5CVudznbxUioCggMI65hQb8t9P/6txGLztJVliXY3+RSVxpn5rQnQs4gll7vjh2Ym6cPY2rMRWlbrz4SwlKt5Vb45/ZuYxsCyQv4enBdonnWMn1YQf+iSjHdOx3aeooD2aeKhapUhmni1YnNCs/lVECrvGKwJnl2agsSrO6vSqYWZ/oevyYhqVT8EgApsuLXctxbHSLMPXAhy6ohyDsvCwePeUwzPhhO94wjkpPkJmNF7EYCPW0uz0MsPm8tqa8w9eD+2VIr6r+EyhVnysflXm9gKl6Tj+bHcHkI2mCCQQdOYMYe3m8Kgarfw0zYlGxRc4i+pP8VsRDTsmJdMDHXHcSHGpBxeI0GiqDWN/4+hipoVgyZkXDd9tBpAMjhMlz5KFmWaflTpWu6FqNIj1VpA+hWDm6XJ8jcot0+Ym7SMDC4GEC3eXrgxUB8HlZUdEe6Uk4sOd42cgT9yzz6Ga6QkFHhlOyZZ8ToooKHu+OJpb/Xj4kAw/avsTJXtxv7TeShpIyDrwD7U18pqnrrYN0T8WAkTsnC6ntH48qXOJbGMOkk4PteKU+uvFTQJHE1T5J/kCFjEkql14gs3nl0387MS9aTQpEsrA+KQqdf2KBoz/xieh/hGaJo7aSNCPqW8iO0vk5FoJyHpzmfAntH3JAfYek42x/h+1EtUpFURDC8YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 23153,
+    "completion_tokens": 546,
+    "total_tokens": 23699,
+    "cost": 0.09500625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 23143,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.09500625,
+      "upstream_inference_prompt_cost": 0.08681625,
+      "upstream_inference_completions_cost": 0.00819
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 178,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

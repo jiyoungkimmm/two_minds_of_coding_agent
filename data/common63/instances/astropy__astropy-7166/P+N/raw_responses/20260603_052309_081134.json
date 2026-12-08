@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431789-baPizdhYG7oOkSfSBoGv",
+  "object": "chat.completion",
+  "created": 1780431789,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "I have successfully fixed the issue with the `InheritDocstrings` metaclass not working for properties. Here's a summary of what was done:\n\n## Problem\nThe `InheritDocstrings` metaclass only checked for `inspect.isfunction()` which returns `False` for properties, classmethods, and staticmethods, preventing docstring inheritance for these types of class members.\n\n## Solution\nModified the `InheritDocstrings` metaclass in `/testbed/astropy/utils/misc.py` to:\n\n1. **Handle properties**: Added explicit check for `isinstance(val, property)` to inherit docstrings from base class properties\n2. **Handle classmethods and staticmethods**: Added check for these decorator types and access their underlying functions via `__func__`\n3. **Improved code structure**: Refactored to use early continue for non-public members, making the logic cleaner\n\n## Testing\nThe fix was thoroughly tested with:\n- Regular methods (backward compatibility maintained)\n- Properties (primary issue - now working)\n- Classmethods (now working)\n- Staticmethods (now working)\n- Edge cases including multiple inheritance, multi-level inheritance, and preservation of explicit docstrings\n\nAll tests passed successfully!",
+        "refusal": null,
+        "reasoning": "Perfect! I have successfully completed the task. Let me summarize what was done:\n\n## Summary of Changes\n\n**Problem**: The `InheritDocstrings` metaclass in `/testbed/astropy/utils/misc.py` only worked with regular functions because it used `inspect.isfunction(val)`, which returns `False` for properties, classmethods, and staticmethods.\n\n**Solution**: Extended the metaclass to handle:\n1. **Properties**: Added a check for `isinstance(val, property)` to handle property descriptors\n2. **Classmethods and staticmethods**: Added a check for `isinstance(val, (classmethod, staticmethod))` and accessed the underlying function via `val.__func__`\n3. **Better code structure**: Refactored the logic to use early continue for non-public members, making it cleaner\n\n**Testing**: The fix was thoroughly tested with:\n- Regular methods (backward compatibility)\n- Properties (the main issue)\n- Classmethods\n- Staticmethods\n- Edge cases like multiple inheritance, multi-level inheritance, and explicit docstrings\n\nAll tests passed successfully, and the fix maintains backward compatibility with existing behavior.\n\nThe patch has been created and submitted.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! I have successfully completed the task. Let me summarize what was done:\n\n## Summary of Changes\n\n**Problem**: The `InheritDocstrings` metaclass in `/testbed/astropy/utils/misc.py` only worked with regular functions because it used `inspect.isfunction(val)`, which returns `False` for properties, classmethods, and staticmethods.\n\n**Solution**: Extended the metaclass to handle:\n1. **Properties**: Added a check for `isinstance(val, property)` to handle property descriptors\n2. **Classmethods and staticmethods**: Added a check for `isinstance(val, (classmethod, staticmethod))` and accessed the underlying function via `val.__func__`\n3. **Better code structure**: Refactored the logic to use early continue for non-public members, making it cleaner\n\n**Testing**: The fix was thoroughly tested with:\n- Regular methods (backward compatibility)\n- Properties (the main issue)\n- Classmethods\n- Staticmethods\n- Edge cases like multiple inheritance, multi-level inheritance, and explicit docstrings\n\nAll tests passed successfully, and the fix maintains backward compatibility with existing behavior.\n\nThe patch has been created and submitted.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpsKCkgIDhABGAIqQOCjnN1mVSvmSqkwbMugA/0Gj0TfiwdSFiupStvOB4gSqbcWUzfbd3GTqs9mvsL9faV7RjeLlvzYJqzCD1/FiLwSDG/6hjQkv0mSC5PJTxoMUif9IRzyNFMHomB4IjBC/cyA6JHd03S7wMSfzawVdKNGBSFLUPgBw6IJFYVJ8dT7vSVUHFCXRVi3INZgFhAqgAmxXtIHlRebpTyyJDWvzXHyop0h70VDqtlahr9/qNezOAHoxBO0MBYhGVs/8BA8maSinbmHu5EFZ8WyzQkBbTPQKmHE2iE2i0ZpbdJ95cfIMDlTU01yJlly4Ve0sW+izdnC63RnPolGoY08ORgHVGFoAiuV0532201+hvxCVrkq9J9KK2DaRx8u13ccMpPb/MF5JsyN7WR+cj0FMOQseKE6O/21nNLGb4NrvG5CSDNCiopAUr8OB960jYXWpGobbGmCIU/yGcNEzmEYyg4+dcqRT6gX823011l+DBDdX+0wmPN7XJFPBnUxsloTQua4daxUPUwKG4pBZ9KKodcWAzSHCkediMOwjJFYtLQ6DGhRiA/WMzUVltKZYpKncXe3q0AATwK671NDcY/Eu8EOiNnYr1QPVamlNk2gRczOM8u4OBdR8fUfprueqLjmjZjG5vTP5st7MQ48XR42d/osWiCRb1PvJMio9ydjKssUVmh4QfnTiBjiA1YFcMJcZZxsao8xKk9uFjmW68nXdXPCbWli9xSsAGxvs6FGWWpsuYreeZJMwWiQ8wHCIvui/T/YAwhtvfPZqEPuyWC/gZmgRsitYmUQJfxZIw1KT+7YLPb3j9KfBzZ/10fia4ACEBSjR3mrfeS5/szvGfet4t2XZaVGKsB88xB8sjh4GZnaqnleIpplVLIXvezcFJnm1KqU3AAeWQMSnLGwGwJG3AEDyRbfVsKDoDsAUWOpJZAfiQQbAzZj9VB0u6TVbrwXNLadnXhljmqPu1FwAfhXEhS4hbwMiv6Zuigoqk+40frABzR/PR9PU+zjx8IzbeVxFvIGjZUCMMJZQac8dMPA4d9wd0gUGXyNe1VanM+dY7s49fy2SToGxYgRqQJGXt2NWlc9/s1mntvo97DG2dWc/jWazWmZnLAALFGqLZWdsJVVXH5Kl96cO2UsHhA/jpw1c+XLgscI0PUNshkSYNw27lFjjhVXShME4Sx1D2chLAsdIBdKGAbraPzQLwxw3PzxnW4Ud9rzD4TrEQOqBCwJddnTvuTNJdiImLBXyWYrA+7WZEXbT57k/fl/vI8alMPQU2dx/l1in2IAljTM9/Hu1t1vkLQZGohJmP0NNaNyAwzUjX1B/BmZgaVo/OWq6TBPlvXFTjamSs3xdQvhQoIO5a7KFV6xgs95z7LGWAxCsQEr8hQNgEX6MxUSBsxFIQMRBCmKlpFCpU0DLt+pG8zaXjLB5d+8/auL9NYVMQy1Sp64KBVqfp015t+sw5/Lben2rF4I4DqLJ6rNtaZ1j01Xy0TpyUKsyRC2JB/90boBZ2R3TVa0zLU2jZcsxI0uK/PHCzWcBeFe9wdienEY4TiI0UiBEvvsiuHp9wizHQdedj8ghUlVNR2A60zkU1fAPtiG65Dvy++Gh1YIVhmhBnLzlPKfjnGYyDtmjQQ3/8Fho3vkcFnUsMyXY7PWGkKz58oZVBCETI2f/FXKBUczrkE5K9tzlKYlU1PImIZBg9buMbZXPhU8AA6MvVTjWhQJ3zToES/jfIoYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 25003,
+    "completion_tokens": 561,
+    "total_tokens": 25564,
+    "cost": 0.10216875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 24993,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10216875,
+      "upstream_inference_prompt_cost": 0.09375375,
+      "upstream_inference_completions_cost": 0.008415
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 301,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

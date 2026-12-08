@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434193-Llrg5a4pccxOg3b6xIBf",
+  "object": "chat.completion",
+  "created": 1780434193,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check the issue more carefully. The problem is that when we patch DNS_NAME with a string, we're bypassing the CachedDnsName object entirely. Let me create a better test that actually uses CachedDnsName:",
+        "refusal": null,
+        "reasoning": "Hmm, the error still occurs. Let me think about what's happening...\n\nThe issue is that we're patching `django.core.mail.message.DNS_NAME` with a string \"漢字\", but the patch is applied directly to the imported DNS_NAME, which is a string in the patch, not an instance of CachedDnsName.\n\nWhen we patch it, we're replacing the DNS_NAME object with a plain string \"漢字\". So our fix to CachedDnsName doesn't apply because the patch bypasses it.\n\nBut wait, the real fix should handle the DNS_NAME object regardless. Looking at line 260 of message.py:\n```python\nmsg['Message-ID'] = make_msgid(domain=DNS_NAME)\n```\n\nDNS_NAME is a CachedDnsName object, and when make_msgid() uses it, it will call `__str__()` which calls `get_fqdn()`. So our fix should work for the real case.\n\nHowever, for the test case (which uses a patch), the patch is replacing DNS_NAME with a string directly, so the CachedDnsName logic isn't used.\n\nActually, the real issue in production would occur when socket.getfqdn() returns a non-ASCII hostname (like \"正宗\" mentioned in the PR). In that case, our fix to CachedDnsName should work.\n\nBut wait, let me re-read the code... When we patch it with a string, make_msgid() receives a string. Let me check what make_msgid does...\n\nActually, the fix should handle it before passing to make_msgid. Let me check if make_msgid converts the domain or if we need to do it before passing.\n\nActually, I think the issue is that when `make_msgid(domain=DNS_NAME)` is called, it creates a message ID like `<...@DNS_NAME>`. If DNS_NAME contains non-ASCII characters, then when that string is set as a header value, it goes through `forbid_multi_line_headers`, which tries to encode it with the email encoding (iso-8859-1), which fails.\n\n\nThe real problem is that DNS_NAME needs to be converted to punycode before make_msgid receives it. The CachedDnsName fix handles the real case, but my test with a patched string doesn't actually exercise that code path. I should create a test that properly instantiates CachedDnsName with a non-ASCII hostname instead of just patching with a string.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_019tvVxU7xoJDtEHHT2qgk4d",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_fix.py << 'EOF'\\n\\\"\\\"\\\"Test the fix for non-ASCII domain in email Message-ID.\\\"\\\"\\\"\\nfrom unittest.mock import patch\\nimport sys\\nimport socket\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\n# Import without full Django setup\\nfrom django.conf import settings\\nsettings.configure(\\n    DEBUG=True,\\n    SECRET_KEY='secret',\\n    DEFAULT_CHARSET='iso-8859-1',\\n    EMAIL_USE_LOCALTIME=False,\\n)\\n\\nprint(\\\"Test 1: Testing CachedDnsName with mocked socket.getfqdn()...\\\")\\n# Patch socket.getfqdn to return non-ASCII domain\\nwith patch.object(socket, 'getfqdn', return_value='漢字'):\\n    # Import AFTER patching socket\\n    from django.core.mail.utils import CachedDnsName\\n    dns_obj = CachedDnsName()\\n    fqdn = dns_obj.get_fqdn()\\n    print(f\\\"  FQDN from CachedDnsName: {fqdn}\\\")\\n    print(f\\\"  Contains 'xn--': {'xn--' in fqdn}\\\")\\n    \\n    # Now test with email\\n    from django.core.mail import EmailMessage\\n    # Need to reload to get the new DNS_NAME\\n    import importlib\\n    import django.core.mail.message\\n    \\n    # Patch DNS_NAME in the message module \\n    with patch.object(django.core.mail.message, 'DNS_NAME', dns_obj):\\n        try:\\n            email = EmailMessage('subject', '', 'from@example.com', ['to@example.com'])\\n            email.encoding = 'iso-8859-1'\\n            message = email.message()\\n            msg_id = message['Message-ID']\\n            print(f\\\"  ✓ Successfully created message with Message-ID: {msg_id}\\\")\\n            \\n            # Check if it contains punycode\\n            if 'xn--' in msg_id:\\n                print(f\\\"  ✓ Message-ID contains punycode\\\")\\n            else:\\n                print(f\\\"  ✗ Message-ID does NOT contain punycode\\\")\\n        except UnicodeEncodeError as e:\\n            print(f\\\"  ✗ UnicodeEncodeError occurred: {e}\\\")\\n\\nprint(\\\"\\\\nTest 2: Testing direct string conversion (like sanitize_address does)...\\\")\\ndomain = '漢字'\\ntry:\\n    domain.encode('ascii')\\n    print(f\\\"  Domain is ASCII: {domain}\\\")\\nexcept UnicodeEncodeError:\\n    domain = domain.encode('idna').decode('ascii')\\n    print(f\\\"  Domain converted to punycode: {domain}\\\")\\nEOF\\npython /testbed/test_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Hmm, the error still occurs. Let me think about what's happening...\n\nThe issue is that we're patching `django.core.mail.message.DNS_NAME` with a string \"漢字\", but the patch is applied directly to the imported DNS_NAME, which is a string in the patch, not an instance of CachedDnsName.\n\nWhen we patch it, we're replacing the DNS_NAME object with a plain string \"漢字\". So our fix to CachedDnsName doesn't apply because the patch bypasses it.\n\nBut wait, the real fix should handle the DNS_NAME object regardless. Looking at line 260 of message.py:\n```python\nmsg['Message-ID'] = make_msgid(domain=DNS_NAME)\n```\n\nDNS_NAME is a CachedDnsName object, and when make_msgid() uses it, it will call `__str__()` which calls `get_fqdn()`. So our fix should work for the real case.\n\nHowever, for the test case (which uses a patch), the patch is replacing DNS_NAME with a string directly, so the CachedDnsName logic isn't used.\n\nActually, the real issue in production would occur when socket.getfqdn() returns a non-ASCII hostname (like \"正宗\" mentioned in the PR). In that case, our fix to CachedDnsName should work.\n\nBut wait, let me re-read the code... When we patch it with a string, make_msgid() receives a string. Let me check what make_msgid does...\n\nActually, the fix should handle it before passing to make_msgid. Let me check if make_msgid converts the domain or if we need to do it before passing.\n\nActually, I think the issue is that when `make_msgid(domain=DNS_NAME)` is called, it creates a message ID like `<...@DNS_NAME>`. If DNS_NAME contains non-ASCII characters, then when that string is set as a header value, it goes through `forbid_multi_line_headers`, which tries to encode it with the email encoding (iso-8859-1), which fails.\n\n\nThe real problem is that DNS_NAME needs to be converted to punycode before make_msgid receives it. The CachedDnsName fix handles the real case, but my test with a patched string doesn't actually exercise that code path. I should create a test that properly instantiates CachedDnsName with a non-ASCII hostname instead of just patching with a string.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9361,
+    "completion_tokens": 1428,
+    "total_tokens": 10789,
+    "cost": 0.05651625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9351,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05651625,
+      "upstream_inference_prompt_cost": 0.03509625,
+      "upstream_inference_completions_cost": 0.02142
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 544,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

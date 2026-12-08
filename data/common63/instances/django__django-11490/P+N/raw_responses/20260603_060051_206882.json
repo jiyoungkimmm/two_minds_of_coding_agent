@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434051-U8V9fJ4idrvaf6Qhfyol",
+  "object": "chat.completion",
+  "created": 1780434051,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me now create a script to reproduce the issue:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue better. The problem is in the compiler.py code around line 428. When a composed query (like union) is evaluated and values_list is called multiple times, the issue is that the check:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n```\n\nThis condition only sets the values on the combined compiler if it doesn't already have values_select set. Once values_select is set from the first call to values_list(), subsequent calls won't override it because `compiler.query.values_select` will not be empty anymore.\n\nThe problem is that the condition should allow updating values_select even when it's already set, but only when the self.query.values_select has been changed.\n\nLet me first create a test to reproduce the issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Kbcjfxqa7Jynm6JB7h1DX1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\nimport django\\n\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_settings')\\n\\n# Configure Django settings\\nfrom django.conf import settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        SECRET_KEY='test-secret-key',\\n    )\\n    django.setup()\\n\\n# Create a test model\\nfrom django.db import models, connection\\nfrom django.db.backends.sqlite3.base import DatabaseWrapper\\n\\nclass ReservedName(models.Model):\\n    name = models.CharField(max_length=100)\\n    order = models.IntegerField()\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create the table\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(ReservedName)\\n\\n# Test the issue\\nprint(\\\"Creating test data...\\\")\\nReservedName.objects.create(name='a', order=2)\\n\\nprint(\\\"\\\\n1. First query with values_list('name', 'order'):\\\")\\nqs1 = ReservedName.objects.all()\\nresult1 = qs1.union(qs1).values_list('name', 'order').get()\\nprint(f\\\"   Result: {result1}\\\")\\nprint(f\\\"   Expected: ('a', 2)\\\")\\n\\nprint(\\\"\\\\n2. Second query with values_list('order') - This should change the column list:\\\")\\nqs2 = ReservedName.objects.all()\\nresult2 = qs2.union(qs2).values_list('order').get()\\nprint(f\\\"   Result: {result2}\\\")\\nprint(f\\\"   Expected: (2,)\\\")\\n\\n# Test with the same queryset object (the actual issue)\\nprint(\\\"\\\\n3. Testing with the same queryset object:\\\")\\nqs3 = ReservedName.objects.all()\\nresult3a = qs3.union(qs3).values_list('name', 'order').get()\\nprint(f\\\"   First call with ('name', 'order'): {result3a}\\\")\\nresult3b = qs3.union(qs3).values_list('order').get()\\nprint(f\\\"   Second call with ('order'): {result3b}\\\")\\nprint(f\\\"   Expected: (2,) but got: {result3b}\\\")\\n\\nif result3b == (2,):\\n    print(\\\"\\\\n✓ TEST PASSED - Issue is fixed!\\\")\\nelse:\\n    print(\\\"\\\\n✗ TEST FAILED - Issue still exists!\\\")\\n    print(f\\\"   Expected (2,) but got {result3b}\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue better. The problem is in the compiler.py code around line 428. When a composed query (like union) is evaluated and values_list is called multiple times, the issue is that the check:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n```\n\nThis condition only sets the values on the combined compiler if it doesn't already have values_select set. Once values_select is set from the first call to values_list(), subsequent calls won't override it because `compiler.query.values_select` will not be empty anymore.\n\nThe problem is that the condition should allow updating values_select even when it's already set, but only when the self.query.values_select has been changed.\n\nLet me first create a test to reproduce the issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eq4HCkgIDhABGAIqQMzARId03IDKLLLtFxApE2oD0AXd8HWKqXC8kpCX0AGO+JP4iRVcNcdBjRC8ypbs8HBVaN8eoJMNNANVXPr7cnUSDOGB4tWCrxS37zUZIhoMPZe4pAl1oI/6n0wgIjDlxlm4GoW3rXhguo1apucQgtmORmnlv56cjxG7j3VROceLVG/tmicKl5xjd0mEwFkqkwakmxNilmyCZKapa7FagTfYp+gAQF+by4XAj8+dnQXt5aIztDofqgWF6D8BvHnlBUIWgItRMyxVvGj/aD4at/HvQBBHF3uxXSalIHwCCBnypbzX8ZLgucOHj4Nf/0QRR8BGMeU4OHO4ykDD5MpRN7q6mFPxLrxk/v/vKFZuXs7up5EbPjRluixdJ4wXxgYhA7N0s93Zu3lOIazltaZE+qKK+I+AyjoT1ehalK2NxIeZAyLsJsNaHr12i3ZgRCU3QIrBdgz5O3szoGTL7WSEJHtKkXSPAjjijCx/PVUkZ1aAHEZd+JAAJyZ4syY/mJNemn+xtrl+p7dmVymFOQJnPeXtEDpEoy2M3I4cIOT/Kje/jbab0ivnZmTRpiW6Q1acxb3hn7q3Ef+XyRne/CNeBWRywBY3GxUSVRDjz6IKqp/+SMpPZcvx0SZNLd7uEXN8OViiRIqHtfzwb0c5X1Fs9m/KQWQ2z4GTrwZsihVeCqaUaKi/XM9e47JqU78IhHWm/PfsIotIwFCYjvnIBqI0Rvx9p0VrnyC2MIx31iLhepPqnF+sQnec4/cr4ihx0QYxMedL/pdINsvFLsumruTTI3q3ZxSua+i/4Pp9YAQKbfVAvH9ZSlZl2sv6h1BgeMLr4+jY9G1eqQPruA1dT2SVHrMnkS0GY5uvtl4M566nazYB6k3Tvttnid3WUKfbqbC7pFJPh/SPlz21kdvbOo5zFiDJ4TIKREYZvcnEY/bTHSu/QY5zcUOvObe6haMyH2AiH8/1eZp/ZfnWbi3vIrfphuHRp88sB9OOmgWEXoCUbzt5QtDA3G7aP6VKRt701SPIysDkGREfQpCwUO9gIQgHtaHnPOaEzWbrqq9Rq+oveLpfTu/35ps7sUlYSGHPzW1SAkrS4l499iJVaEfMKl9Jb790dYUW1JJQEFBE2fpotdCTqqD7AdjJplDqqwbuaBfdrXhVfEbp6uo1eV0+aNp2FYDj3tAzC0obuOLBdFw4S5vaxoGNBf6bR4WkpdIzKDmmtKzqkylyBXch8Fwsi83lwu/8syecGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4377,
+    "completion_tokens": 960,
+    "total_tokens": 5337,
+    "cost": 0.03080625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4367,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03080625,
+      "upstream_inference_prompt_cost": 0.01640625,
+      "upstream_inference_completions_cost": 0.0144
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 202,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

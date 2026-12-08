@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434254-fM1K2H8K96d7ohdKwgjM",
+  "object": "chat.completion",
+  "created": 1780434254,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Great! All tests pass. Let me create a more comprehensive test to validate my fix handles edge cases properly:",
+        "refusal": null,
+        "reasoning": "Excellent! All 162 tests passed. Now let me run a more comprehensive test to ensure that my fix handles edge cases properly. Let me create a comprehensive test that covers:\n\n1. Non-ASCII domain names\n2. ASCII domain names (should work as before)\n3. Different encodings\n\nLet me create a comprehensive test script to validate my fix:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013xArB8YaTzf3GsEhnjZLC6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/comprehensive_test.py << 'EOF'\\n\\\"\\\"\\\"Comprehensive test for non-ASCII domain fix.\\\"\\\"\\\"\\nfrom unittest.mock import patch\\nimport sys\\nimport socket\\n\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.conf import settings\\nsettings.configure(\\n    DEBUG=True,\\n    SECRET_KEY='secret',\\n    DEFAULT_CHARSET='iso-8859-1',\\n    EMAIL_USE_LOCALTIME=False,\\n)\\n\\nprint(\\\"=== Comprehensive Testing of Non-ASCII Domain Fix ===\\\\n\\\")\\n\\n# Test 1: Non-ASCII Chinese characters\\nprint(\\\"Test 1: Chinese characters (漢字)\\\")\\nwith patch.object(socket, 'getfqdn', return_value='漢字'):\\n    from django.core.mail.utils import CachedDnsName\\n    dns = CachedDnsName()\\n    result = dns.get_fqdn()\\n    print(f\\\"  Input:  漢字\\\")\\n    print(f\\\"  Output: {result}\\\")\\n    print(f\\\"  Expected: xn--p8s937b\\\")\\n    assert result == 'xn--p8s937b', f\\\"Expected 'xn--p8s937b', got '{result}'\\\"\\n    print(\\\"  ✓ PASS\\\\n\\\")\\n\\n# Test 2: Non-ASCII Japanese characters\\nprint(\\\"Test 2: Japanese characters (正宗)\\\")\\nwith patch.object(socket, 'getfqdn', return_value='正宗'):\\n    # Need a new instance to avoid cache\\n    dns2 = CachedDnsName()\\n    result = dns2.get_fqdn()\\n    print(f\\\"  Input:  正宗\\\")\\n    print(f\\\"  Output: {result}\\\")\\n    expected = '正宗'.encode('idna').decode('ascii')\\n    print(f\\\"  Expected: {expected}\\\")\\n    assert result == expected, f\\\"Expected '{expected}', got '{result}'\\\"\\n    print(\\\"  ✓ PASS\\\\n\\\")\\n\\n# Test 3: ASCII domain (should remain unchanged)\\nprint(\\\"Test 3: ASCII domain (example.com)\\\")\\nwith patch.object(socket, 'getfqdn', return_value='example.com'):\\n    dns3 = CachedDnsName()\\n    result = dns3.get_fqdn()\\n    print(f\\\"  Input:  example.com\\\")\\n    print(f\\\"  Output: {result}\\\")\\n    assert result == 'example.com', f\\\"Expected 'example.com', got '{result}'\\\"\\n    print(\\\"  ✓ PASS\\\\n\\\")\\n\\n# Test 4: Mixed ASCII and non-ASCII\\nprint(\\\"Test 4: Mixed domain (test.漢字.example)\\\")\\nwith patch.object(socket, 'getfqdn', return_value='test.漢字.example'):\\n    dns4 = CachedDnsName()\\n    result = dns4.get_fqdn()\\n    print(f\\\"  Input:  test.漢字.example\\\")\\n    print(f\\\"  Output: {result}\\\")\\n    expected = 'test.漢字.example'.encode('idna').decode('ascii')\\n    print(f\\\"  Expected: {expected}\\\")\\n    assert result == expected, f\\\"Expected '{expected}', got '{result}'\\\"\\n    print(\\\"  ✓ PASS\\\\n\\\")\\n\\n# Test 5: Use in actual EmailMessage with iso-8859-1 encoding\\nprint(\\\"Test 5: EmailMessage with non-ASCII domain and iso-8859-1 encoding\\\")\\nwith patch.object(socket, 'getfqdn', return_value='漢字'):\\n    # Reload to get the new DNS_NAME with patched socket\\n    import importlib\\n    import django.core.mail.utils\\n    importlib.reload(django.core.mail.utils)\\n    import django.core.mail.message\\n    importlib.reload(django.core.mail.message)\\n    \\n    from django.core.mail import EmailMessage\\n    try:\\n        email = EmailMessage('subject', '', 'from@example.com', ['to@example.com'])\\n        email.encoding = 'iso-8859-1'\\n        message = email.message()\\n        msg_id = message['Message-ID']\\n        print(f\\\"  Message-ID: {msg_id}\\\")\\n        assert 'xn--' in msg_id, f\\\"Expected punycode in Message-ID, got '{msg_id}'\\\"\\n        print(\\\"  ✓ PASS - No UnicodeEncodeError\\\\n\\\")\\n    except UnicodeEncodeError as e:\\n        print(f\\\"  ✗ FAIL - UnicodeEncodeError: {e}\\\\n\\\")\\n        raise\\n\\nprint(\\\"=== All Tests Passed! ===\\\")\\nEOF\\npython /testbed/comprehensive_test.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Excellent! All 162 tests passed. Now let me run a more comprehensive test to ensure that my fix handles edge cases properly. Let me create a comprehensive test that covers:\n\n1. Non-ASCII domain names\n2. ASCII domain names (should work as before)\n3. Different encodings\n\nLet me create a comprehensive test script to validate my fix:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvIDCkgIDhABGAIqQFP8CFYrEOQKerRXK7l0bLHm0ziLpKP3Sg1QGoUAnD325SwsdYN8uLf8cKy3I1YvFIDmkiu99UrmH0lI6Hmp3QISDCYNOGlAzk4jU4JDtBoMRIII28FufKuOTXpBIjD2anSUV5hN/R4dbFsBZwsO1lhg0lD3+dmR6HdFKRtN0x4kZUtenYm6w7SskWOGw2wq1wKcCqoPwfSYW8BXRx4j3sFKhUIM0OAI1UnwpR++wDOOIaoQD6i5K9Iy4ZDrfbY/zbtF74BQOdhSwtM0B1gZokOdxX2Cs1fxn6c4T+slw06o8oFu9SBjH8ilpcfHqaXmK1JBzu1Hz211mKtIc8Bvo5W3LSCCZKNaE9NBhN4XqZomYT5vnOc9KrBD6xEAcg+ze45OFRNIAomsZsI2rzLRfJ1pUaxUOVSCgFUKV/psl3Grp1Q40vXxPW4hng1Jpih6zIdSJJoyWS1dfF8FY1clRcFBtzobSWaOdzkNzRnntx6vohs7z7aHHoRaxaCOSsmdp4NPUWNw0i1ES9ofZ1WvqPkQkZ0kUaXqguC8rbWJT0os449EERtzCijpyROxY1wwvbaLPj6KzrQiFpEW3RBn0ZqHsi6QlXKCh3rdQMIwtPDh9snyKlc1R0NE8LS7dVJF50Ua8CpDhXqtGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15037,
+    "completion_tokens": 1313,
+    "total_tokens": 16350,
+    "cost": 0.07607625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15027,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07607625,
+      "upstream_inference_prompt_cost": 0.05638125,
+      "upstream_inference_completions_cost": 0.019695
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 88,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

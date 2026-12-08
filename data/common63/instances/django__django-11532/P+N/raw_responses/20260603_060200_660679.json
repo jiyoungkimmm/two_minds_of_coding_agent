@@ -1,0 +1,84 @@
+{
+  "id": "gen-1780434120-jMxpvZIpfvVFRYzs3amK",
+  "object": "chat.completion",
+  "created": 1780434120,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix this issue where email messages crash on non-ASCII domain names when email encoding is non-unicode. Let me start by exploring the codebase to understand the structure.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the problem:\n\n1. When the computer hostname contains non-ASCII characters (like \"正宗\" or \"漢字\"), email messages crash\n2. The issue occurs when email encoding is non-unicode (like iso-8859-1)\n3. The problem is in the Message-ID header generation which uses DNS_NAME\n4. The fix should convert domain names to punycode before using them\n\nLet me explore the codebase to understand the structure and locate the relevant files mentioned in the PR description:\n- django/core/mail/message.py\n- django/core/mail/utils.py (potentially)\n\nThe key areas to fix:\n1. The make_msgid function or DNS_NAME usage needs to convert non-ASCII domain names to punycode\n2. This should happen before the Message-ID is set\n\nLet me start by exploring the codebase.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01KQvQrC4D9xy33pZbxyLEJd",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"message.py\\\" | grep mail\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01M3k9mMBG5QokA2SXzEf2Lu",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"utils.py\\\" | grep mail\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 2,
+            "id": "toolu_bdrk_01PveaApdC6Sn6ahV4RMGhsk",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/django/core/mail/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the problem:\n\n1. When the computer hostname contains non-ASCII characters (like \"正宗\" or \"漢字\"), email messages crash\n2. The issue occurs when email encoding is non-unicode (like iso-8859-1)\n3. The problem is in the Message-ID header generation which uses DNS_NAME\n4. The fix should convert domain names to punycode before using them\n\nLet me explore the codebase to understand the structure and locate the relevant files mentioned in the PR description:\n- django/core/mail/message.py\n- django/core/mail/utils.py (potentially)\n\nThe key areas to fix:\n1. The make_msgid function or DNS_NAME usage needs to convert non-ASCII domain names to punycode\n2. This should happen before the Message-ID is set\n\nLet me start by exploring the codebase.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqsHCkgIDhABGAIqQPnaxEKMe0UAucubaU8+0ZUtmIlwgo2J9HPHpD7P61EnaWhWibIvR6N10uHiOMGFnB0dUYN6779L4lseLjUCXrwSDB4q+TNvZFqlQu1FixoMMuhRvVhis+pt9B/gIjBHPFEEt533b6brUUyxdIJVWJP92VSg8VBHSdt5EPWrsoB1ipSwHYVQCp5QwKblwqIqkAay71gGFVlw/4/iXfyxzCOPRIl9a2u5JxMxmj32t1Hz9+ynU8//1O3euTTo37Gkq/uqbLvXBoHdQCxp2ZnCUyfZ//ysNZaegj/cuAI91glwwEd5ehcVwr3wcjVheGCcqzHSJw1LpAy0B38HkkHnMKy9dzkfQizmny0uviupCg1GkLqCs1t+7HG6pKKrPGi5KzA1w+aZLFOC/GkjdlZEtKNYS/cqUv8qJN1pSjzswhBZXrgOhnNWRSI3Rku7cJk9ZNBkQy5lQhHWYUhQ836NgJ7YeNjllC1ujq/jbtncAyxiDXVczJb7fUbkHZybDrj9S4Q4epmRxEslcswnNhKvkYnY8HgYEyUy8KKCOEjprwVP+6bGGOMx+EcFuwYQkUF7Dgv05/Swwrc7mjuEJDMY+5cjJDaVsFzJwLnfl2PHLXaoDuVa8RlBpGekS0mBxvieFhBJPflIJO2hslLTFnRPZcSEoApeeI6oQ+IhnVi3k9r70cAOz4+qh0osvmrqOTvO4e8nLZwKYo/L9mxzvSg1lejLdWfn9X8LEHF5H1DKLNH1oFFncAe/VzB+Eqc4lYPuPL4igNgG11hciy5Y/A6EFyMrnE7H7YXnoEG1RGCSrxsNQOhZk3atUs1Xkkz+DKAEkAwXMttIUrWDwDPztJcIWPY7XKtSrhvh2CnwfU1Fk3KphhSht0FSMk8mPZF5x7+kjih1GN7oWsE5jCdQyGdox8abcPODlw+i3ejfKOlWihUDoLd5TsXEIBIMqXFe+chy+9gqeS9ml/zYexi30RnOLtjjrkGHd16LKzLxwiuO7dYDyL3Ov/P09Mfc8VaP4MlcmWb5rGqWSw2auwhMxpFyrNsmdVqUD0yXeAgtdKIB33Zl/HgWZCIP73XuEBNDSLfN0xy/vaAMp/z8cE32Wcj09Azr16FFl1zZlzXJQDhFTIiX9gb1qkVDWAsuYinlBI8gzIpF51U09eEi3d2iQtoxaEtWpBPlpjWUnMP3mR8WH6jY4yzZTq18rOWGXXTUQg8BtGNIO4WJ+tKivfc69Cdb5uB8GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2580,
+    "completion_tokens": 408,
+    "total_tokens": 2988,
+    "cost": 0.0157875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2570,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0157875,
+      "upstream_inference_prompt_cost": 0.0096675,
+      "upstream_inference_completions_cost": 0.00612
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 206,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

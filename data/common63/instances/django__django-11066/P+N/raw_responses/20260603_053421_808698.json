@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432461-UKlJe0awfHTSbxUn6IWX",
+  "object": "chat.completion",
+  "created": 1780432461,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me fix the issue by adding the `using=db` parameter to the `save()` call:",
+        "refusal": null,
+        "reasoning": "Good! I found the line that needs to be fixed. According to the PR description, the issue is on line 27 where `content_type.save(update_fields={'model'})` should be changed to `content_type.save(using=db, update_fields={'model'})`.\n\nThe problem is that even though the save is wrapped in a `transaction.atomic(using=db)` context manager, the `save()` method itself doesn't specify which database to use, so it defaults to the default database.\n\nLet me fix this now by adding the `using=db` parameter to the save call.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01WtbzugvSjmwyN6Z3zeiQBQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat django/contrib/contenttypes/management/__init__.py | head -35 | tail -15\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! I found the line that needs to be fixed. According to the PR description, the issue is on line 27 where `content_type.save(update_fields={'model'})` should be changed to `content_type.save(using=db, update_fields={'model'})`.\n\nThe problem is that even though the save is wrapped in a `transaction.atomic(using=db)` context manager, the `save()` method itself doesn't specify which database to use, so it defaults to the default database.\n\nLet me fix this now by adding the `using=db` parameter to the save call.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqwFCkgIDhABGAIqQMJq720oqQZKt3BBZooOYJe4Ii9fJZsBRF/Dx77L2z6UYluFgH26CD7sp9mG0BrQlO9JTU6mGT2dJ2fBaj9oayMSDBLo8qsGhrJIlveAoxoM2e5kRzDCzqoPXAWLIjC+nny2hFzBeuqVpFasNJazLKktsp+0xgdHJvBkK1SO52VNd3t21WcOAYlGKSYuG3cqkQTZU/UCRnckumKvP1up1XrTbtb2knY26t/Ew0ZbOPGQ11TbOP4chs8GpznQIzwMgFUaMTEytzYtFq/At2I7YBcAbNqA+hAjGRiJB7mmwMbXCIhjGGSvSo3FaOzj8akwRnLKBqpwdOELoGP0kTYFfWDfIylrK1xnlwiwwNek722TYEo3FtY/9TQQPrLQfTGnAB3XpiKbVGhsdE9x8qeZcU2R1vcsLepxljoVVJCasvA6RZAy0sFJbRypNilEZVMfeIStx1Pn6nwrEYNjldvfqOjBHn81HX9trxFU/cmHbaKewoRTK3rS7OMxphOlECgmIFiItn58aGCnCrGRBXV0QLOTEfQSE2E0MAhFiUax74qMKArQ2dB8C5bNcktzDFq0eBC3uqNXxKcEShvGaucdToWIQqu6rw6YLPqTSBuSCqfNk+vmzuTkvPWl7+h1Rfw1JkEvbJT2XKNU46jlZRcZ8OqUhN0WbgSd+iAuxvNjl6G/kIabFl+l1unkheL7zvt8fBVeY35PNu98P82xLvVXdPeL04CyNj7g2SoyVm0siNk/xrMkuyjjHhr3CiN5DF5BNS2vGNjODQp+nf1PCd7aYbeHP+IQiy6PLbU2MtA5ZI9kVGKaFjMqN4Y9h8vyzOg3yBXbC1loEMMiJlrTLdoJ1TPsEvZudFdAFhc9yt1J1wcgSbD9lpa5R8+FZk9P2rZUyDJaGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5577,
+    "completion_tokens": 244,
+    "total_tokens": 5821,
+    "cost": 0.02456625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5567,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02456625,
+      "upstream_inference_prompt_cost": 0.02090625,
+      "upstream_inference_completions_cost": 0.00366
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 133,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

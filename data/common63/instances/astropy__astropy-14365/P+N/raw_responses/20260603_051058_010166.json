@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431058-8VBtryKWLvcGcFxhoHoM",
+  "object": "chat.completion",
+  "created": 1780431058,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the specific part of the code that handles command recognition:",
+        "refusal": null,
+        "reasoning": "Now I need to understand the issue. The problem is that the QDP reader expects commands to be uppercase (like \"READ SERR\"), but QDP itself is case-insensitive and allows lowercase commands (like \"read serr\").\n\nLooking at the code, I can see the issue is in the `_line_type` function around line 75. There's a regex pattern:\n\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nThis pattern only matches uppercase \"READ [TS]ERR\" commands. To make it case-insensitive, I need to modify this regex to accept both uppercase and lowercase versions.\n\nLet me check the full `_line_type` function and related code to understand better:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RnCssHnvda2zuC3baCp87P",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"head -100 /testbed/astropy/io/ascii/qdp.py | tail -50\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I need to understand the issue. The problem is that the QDP reader expects commands to be uppercase (like \"READ SERR\"), but QDP itself is case-insensitive and allows lowercase commands (like \"read serr\").\n\nLooking at the code, I can see the issue is in the `_line_type` function around line 75. There's a regex pattern:\n\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nThis pattern only matches uppercase \"READ [TS]ERR\" commands. To make it case-insensitive, I need to modify this regex to accept both uppercase and lowercase versions.\n\nLet me check the full `_line_type` function and related code to understand better:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ep8GCkgIDhABGAIqQCPi9n6szfuQjU8gsp7+4W19M3IQKDIWJB3g+xJHfKoXlc38xsdGyYjXh7uAePSxt1BMOTylRK2smoEwzaT7ADQSDE+zL4MuZE7opKBvVxoM/4QnUmlVleY1ZyNzIjD2nzOQTXkf2olWqS10jATwZXWfDZvM43GRmxkiANlWbDlnBLfFsDX91mpYUYgz5cYqhAXVYVX/3vJRqSDawGl47/GeFgLAtfCE49Mrxf2SjXfmwK2do9z5b2G3X6W9ZEYp1apDsVO7LElMFZEqC566FYfTcrimhVmf5Twa88KbH395xwrGWMB88j8eGEYIhmIQJH/CM4m9/DCrUizP6TMlwsMlQuNY6UBNpzE6PgT1vojug5PwA1N59K+o3vhRWP/QK/mkCUJ7JJlAX63pR0Pl3E9Spnm3YVFFldnM0XzbA86jeDtkUxVpgzBKHRwcwwQZuyo07xjE7EyAHE5oBflDVb7gJ0y7RY/trfnIWQxRTeC521nfJwAZyhKbiyighO1v2wGp3dT1cqsQOjm8q0gI0Bj+B8jm02cx7c3XoLmdQzJud/O2ClGSTlp/l2liFI51bb01QJ6PodD6ci0kY6O33a20DQOTHDR7WlI2RB75AJN28cd5QxavJgO7oel0PrqHhhbcmRKp05EzLmgz6SMTvjIJDLgR2hYnPxQOaJ/l8MPRU9BEnh1PmzlShXsMjL+/qq77rcFii2bicWaw5yU/7D6f5QiIBPxLuOBl8NPLEcjNdwbHs1vHrhxSxmyPPob1zGhe9CmPfvLriVL2FKAaVQ1e/OFM1d+0QESC/RCdQxlaLYRYVsLePP1f5veDih0LrFx7KO46IWGdJUBkFWa88UXLY8/1hDvsuQSEmvYVwfniqichugXnTqFSklu71/6m3y4Cg+shFhXwKO8FyHBKPIJzpVrM45ZqAS5jx9AzBd3VhHq4gltruaZnCPHeetkjMGdFzHc//7vLy04rQxrikxkBP/D6sVrlejOmt8RqceJXfmH54pY0f06m+BCUfxdk9CkJQx9Qd9j/5fwZfGmfLhdWc0OFcBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5661,
+    "completion_tokens": 270,
+    "total_tokens": 5931,
+    "cost": 0.02527125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5651,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02527125,
+      "upstream_inference_prompt_cost": 0.02122125,
+      "upstream_inference_completions_cost": 0.00405
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 166,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

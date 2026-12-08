@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434177-HNEDBwkvhn0em1tPINGa",
+  "object": "chat.completion",
+  "created": 1780434177,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Looking at this issue, I can see the problem. When `qs1.union(qs1)` is called, both combined queries share the same query object. When values_list() is evaluated the first time, it sets values_select on those shared objects. The second time values_list() is called with different fields, the condition `if not compiler.query.values_select` on line 428 fails because the shared object already has values_select set from the first call.\n\nLet me create a more detailed test to confirm this:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. Let me trace through what's happening:\n\n1. When `qs1.union(qs1)` is called, both references point to the same query object\n2. When `.values_list('name', 'order')` is called the first time, it:\n   - Creates a clone of the union query\n   - Sets `values_select` on the clone\n   - In `get_combinator_sql()`, it checks `if not compiler.query.values_select and self.query.values_select`\n   - Since the combined query objects don't have values_select yet, it sets them\n   - But since both combined queries are the same object (`qs1.query`), setting it once sets it for both\n\n3. When `.values_list('order')` is called the second time on a new clone:\n   - Creates a new clone of the union query\n   - Sets `values_select = ('order',)` on the new clone\n   - In `get_combinator_sql()`, it checks `if not compiler.query.values_select and self.query.values_select`\n   - But now `compiler.query.values_select` is already set from the first call (because it's the same object)\n   - So the condition fails and the combined query doesn't get updated with the new values\n\nThe fix should be to always update the combined queries' values_select when the parent query has values_select, not just when the combined query doesn't have it. OR we need to check if the values_select is different.\n\nActually, looking more carefully, the issue is that when we create the combined query in `_combinator_query`, we're storing references to the original query objects:\n\n```python\nclone.query.combined_queries = (self.query,) + tuple(q.query for q in other_qs)\n```\n\nSo if `self` and `other_qs[0]` are the same queryset, then `combined_queries[0]` and `combined_queries[1]` point to the same query object.\n\n\nThe problem lies in the compiler's condition for updating values. Rather than only setting values when `compiler.query.values_select` is empty, I should check whether the values differ from what needs to be applied, or unconditionally apply them when the parent query specifies values. Let me test this approach and create a solution.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018axuMN8eCNt3bsKadWdpeg",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_detailed.py << 'EOF'\\nimport os\\nimport sys\\nimport django\\n\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_settings')\\n\\nfrom django.conf import settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        SECRET_KEY='test-secret-key',\\n    )\\n    django.setup()\\n\\nfrom django.db import models, connection\\n\\nclass ReservedName(models.Model):\\n    name = models.CharField(max_length=100)\\n    order = models.IntegerField()\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(ReservedName)\\n\\nReservedName.objects.create(name='a', order=2)\\n\\n# Test the issue - same queryset used twice\\nprint(\\\"Test case: Using the same queryset in union\\\")\\nqs1 = ReservedName.objects.all()\\n\\n# Check if query objects are the same\\nunion_qs = qs1.union(qs1)\\nprint(f\\\"Combined queries are the same object: {union_qs.query.combined_queries[0] is union_qs.query.combined_queries[1]}\\\")\\n\\n# First call\\nresult1 = qs1.union(qs1).values_list('name', 'order').get()\\nprint(f\\\"First call with ('name', 'order'): {result1}\\\")\\nprint(f\\\"values_select after first call: {qs1.query.values_select}\\\")\\n\\n# Second call with different fields\\nresult2 = qs1.union(qs1).values_list('order').get()\\nprint(f\\\"Second call with ('order',): {result2}\\\")\\nprint(f\\\"Expected: (2,), Got: {result2}\\\")\\n\\nif result2 == (2,):\\n    print(\\\"✓ TEST PASSED\\\")\\nelse:\\n    print(\\\"✗ TEST FAILED\\\")\\nEOF\\npython /testbed/test_detailed.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. Let me trace through what's happening:\n\n1. When `qs1.union(qs1)` is called, both references point to the same query object\n2. When `.values_list('name', 'order')` is called the first time, it:\n   - Creates a clone of the union query\n   - Sets `values_select` on the clone\n   - In `get_combinator_sql()`, it checks `if not compiler.query.values_select and self.query.values_select`\n   - Since the combined query objects don't have values_select yet, it sets them\n   - But since both combined queries are the same object (`qs1.query`), setting it once sets it for both\n\n3. When `.values_list('order')` is called the second time on a new clone:\n   - Creates a new clone of the union query\n   - Sets `values_select = ('order',)` on the new clone\n   - In `get_combinator_sql()`, it checks `if not compiler.query.values_select and self.query.values_select`\n   - But now `compiler.query.values_select` is already set from the first call (because it's the same object)\n   - So the condition fails and the combined query doesn't get updated with the new values\n\nThe fix should be to always update the combined queries' values_select when the parent query has values_select, not just when the combined query doesn't have it. OR we need to check if the values_select is different.\n\nActually, looking more carefully, the issue is that when we create the combined query in `_combinator_query`, we're storing references to the original query objects:\n\n```python\nclone.query.combined_queries = (self.query,) + tuple(q.query for q in other_qs)\n```\n\nSo if `self` and `other_qs[0]` are the same queryset, then `combined_queries[0]` and `combined_queries[1]` point to the same query object.\n\n\nThe problem lies in the compiler's condition for updating values. Rather than only setting values when `compiler.query.values_select` is empty, I should check whether the values differ from what needs to be applied, or unconditionally apply them when the parent query specifies values. Let me test this approach and create a solution.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14120,
+    "completion_tokens": 1280,
+    "total_tokens": 15400,
+    "cost": 0.0721425,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14110,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0721425,
+      "upstream_inference_prompt_cost": 0.0529425,
+      "upstream_inference_completions_cost": 0.0192
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 530,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

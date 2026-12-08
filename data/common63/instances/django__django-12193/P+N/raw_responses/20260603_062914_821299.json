@@ -1,0 +1,84 @@
+{
+  "id": "gen-1780435754-xQLdikRzMg4ZzaImTq3p",
+  "object": "chat.completion",
+  "created": 1780435754,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix the issue where `SplitArrayField` with `BooleanField` has all widgets checked after the first True value. Let me start by exploring the codebase to understand the structure and locate the relevant files.",
+        "refusal": null,
+        "reasoning": "Let me understand the issue described in the PR:\n\n1. There's a `SplitArrayField` with a `BooleanField`\n2. When providing preexisting data, after the first `True` value in the initial data array, all subsequent widgets appear checked\n3. The issue is caused by `CheckboxInput` widget's `get_context()` method modifying the `attrs` dict passed to it\n4. Specifically, `CheckboxInput` sets `attrs['checked']` to `True`\n\nThe problem is that the same `attrs` dict is being reused across multiple widget instances, and once one widget sets `checked: True`, this affects all subsequent widgets.\n\nLet me start by exploring the codebase to understand the structure and find the relevant files.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01LGCRJWcHvivEqdHzAAYaCE",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.py\\\" | grep -E \\\"(array|split)\\\" | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01E5vcSache3sSaYXctpbYQQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"widgets.py\\\" | head -10\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 2,
+            "id": "toolu_bdrk_01Wkyagyq4dHUR1fREfMsQKQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue described in the PR:\n\n1. There's a `SplitArrayField` with a `BooleanField`\n2. When providing preexisting data, after the first `True` value in the initial data array, all subsequent widgets appear checked\n3. The issue is caused by `CheckboxInput` widget's `get_context()` method modifying the `attrs` dict passed to it\n4. Specifically, `CheckboxInput` sets `attrs['checked']` to `True`\n\nThe problem is that the same `attrs` dict is being reused across multiple widget instances, and once one widget sets `checked: True`, this affects all subsequent widgets.\n\nLet me start by exploring the codebase to understand the structure and find the relevant files.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtEGCkgIDhABGAIqQE4uMZaQauuhMdlEB+v9pK18xaEFMi3Kc73N3mTqiP4+MoFn+sTlFxx7FX+bWdjVU1FP6viBkWGYeE/GaSj24BUSDFCq64/UHAI3g9kqhxoMyQHrAK4cVHtUJu0WIjAOpPRWBrkrrU5YIg4MaM31JIde/lrqBArmiW95/vpXHg5KYfAgtpZy88lxG8vG//wqtgXrYxjai9po0752YpFnZ0LGNgEvUj6bdY1hR1J+1VTHcUZTzqzKVg1FdqU/GvzJP/+IycX3x3+x2N27XxU/LcNfXtq0d60kCl1YnKSqnOVrI5+eT2EhndlaABx1vkx6zSEbfqmKC4yQeBPalw9kx6GnjymlyrjbL8BjVyV9anYOO2bpEzXR1QhqyyZ478gn09JAvn4ahcazvyt+4ZOeEWVAOCkCKgwYG7XnUmNyFlD3IybKSdtQ4lehnhTdLYMtJLC+TNfZHUp+V/n6LDsnEpFM54ClFuDbEbiFHapEM+yDhj+mHzz2shs82LTr678DVF6MX+fzmLJI3Amd9n/T6yayWEzWkT0yI2GqSiwtstpTS8L1c8qhYAFiW2/MmdIWkIZj8MFwxcS9eQu54yExEoyucEI5X6f/6LMG4tFEOh013aRmI/GDhBRhE2BSQpqrAAxMWRoiR3Avg8Rhyz1N6fskq1BxEPP16BTqiQr9rJ7utMIhK028AWCaBPFqYv4e2Ft3Xse63ZTaQpQJ7Dw9o24jTac4W0UwkapoTtD0XwtYiUrpFI+Xhw/EAuNPFi/4HQdLXNM37M2h4yNdA/lIIScHlkYDNkr8tpkLWmwmJfG0/9LpH60QBDNtdEaDvq7Ol8fP0h1OXUDv/CFZLZtS10SozNRliKVqtHITlMdJ8zJqPPXOujP5KM+tStrMWScf0fScQ5UIYkdpHoRdubCVmYUN8VTewXf3O7KruKvvK8QrAC5LUznIrxV4P46kgH84pOlnIbAanCE/fIQV/5uqKYDtzMFtzxI2KdwXqtgAEdCmDDa/z3GGwmAUfQxGqVOF1BPaWovojD3+yW+n5TD7xngx9cOnm9OqGNVgOveXwAzV3Zm4BnDfJ3WHY7fmR/OSrtpV+3IeSSdEtzTQJCVnNpjWkK3NUjtTGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1895,
+    "completion_tokens": 396,
+    "total_tokens": 2291,
+    "cost": 0.01303875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1885,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01303875,
+      "upstream_inference_prompt_cost": 0.00709875,
+      "upstream_inference_completions_cost": 0.00594
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 178,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430777-lgVU6GA9hijAKn3zJKlO",
+  "object": "chat.completion",
+  "created": 1780430777,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the FixedWidth class init method more carefully to understand the complete signature:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. Looking at the code:\n\n1. The `FixedWidth` class accepts `header_rows` parameter in its `__init__` method\n2. The `RST` class inherits from `FixedWidth` but its `__init__` method doesn't accept `header_rows` parameter\n3. When `header_rows` is passed to RST, it causes a TypeError because the `__init__` doesn't accept it\n\nLooking at the RST class:\n```python\nclass RST(FixedWidth):\n    ...\n    def __init__(self):\n        super().__init__(delimiter_pad=None, bookend=False)\n```\n\nAnd the FixedWidth class:\n```python\ndef __init__(\n    self,\n    col_starts=None,\n    col_ends=None,\n    delimiter_pad=\" \",\n    bookend=True,\n    header_rows=None,\n):\n    if header_rows is None:\n        header_rows = [\"name\"]\n    super().__init__()\n    self.data.splitter.delimiter_pad = delimiter_pad\n    self.data.splitter.bookend = bookend\n    self.header.col_starts = col_starts\n    self.header.col_ends = col_ends\n    self.header.header_rows = header_rows\n    self.data.header_rows = header_rows\n    if self.data.start_line is None:\n        self.data.start_line = len(header_rows)\n```\n\nSo the fix is to:\n1. Add `header_rows` parameter to RST's `__init__` method\n2. Pass it to the parent class's `__init__` method\n\nLet me first create a test script to reproduce the issue, then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FN6zYWb8MF4Hk2cNqdwhZr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 30 \\\"class FixedWidth\\\" /testbed/astropy/io/ascii/fixedwidth.py | grep -A 25 \\\"def __init__\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. Looking at the code:\n\n1. The `FixedWidth` class accepts `header_rows` parameter in its `__init__` method\n2. The `RST` class inherits from `FixedWidth` but its `__init__` method doesn't accept `header_rows` parameter\n3. When `header_rows` is passed to RST, it causes a TypeError because the `__init__` doesn't accept it\n\nLooking at the RST class:\n```python\nclass RST(FixedWidth):\n    ...\n    def __init__(self):\n        super().__init__(delimiter_pad=None, bookend=False)\n```\n\nAnd the FixedWidth class:\n```python\ndef __init__(\n    self,\n    col_starts=None,\n    col_ends=None,\n    delimiter_pad=\" \",\n    bookend=True,\n    header_rows=None,\n):\n    if header_rows is None:\n        header_rows = [\"name\"]\n    super().__init__()\n    self.data.splitter.delimiter_pad = delimiter_pad\n    self.data.splitter.bookend = bookend\n    self.header.col_starts = col_starts\n    self.header.col_ends = col_ends\n    self.header.header_rows = header_rows\n    self.data.header_rows = header_rows\n    if self.data.start_line is None:\n        self.data.start_line = len(header_rows)\n```\n\nSo the fix is to:\n1. Add `header_rows` parameter to RST's `__init__` method\n2. Pass it to the parent class's `__init__` method\n\nLet me first create a test script to reproduce the issue, then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqkLCkgIDhABGAIqQCxK+e2hgyeN8iVKhtS0aXMryUnNvHRIkRqcZ/EB2mjDXy07PA9OQSfpFrn5ruGFSwjLqId3WoKaM/xmgdAhk6cSDA/4hRQogit8YLieKBoMo0p5qATFiqp04w8MIjBm/BaeIh00TUwrpBngnKCX/rsL027OQtjjtjlTA4oJgtqfAYb7qCC0UqF3jfb5Npoqjgo3HmBUFpHbpjuWEC6dvngSBa2jvAteTNH6gio1PyFfazinaivg9sDb4sXO1wIGKZ+yxBA6vVF4/jeBQ1cOyJk4QyRmF+4KDQQfX1UimGbAjk3nXYtNtKJvlXQTDGdptU4GNMMtE8aVByYofvcjiAfsqw7u3qt8skUO8kndSPEAIyNmOAH94vv76m6vuxL1URU8nPHhq2X3MExnk9aw+BnNdlAA/xduPwg909zBt1W42jynahnpiutmNGbJ85kHUlQZ0QpVtImaEUfjVPJGwDpZpxoqpAveNrRHVGPyZtHxQvW0wlLHfTE1WwdrfyhnoBSNgle1Tl/uR6RQWQqWMiggWt6z0vHwUS8m5Iv9vfAjQV9F+QQ3b1CcG4uawMHqiS8eUxkzeJIal7HcCwYqTFZS1tt62PM4zGPgDwZ+Y4acGwFOGOuy+oxpJ78q7x4ry/kTPkHBYj5IN4JoLMpiTc2W7it1EIy94AsolgmtcjJxuuEeI+yG2tw1ec6N1bfIifBoDSvQl4mLBFLxNia9u5raALSDsUBWvUBkME/bpjhhdOA4JnaiBz80YI0kBz1cNYIEdfUEwhEB35aaMaib5373rQnwVOoPVDqL3F6qC9YXwv3wqWro3E2IgLBq8A2MnFGMtfgSwTlV6l1fjus3MF2ttCGNjj8f2NCjM9o0jfVUbi0FRm0yWrSQWelpJrTocD4McAvtcHbS6o6hQtl1a5iYOKiMJeWtQyZAuLRYKc4GU7l2Dmr5L40stbG5ugrTBIEUcbRX/KdYkugBKhYRCMpZ7BBkY7XnClht/0zgiK8tWAsEJuXNuN0O1wKdw9kkAHno0x3y7JLSyL+R2oefhOK2EjCQEBCdwZygcvIt2tYCuHukhKusAd0Nl6oEDey7kvEHmEa0ddmYhoClNAuUtrwJ637FNfA452bsQqtX+o4eRzsPKXgvS8ypLEVJVqE2iHi9YDw20CZn2ib8WdmBazybYF6EYqDQKbgdXC18W/ZyWopF6yZWj+SvWSyLiGQIqYQre8CxiaVQVxmXk5nxlHvqxVkUqKBT/D+Xrt6HSWUrRvsb4xAWoEV/aLFGJemt6aCBvrsbYY2vs1wKc61uhO+fNSgNguxE5EAzHFJrh/iuVMA3HKf/q74C022s8OqgkPjvQ35g+V6yT5VULYDPD4C8kgrwGcC9xz31cvqCmUOFWD2koFcuq4QIAj0MKvaqHQXL+zc3Dlcp17uSH9wPcbK6cAfcrBcgvo7n1ND3bUDfqQWlXi4+cJuVvQW+0g5lF4EhWTnC/gskzawfUlyqDpX6AgZQOuVfEKsvvI2OsDP/EJlaoPSOGECDXlWERFDre1SZwuD8DZbT6dkAe5y5onG7PxHJECboPWdWH/MYHqyhqsUk7AcBCv7S2Yvnc3Df+kKTZFpmEexy0FA/21flAC85vYS1E/Jso4Mpa/bjh79FqGsp4ZyrVQEVEzJ1eF9MrlETxfU0+OpCUj4FisoyLEI8rHw48IXE5efjbjA8haFAionxWmLrKtzuRoqaGkgnmOsFC9P7i4AOU0gFqanINku84z8EYFmsbTDvbas74tixX+crLj7FemF9gs9Eey8X2YW6buqmP1KdCOct0Fldmf2MXKyeo2/DjyvAINk3Do7NRuAw0B3HxckzTnk3t3xKfs9NXnz4Wsnio9m7FMwIn0bVI2JrA+btoW5bxniX4CxkeJvLt6l1Zy0iKmPI0O46GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5982,
+    "completion_tokens": 535,
+    "total_tokens": 6517,
+    "cost": 0.03045,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5972,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03045,
+      "upstream_inference_prompt_cost": 0.022425,
+      "upstream_inference_completions_cost": 0.008025
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 354,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

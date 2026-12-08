@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431087-6xyWXVW82y9tsaEyNQTX",
+  "object": "chat.completion",
+  "created": 1780431087,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "Now let's create a script to reproduce the issue:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01NyweiJBRgzx2ojzjKPn3wo",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nfrom astropy.table import Table\\n\\ndat = Table.read('/testbed/test_mrt.txt', format='ascii.cds')\\nprint(\\\"Table content:\\\")\\nprint(dat)\\nprint(\\\"\\\\nSBCONT unit:\\\", dat['SBCONT'].unit)\\nprint(\\\"SBLINE unit:\\\", dat['SBLINE'].unit)\\nprint(\\\"\\\\nExpected SBCONT unit: 10+3J/m/s/kpc2 -> 1e+3 J / (m s kpc2)\\\")\\nprint(\\\"Expected SBLINE unit: 10-7J/s/kpc2 -> 1e-7 J / (s kpc2)\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now let's create a script to reproduce the issue:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtsBCkgIDhABGAIqQHKltmCgtnKF9PpWm+WPdmNRXfw1lzjnARBBSgV2myI/hJNs4/pySas0Lj4LWqnXA/+fmLd+dKIYk7CGiiJeQrgSDH831wGcs7+47W8i1BoMNSfwG5TqTJcmhQ+TIjDLwD61xYmalmfA2DvaJJgJJDkOw3lkGgiVyoV/vrvstKncRE2IJ2ldaRFL2vaSww4qQcKgRQ11WVb5o0+0YZE2MDUzbotpMedE5GvZGYWF9psUNWVkV1X1RFpRNV14Hc+kSD0HZNQb0RRWLS/X3rKYNYb2GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4189,
+    "completion_tokens": 246,
+    "total_tokens": 4435,
+    "cost": 0.01939125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4179,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01939125,
+      "upstream_inference_prompt_cost": 0.01570125,
+      "upstream_inference_completions_cost": 0.00369
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 13,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

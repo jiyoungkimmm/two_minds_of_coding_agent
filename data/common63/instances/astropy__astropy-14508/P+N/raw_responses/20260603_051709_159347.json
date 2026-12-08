@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431429-5WpdIH9j044JPJRDVPH2",
+  "object": "chat.completion",
+  "created": 1780431429,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me fix the test logic and rerun:",
+        "refusal": null,
+        "reasoning": "Wait, the tests all passed but it says \"Some tests failed\". Let me check my logic - I see the issue, my check is `result == '0.009125'` but the last check in the loop was for a different value. Let me fix that test logic:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01YVNZrYQwYATRfWvPq7vicJ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Test the fix directly\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Import just the function we fixed\\nfrom astropy.io.fits.card import _format_float\\n\\n# Test the main issue case\\nvalue = 0.009125\\nresult = _format_float(value)\\nmain_test_pass = result == '0.009125'\\nprint(f\\\"Main issue case: {value}\\\")\\nprint(f\\\"  Result: '{result}' (len={len(result)})\\\")\\nprint(f\\\"  Expected: '0.009125' (len=8)\\\")\\nprint(f\\\"  Success: {main_test_pass}\\\")\\nprint()\\n\\n# Test other cases to ensure we didn't break anything\\ntest_cases = [\\n    (0.5, \\\"0.5\\\"),\\n    (1.0, \\\"1.0\\\"),\\n    (1e-10, \\\"1E-10\\\"),\\n    (1e20, \\\"1E+20\\\"),\\n    (123456789012345.0, \\\"123456789012345.0\\\"),\\n    (1.23456789012345, \\\"1.23456789012345\\\"),\\n]\\n\\nprint(\\\"Testing other cases:\\\")\\nall_pass = True\\nfor value, expected in test_cases:\\n    result = _format_float(value)\\n    passed = result == expected\\n    all_pass = all_pass and passed\\n    status = \\\"✓\\\" if passed else \\\"✗\\\"\\n    print(f\\\"  {status} {value}: '{result}' (expected: '{expected}')\\\")\\n\\nprint()\\nprint(\\\"Overall result:\\\", \\\"All tests passed!\\\" if all_pass and main_test_pass else \\\"Some tests failed\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Wait, the tests all passed but it says \"Some tests failed\". Let me check my logic - I see the issue, my check is `result == '0.009125'` but the last check in the loop was for a different value. Let me fix that test logic:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EogDCkgIDhABGAIqQOQETOSAtmm9SieFF8Z7vCG8B/29DDMh15bUCIsTsrB+Nqkrk8eBz8JgwLR0vgfWdTL6ScwbSLSDdUB9S5ZJl9QSDM3D3H9GBwNaqbQ56hoMjKPaDVIe3Ssm1dvYIjAwtBOnvMtUuRCJ/RN4RG3W6sIs2edrqTTcw9RkJuA/janH5Qx9F+q81MaE6OqqdNUq7QFeKMe2oNtbE73jh+eldKr1PXK4UCf63Ews35sYiLGbvPvPB+tzpTUd9evgnPiiv/D2aXv5prDe5bcoYAun/yngR0kpHHJ1JdNdPuruN0r8wLHQnoKzpNXwVZlE8aZ8lG7Q3VSxv7ERvK3tUlZz2x0ci748rGW/SZt3Ts/Ih1BpwPzJ0GmiCw5dkK3/kmMmlyFefIL24ZsZLMQ9cHkmIjU+Pi7r5NDZmeDqvDp8WMYWwMBeJswHFIeLJSz2mkBTSbiyToxbdF+s3/N0KQmYX1zbxyjkUSyTVkZwlrw0cz2cdIeuga4SkJ6laYh7ExEYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19238,
+    "completion_tokens": 529,
+    "total_tokens": 19767,
+    "cost": 0.08007,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19228,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08007,
+      "upstream_inference_prompt_cost": 0.072135,
+      "upstream_inference_completions_cost": 0.007935
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 56,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

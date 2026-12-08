@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432171-1ghkYGaRAzDCvF4ks4uN",
+  "object": "chat.completion",
+  "created": 1780432171,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I've found the issue! When `_combinator_query` is called, it directly stores references to the original query objects in `combined_queries`. When a derived queryset is created and executed, the SQL compiler mutates these shared query objects by calling `set_values` on them, which affects the original queryset.\n\nLet me look at the query cloning logic:",
+        "refusal": null,
+        "reasoning": "The issue is that when we create a derived queryset using `.order_by().values_list('pk', flat=True)`, the derived queryset shares the same `combined_queries` objects with the original queryset. When the derived queryset is executed, the SQL compiler mutates these shared objects by calling `set_values()`, and this mutation affects the original queryset.\n\nLet me look at the exact code that causes this issue in `_combinator_query`:\n\n```python\ndef _combinator_query(self, combinator, *other_qs, all=False):\n    # Clone the query to inherit the select list and everything\n    clone = self._chain()\n    # Clear limits and ordering so they can be reapplied\n    clone.query.clear_ordering(True)\n    clone.query.clear_limits()\n    clone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n    clone.query.combinator = combinator\n    clone.query.combinator_all = all\n    return clone\n```\n\nThe problem is that `clone.query.combined_queries` directly references `self.query` and `qs.query` objects, so when these queries are mutated later (e.g., by `set_values()` in the SQL compiler), the mutation affects all querysets that share these same query objects.\n\nAnd in `get_combinator_sql`:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values(self.query.values_select)\n```\n\nThis mutates the `compiler.query` object, which is one of the combined queries. If this combined query is shared with another queryset (like the original one), that queryset will also be affected.\n\nThe fix should be to clone the combined_queries when creating the combinator query, so they're not shared between different querysets. Let me check the query.clone() method to see if it deep clones or shallow clones.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01GUnUuPC4uKQataeA3FjbeS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -A 50 \\\"class Query\\\" django/db/models/sql/query.py | grep -A 50 \\\"def clone\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The issue is that when we create a derived queryset using `.order_by().values_list('pk', flat=True)`, the derived queryset shares the same `combined_queries` objects with the original queryset. When the derived queryset is executed, the SQL compiler mutates these shared objects by calling `set_values()`, and this mutation affects the original queryset.\n\nLet me look at the exact code that causes this issue in `_combinator_query`:\n\n```python\ndef _combinator_query(self, combinator, *other_qs, all=False):\n    # Clone the query to inherit the select list and everything\n    clone = self._chain()\n    # Clear limits and ordering so they can be reapplied\n    clone.query.clear_ordering(True)\n    clone.query.clear_limits()\n    clone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n    clone.query.combinator = combinator\n    clone.query.combinator_all = all\n    return clone\n```\n\nThe problem is that `clone.query.combined_queries` directly references `self.query` and `qs.query` objects, so when these queries are mutated later (e.g., by `set_values()` in the SQL compiler), the mutation affects all querysets that share these same query objects.\n\nAnd in `get_combinator_sql`:\n\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values(self.query.values_select)\n```\n\nThis mutates the `compiler.query` object, which is one of the combined queries. If this combined query is shared with another queryset (like the original one), that queryset will also be affected.\n\nThe fix should be to clone the combined_queries when creating the combinator query, so they're not shared between different querysets. Let me check the query.clone() method to see if it deep clones or shallow clones.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19522,
+    "completion_tokens": 635,
+    "total_tokens": 20157,
+    "cost": 0.082725,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19512,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.082725,
+      "upstream_inference_prompt_cost": 0.0732,
+      "upstream_inference_completions_cost": 0.009525
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 460,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

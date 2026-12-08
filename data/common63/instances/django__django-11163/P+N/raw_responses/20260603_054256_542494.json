@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432976-xRk5rdYVUm9hu80zCjaY",
+  "object": "chat.completion",
+  "created": 1780432976,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a script to reproduce the issue:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The problem is at line 86:\n`if fields and f.name not in fields:`\n\nWhen `fields=[]`, Python treats an empty list as falsy, so the condition `if fields` evaluates to `False`. This means the check is skipped entirely and all fields are returned instead of returning an empty dict.\n\nThe fix is to check `if fields is not None and f.name not in fields:` instead.\n\nLet me:\n1. Create a test script to reproduce the issue\n2. Fix the code\n3. Test that the fix works\n\nLet me first create a reproduction script to understand the problem better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01BnXoR36Q3ujZBXa7apjWEi",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/reproduce_issue.py << 'EOF'\\nimport os\\nimport django\\nimport sys\\n\\n# Add testbed to path\\nsys.path.insert(0, '/testbed')\\n\\n# Setup Django settings\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'tests.test_sqlite')\\n\\ndjango.setup()\\n\\nfrom django.db import models\\nfrom django.forms.models import model_to_dict\\n\\n# Create a simple model for testing\\nclass TestModel(models.Model):\\n    field1 = models.CharField(max_length=100)\\n    field2 = models.IntegerField()\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create an instance (without saving to DB)\\ninstance = TestModel(field1='value1', field2=42)\\n\\n# Test 1: fields=None should return all editable fields\\nresult_none = model_to_dict(instance, fields=None)\\nprint(\\\"Test 1 - fields=None:\\\")\\nprint(f\\\"Result: {result_none}\\\")\\nprint(f\\\"Expected: dict with field1 and field2\\\")\\nprint()\\n\\n# Test 2: fields=[] should return empty dict\\nresult_empty = model_to_dict(instance, fields=[])\\nprint(\\\"Test 2 - fields=[]:\\\")\\nprint(f\\\"Result: {result_empty}\\\")\\nprint(f\\\"Expected: {{}}\\\")\\nprint(f\\\"BUG: Is empty dict? {result_empty == {}}\\\")\\nprint()\\n\\n# Test 3: fields=['field1'] should return only field1\\nresult_field1 = model_to_dict(instance, fields=['field1'])\\nprint(\\\"Test 3 - fields=['field1']:\\\")\\nprint(f\\\"Result: {result_field1}\\\")\\nprint(f\\\"Expected: dict with only field1\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The problem is at line 86:\n`if fields and f.name not in fields:`\n\nWhen `fields=[]`, Python treats an empty list as falsy, so the condition `if fields` evaluates to `False`. This means the check is skipped entirely and all fields are returned instead of returning an empty dict.\n\nThe fix is to check `if fields is not None and f.name not in fields:` instead.\n\nLet me:\n1. Create a test script to reproduce the issue\n2. Fix the code\n3. Test that the fix works\n\nLet me first create a reproduction script to understand the problem better.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtUFCkgIDhABGAIqQKe0roKx4Xg0VuxDenmho1Tln6bFTh8SHnxXsfp2vcQNl7YQ6XNJ4k7YyydjHehmOXXxpIRsS1lXjGO2QVtPHS8SDCXrAq/i3QCGsKH4JhoMmPKuOzbh2Rcu/2U6IjC+vxg0LpVK5AKdoNvces2spM3kVdL7S7cWIqZchUAR84V9S68ElUGcrv4GM5gE4ZMqugRHozf6Ynko+VHMuKwY0e71a8swmE/HL8MTNFtLxN0i1+R/gHpU8voipuvvUSoZ8GMXSveqDpQlpZ87Ji1sw3yq0OKHIO2DrY4dP5wkTU/+cGMVR4c7tYNtEDMYQtIffFn30teF/qWEHKBBg2iRWaqcubPoRqNAP9YFUvruHDjMO5OJjPj0TJEZ5d8qfLMtes2L3f6yZbIo2/Qpz/GX6YHj5N1VGFj4rNimvcB4dlVVtL7IAPIRzVEsRdqc3aIHAJmqjgQrivl4jtnxGe+yzkJidVOSMLZItUg9Uo5ItYEbchMZRbFz2RAITOX06aRwUJkZMccjsx4XCmndeywvWNnA1untzGq+eumtRsEFfB4Bt7in5U2nXOQkNFiYAZ9+6cYwLhpQ1o8AWGLzVO/AX+5HjZHCsbL2WnZXyfldprZ3gusRX2utwgVNe/4YzzzVMVrVrPqArEEcQWGewhr50AXHEFzQP1MLqis0OjuPB9t4l32Uz5+P+fAhgEftG6AoJwE0grKpI3EVjuTQRUZIOklzNVcgezRI0NrWoUhhpMbID7Y3EaEVQvmrVZcojSyj1uI/7PTOjlYpVHZ/qBOe7sccjHbasBJvBP+KbhnBf0P/T2Gc66+ExOY8rfy87eXMsemgQJaMSKB3f8xVdEgKStTm/YIgB2SI56fWXEZ3Fbvd5C0xAIOGwkjwnDoqAmUwuXcVJYJLcH3jAYf++1H5UVMPMp4ywnje8PKpDWzee+8fDqtGiVyI961Ep80YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5184,
+    "completion_tokens": 642,
+    "total_tokens": 5826,
+    "cost": 0.0290625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5174,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0290625,
+      "upstream_inference_prompt_cost": 0.0194325,
+      "upstream_inference_completions_cost": 0.00963
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 150,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

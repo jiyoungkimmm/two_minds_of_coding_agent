@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432067-4SschOAbCpaZH2tQMIfY",
+  "object": "chat.completion",
+  "created": 1780432067,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me use a simpler approach using existing test infrastructure:",
+        "refusal": null,
+        "reasoning": "I need to install pytz or simplify the test. Let me simplify the test using existing test infrastructure:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Kq6vkESR4enzoCkCv53hZY",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\n\\n# Set up Django test environment\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'tests.test_sqlite')\\nsys.path.insert(0, '/testbed/tests')\\n\\nimport django\\nfrom django.conf import settings\\nfrom django.test.utils import get_runner\\n\\n# Configure test settings\\nif not settings.configured:\\n    from tests import test_sqlite\\n    settings.configure(**vars(test_sqlite))\\n\\ndjango.setup()\\n\\n# Import models\\nfrom queries.models import Number\\n\\n# Test the issue\\nprint(\\\"Creating test data:\\\")\\nNumber.objects.all().delete()\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\nprint(\\\"All numbers:\\\", list(Number.objects.values_list('num', flat=True)))\\n\\n# Test the issue\\nqs = (\\n    Number.objects.filter(pk__in=[10, 11])\\n    .union(Number.objects.filter(pk__in=[16, 17]))\\n    .order_by('num')\\n)\\n\\nprint(\\\"\\\\n1. Initial qs evaluation:\\\")\\nresult1 = list(qs)\\nprint(\\\"qs:\\\", [n.num for n in result1])\\n\\nprint(\\\"\\\\n2. Creating derived queryset and evaluating:\\\")\\nderived = qs.order_by().values_list('pk', flat=True)\\nprint(\\\"derived:\\\", list(derived))\\n\\nprint(\\\"\\\\n3. Re-evaluating original qs (this should fail):\\\")\\ntry:\\n    # Clear the result cache to force re-evaluation\\n    qs._result_cache = None\\n    result3 = list(qs)\\n    print(\\\"qs:\\\", [n.num for n in result3])\\n    print(\\\"SUCCESS: No error occurred!\\\")\\nexcept Exception as e:\\n    print(f\\\"ERROR: {type(e).__name__}: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\n\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to install pytz or simplify the test. Let me simplify the test using existing test infrastructure:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpMCCkgIDhABGAIqQGlxXYjrsKCfzJ67e7Fb71OR2hOg3/+Z9suWhQb9zPQpk1NYVqHfj2bnpdFe4ph4/8JWYu8d9vqp55VN6BukAPYSDKCb1yxlZU6T+UTwThoMlOBkOrqnd8fYtv1mIjCJl+iLYxq97RWusE8I4h6hdhSI/+PVvQfrmNujGXjhAc5DI9ivKobasoDImuyywOIqecVZmVVrg49ekj3AzKtnheAHmEQO5kly/C3LioWBZiNgywHpftnbVidnhwd3gI7tl/eQXqIxzWPqzQkix/lf7hwAe3t8lDWL+zqv9E4MFIkP3zqZXF41p2KSoPrWz+YfqZCPj5HCTGZDLbKLxTS1JmYJwkyOgHDgU/sYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11708,
+    "completion_tokens": 568,
+    "total_tokens": 12276,
+    "cost": 0.0524175,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11698,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0524175,
+      "upstream_inference_prompt_cost": 0.0438975,
+      "upstream_inference_completions_cost": 0.00852
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 27,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431415-pXqRlTQIK6JuuKpxrCsV",
+  "object": "chat.completion",
+  "created": 1780431415,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a comprehensive integration test to verify the fix works end-to-end:",
+        "refusal": null,
+        "reasoning": "Good. On line 480, it outputs \"NO\" for masked values. This should remain uppercase since the output format should maintain compatibility with existing QDP files. The QDP format itself is not case-sensitive when reading, but there's no need to change the output to lowercase.\n\nLet me now verify the changes are complete and create a full test to make sure everything works:\n\n1. Line 71: `_line_type_re = re.compile(_type_re, re.IGNORECASE)` - makes pattern matching case-insensitive ✓\n2. Line 309: `if v.upper() == \"NO\":` - makes NO value parsing case-insensitive ✓\n3. Line 480: `rep = \"NO\"` - keeps output uppercase for compatibility ✓\n\nThese changes should be sufficient. Let me create a comprehensive integration test to verify everything works end-to-end.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01JXCzAUopCqHf7cqELKkhde",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_integration.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Comprehensive integration test for QDP case-insensitive fix\\\"\\\"\\\"\\nimport tempfile\\nimport os\\nimport sys\\n\\n# Test the standalone _line_type function\\nprint(\\\"=\\\" * 70)\\nprint(\\\"PHASE 1: Testing _line_type function\\\")\\nprint(\\\"=\\\" * 70)\\n\\nimport re\\n\\ndef _line_type(line, delimiter=None):\\n    \\\"\\\"\\\"Interpret a QDP file line.\\\"\\\"\\\"\\n    _decimal_re = r\\\"[+-]?(\\\\d+(\\\\.\\\\d*)?|\\\\.\\\\d+)([eE][+-]?\\\\d+)?\\\"\\n    _command_re = r\\\"READ [TS]ERR(\\\\s+[0-9]+)+\\\"\\n\\n    sep = delimiter\\n    if delimiter is None:\\n        sep = r\\\"\\\\s+\\\"\\n    _new_re = rf\\\"NO({sep}NO)+\\\"\\n    _data_re = rf\\\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\\\"\\n    _type_re = rf\\\"^\\\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\\\s*(\\\\!(?P<comment>.*))?\\\\s*$\\\"\\n    _line_type_re = re.compile(_type_re, re.IGNORECASE)\\n    line = line.strip()\\n    if not line:\\n        return \\\"comment\\\"\\n    match = _line_type_re.match(line)\\n\\n    if match is None:\\n        raise ValueError(f\\\"Unrecognized QDP line: {line}\\\")\\n    for type_, val in match.groupdict().items():\\n        if val is None:\\n            continue\\n        if type_ == \\\"data\\\":\\n            return f\\\"data,{len(val.split(sep=delimiter))}\\\"\\n        else:\\n            return type_\\n\\ntest_cases = [\\n    (\\\"READ SERR 1 2\\\", \\\"command\\\"),\\n    (\\\"read serr 1 2\\\", \\\"command\\\"),\\n    (\\\"Read Serr 1 2\\\", \\\"command\\\"),\\n    (\\\"READ TERR 1 2\\\", \\\"command\\\"),\\n    (\\\"read terr 1 2\\\", \\\"command\\\"),\\n    (\\\"1 0.5 1 0.5\\\", \\\"data,4\\\"),\\n    (\\\"1 NO 2\\\", \\\"data,3\\\"),\\n    (\\\"1 no 2\\\", \\\"data,3\\\"),\\n    (\\\"NO NO NO\\\", \\\"new\\\"),\\n    (\\\"no no no\\\", \\\"new\\\"),\\n]\\n\\nall_passed = True\\nfor line, expected in test_cases:\\n    try:\\n        result = _line_type(line)\\n        if result == expected:\\n            print(f\\\"✓ PASS: '{line}'\\\")\\n        else:\\n            print(f\\\"✗ FAIL: '{line}' (got {result}, expected {expected})\\\")\\n            all_passed = False\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: '{line}' - {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n\\nprint()\\n\\n# Test the parsing of NO values\\nprint(\\\"=\\\" * 70)\\nprint(\\\"PHASE 2: Testing NO value parsing\\\")\\nprint(\\\"=\\\" * 70)\\n\\ndef parse_value(v):\\n    \\\"\\\"\\\"Simulate the value parsing logic from line 309\\\"\\\"\\\"\\n    if v.upper() == \\\"NO\\\":\\n        return \\\"MASKED\\\"\\n    return v\\n\\ntest_no_values = [\\\"NO\\\", \\\"no\\\", \\\"No\\\", \\\"nO\\\"]\\nfor v in test_no_values:\\n    result = parse_value(v)\\n    if result == \\\"MASKED\\\":\\n        print(f\\\"✓ PASS: '{v}' -> MASKED\\\")\\n    else:\\n        print(f\\\"✗ FAIL: '{v}' -> {result}\\\")\\n        all_passed = False\\n\\nprint()\\n\\n# Now, create test QDP files and try to parse them\\n# We'll create a simple test without needing full astropy import\\nprint(\\\"=\\\" * 70)\\nprint(\\\"PHASE 3: Simulating file parsing workflow\\\")\\nprint(\\\"=\\\" * 70)\\n\\ntest_content_examples = [\\n    (\\\"lowercase read serr\\\", \\\"read serr 1 2\\\\n1 0.5 1 0.5\\\\n2 1.0 2 1.0\\\\n\\\"),\\n    (\\\"uppercase READ SERR\\\", \\\"READ SERR 1 2\\\\n1 0.5 1 0.5\\\\n2 1.0 2 1.0\\\\n\\\"),\\n    (\\\"mixed case Read Serr\\\", \\\"Read Serr 1 2\\\\n1 0.5 1 0.5\\\\n2 1.0 2 1.0\\\\n\\\"),\\n    (\\\"lowercase read terr\\\", \\\"read terr 1\\\\n1 0.5 0.3\\\\n2 1.0 0.5\\\\n\\\"),\\n    (\\\"data with lowercase no\\\", \\\"1 no 2\\\\n3 NO 4\\\\n\\\"),\\n    (\\\"separator with lowercase\\\", \\\"no no no\\\\n1 2 3\\\\n\\\"),\\n]\\n\\nfor desc, content in test_content_examples:\\n    print(f\\\"\\\\nTesting: {desc}\\\")\\n    lines = content.strip().split(\\\"\\\\n\\\")\\n    try:\\n        for line in lines:\\n            line_type = _line_type(line)\\n            print(f\\\"  '{line}' -> {line_type}\\\")\\n        print(f\\\"✓ PASS: {desc}\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {desc} - {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nif all_passed:\\n    print(\\\"ALL TESTS PASSED ✓\\\")\\n    sys.exit(0)\\nelse:\\n    print(\\\"SOME TESTS FAILED ✗\\\")\\n    sys.exit(1)\\nEOF\\npython /testbed/test_integration.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good. On line 480, it outputs \"NO\" for masked values. This should remain uppercase since the output format should maintain compatibility with existing QDP files. The QDP format itself is not case-sensitive when reading, but there's no need to change the output to lowercase.\n\nLet me now verify the changes are complete and create a full test to make sure everything works:\n\n1. Line 71: `_line_type_re = re.compile(_type_re, re.IGNORECASE)` - makes pattern matching case-insensitive ✓\n2. Line 309: `if v.upper() == \"NO\":` - makes NO value parsing case-insensitive ✓\n3. Line 480: `rep = \"NO\"` - keeps output uppercase for compatibility ✓\n\nThese changes should be sufficient. Let me create a comprehensive integration test to verify everything works end-to-end.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqIHCkgIDhABGAIqQA1dZULADYyvIfAYeXru5CC6IHYHXdS6rvoMFq3PNrujzaadLU6MEkXl+jCeLPlqmRqSKxX931LK1dodvvNNrXsSDBDTIutLhbpu0kw2nBoMzoyHLDCE+mZD+s9gIjCIispPCJi0+55iVG4l3sC5W7epZK0OPf/gUmfSXABSn+B7X5oCmHWoG52aIg6ukUoqhwbtxNLs1B/odWeyYWR6iPkUl/9YHEhqFynWUiXMXX+7qqfWG74pVn4A1YDOe3rPB42yXX0R6G1Eq1AjH0z+1K73N11Rakq4n5077/TXgWt6eOsWwfnQR3pNzrLISKasM32pVuN4dSleRnrbvj52MeGOlc3NsJe7W/cFFU+yNyoqK1hpE5srt4okBc4n7TkpxsrT8V6i2kKjCzAa81gxrMubox5r+dYv1M1jMemqv2JOdWTrBVchH1msPrLNJs362yNQgz1wpN21oMQ/FTEu1m3FBsPaO2o+wySHJTofOCGsdg8vbyFfeo5QoT7hpJv+k7amFRVt9Aq1MrCFQ8iAdSIay6AwQB2IEY4N4/Rq+kxaY5xilad4A/b9DG3WTWLzrNiboDiMmYdWQYgHCizSfKMgSCLzFnCloYJmDudukMEAt17cIdGYTzbegFLhHYjbMQE0r8pkogwQAkjuNgSCW3ly/eModUbHArm4qc3vJFebsOC1OgMB0JzUZT9v2r3VBY2HuF93HMs2YeGwUpx2kHlb6fx2jHj2hRXT7GRGpaJ4rRK+7DTttQ89SKeLlwz5XJprC3GmDUuWC8nyciNaTd1oB5NThSSulGopj94zd8TAEH1WmwwmOxOsNlMBWTKgnkX/zGYhDS+wuP/aq+evLWvhYoBBrqnoTBySkZv9QqKut4e4c5VJEV9vL0a75dFoDPG1aw/uOXa5b3VG3Wz+/64AfkyLj1CPoSvynfsFa1T3OrtYbugrmvKij1e3mteu/mqW/XSb0oVP1oULmJGLAvsUD3y5k8G9zV/0AYGYnn2tJa1uXt7O7bS1WgjRh31nnNTGiwKOoAuv0yG3M2oT//b3idrL3MAnHyikA5BdN5KDtDIZ0LTPhCgbmjZgUH+4NAX3CYnf1W8oxlzuMikZ43VgzwLDNozuX5htSZ5+MCpjh0vQ28xWsPct8DdCYXjcUDmMrSBGwjqMmauL/axD2pqe2/lex6RNcmg0pzJ+8UfAUb2VeRRzDYvDuhd5c1Q4WD6pQ96jQpb+GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 21904,
+    "completion_tokens": 1719,
+    "total_tokens": 23623,
+    "cost": 0.1079175,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 21894,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1079175,
+      "upstream_inference_prompt_cost": 0.0821325,
+      "upstream_inference_completions_cost": 0.025785
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 198,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

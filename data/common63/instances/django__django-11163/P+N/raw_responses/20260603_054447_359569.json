@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433087-iHQF3AqpqyjbiLbZTiWf",
+  "object": "chat.completion",
+  "created": 1780433087,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! I have successfully completed the task. Here's a summary of what was done:\n\n## Summary\n\n**Issue**: The `model_to_dict()` function was returning all fields when called with `fields=[]`, instead of returning an empty dictionary.\n\n**Root Cause**: Line 86 in `/testbed/django/forms/models.py` used `if fields and f.name not in fields:` which treated an empty list `[]` as falsy, causing the check to be skipped.\n\n**Fix**: Changed the condition from `if fields and f.name not in fields:` to `if fields is not None and f.name not in fields:` to properly distinguish between:\n- `fields=None` → return all editable fields\n- `fields=[]` → return empty dict (no fields)\n- `fields=['field1']` → return only specified fields\n\n**Testing**: \n- Verified the fix resolves the issue with comprehensive test cases\n- Ran all 274 existing model_forms tests - all passed\n- Tested edge cases including combinations of `fields` and `exclude` parameters\n\nThe patch has been submitted successfully.",
+        "refusal": null,
+        "reasoning": "The user's task has been completed successfully. Let me summarize what I did:\n\n1. **Found the issue**: Located the `model_to_dict()` function in `/testbed/django/forms/models.py`\n\n2. **Reproduced the bug**: Created test scripts that confirmed the issue - when `fields=[]` was passed, the function returned all fields instead of an empty dict.\n\n3. **Identified the root cause**: The condition `if fields and f.name not in fields:` on line 86 was treating an empty list `[]` as falsy, causing it to skip the check and include all fields. \n\n4. **Applied the fix**: Changed the condition to `if fields is not None and f.name not in fields:` to properly distinguish between:\n   - `fields=None` (include all fields)\n   - `fields=[]` (include no fields)\n   - `fields=['field1', 'field2']` (include only specified fields)\n\n5. **Tested thoroughly**: \n   - Ran the existing Django test suite for model_forms - all 274 tests passed\n   - Created comprehensive test cases covering edge cases\n   - Verified the fix works correctly with various combinations of `fields` and `exclude` parameters\n\n6. **Created and submitted the patch**: Generated a clean git diff that only modifies the single line that needed to be changed in `django/forms/models.py`\n\nThe fix aligns with the PR description which stated the exact same change needed to be made. The solution is minimal, correct, and doesn't break any existing functionality.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user's task has been completed successfully. Let me summarize what I did:\n\n1. **Found the issue**: Located the `model_to_dict()` function in `/testbed/django/forms/models.py`\n\n2. **Reproduced the bug**: Created test scripts that confirmed the issue - when `fields=[]` was passed, the function returned all fields instead of an empty dict.\n\n3. **Identified the root cause**: The condition `if fields and f.name not in fields:` on line 86 was treating an empty list `[]` as falsy, causing it to skip the check and include all fields. \n\n4. **Applied the fix**: Changed the condition to `if fields is not None and f.name not in fields:` to properly distinguish between:\n   - `fields=None` (include all fields)\n   - `fields=[]` (include no fields)\n   - `fields=['field1', 'field2']` (include only specified fields)\n\n5. **Tested thoroughly**: \n   - Ran the existing Django test suite for model_forms - all 274 tests passed\n   - Created comprehensive test cases covering edge cases\n   - Verified the fix works correctly with various combinations of `fields` and `exclude` parameters\n\n6. **Created and submitted the patch**: Generated a clean git diff that only modifies the single line that needed to be changed in `django/forms/models.py`\n\nThe fix aligns with the PR description which stated the exact same change needed to be made. The solution is minimal, correct, and doesn't break any existing functionality.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15062,
+    "completion_tokens": 616,
+    "total_tokens": 15678,
+    "cost": 0.065715,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15052,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.065715,
+      "upstream_inference_prompt_cost": 0.056475,
+      "upstream_inference_completions_cost": 0.00924
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 368,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433674-767QG1RxtQyxMy973eaX",
+  "object": "chat.completion",
+  "created": 1780433674,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me fix the test:",
+        "refusal": null,
+        "reasoning": "The test is failing because I'm checking the wrong attribute. The action type is the class itself, not an attribute. Let me fix this test.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016UbvLVTHX4FNdvkYA4gq3Z",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_skip_checks_comprehensive.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"\\nComprehensive test to verify --skip-checks functionality\\n\\\"\\\"\\\"\\nimport sys\\nimport os\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.core.management.base import BaseCommand\\nfrom io import StringIO\\n\\nprint(\\\"=\\\" * 70)\\nprint(\\\"Test 1: Verify skip_checks is no longer a stealth option\\\")\\nprint(\\\"=\\\" * 70)\\nassert 'skip_checks' not in BaseCommand.base_stealth_options, \\\"skip_checks should not be in base_stealth_options\\\"\\nassert 'stderr' in BaseCommand.base_stealth_options, \\\"stderr should still be in base_stealth_options\\\"\\nassert 'stdout' in BaseCommand.base_stealth_options, \\\"stdout should still be in base_stealth_options\\\"\\nprint(\\\"✓ Passed: skip_checks removed from stealth options\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test 2: Verify --skip-checks is in available options\\\")\\nprint(\\\"=\\\" * 70)\\n\\nclass TestCommand(BaseCommand):\\n    help = 'Test command'\\n    requires_system_checks = True\\n    \\n    def handle(self, *args, **options):\\n        return \\\"Command executed successfully\\\"\\n\\ncmd = TestCommand()\\nparser = cmd.create_parser('manage.py', 'test')\\n\\n# Check if --skip-checks is available\\nall_options = []\\nfor action in parser._actions:\\n    all_options.extend(action.option_strings)\\n\\nassert '--skip-checks' in all_options, \\\"--skip-checks should be available\\\"\\nprint(\\\"✓ Passed: --skip-checks is available as command-line option\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test 3: Verify help text for --skip-checks\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Find the --skip-checks action\\nskip_checks_action = None\\nfor action in parser._actions:\\n    if '--skip-checks' in action.option_strings:\\n        skip_checks_action = action\\n        break\\n\\nassert skip_checks_action is not None, \\\"--skip-checks action should exist\\\"\\nassert skip_checks_action.help == 'Skip system checks.', \\\"Help text should match\\\"\\nprint(f\\\"✓ Passed: --skip-checks has correct help text: '{skip_checks_action.help}'\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test 4: Verify argument parsing with --skip-checks\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Test parsing with --skip-checks\\nargs = parser.parse_args(['--skip-checks'])\\nassert hasattr(args, 'skip_checks'), \\\"Parsed args should have skip_checks attribute\\\"\\nassert args.skip_checks == True, \\\"skip_checks should be True when --skip-checks is provided\\\"\\nprint(\\\"✓ Passed: --skip-checks correctly sets skip_checks=True\\\")\\n\\n# Test parsing without --skip-checks\\nargs_without = parser.parse_args([])\\nassert hasattr(args_without, 'skip_checks'), \\\"Parsed args should have skip_checks attribute\\\"\\nassert args_without.skip_checks == False, \\\"skip_checks should be False by default\\\"\\nprint(\\\"✓ Passed: skip_checks=False by default\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test 5: Verify DjangoHelpFormatter includes --skip-checks in show_last\\\")\\nprint(\\\"=\\\" * 70)\\n\\nfrom django.core.management.base import DjangoHelpFormatter\\nassert '--skip-checks' in DjangoHelpFormatter.show_last, \\\"--skip-checks should be in show_last\\\"\\nprint(\\\"✓ Passed: --skip-checks is in DjangoHelpFormatter.show_last\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"All tests passed!\\\")\\nprint(\\\"=\\\" * 70)\\nEOF\\npython /testbed/test_skip_checks_comprehensive.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test is failing because I'm checking the wrong attribute. The action type is the class itself, not an attribute. Let me fix this test.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErUCCkgIDhABGAIqQGvfqTpPq/oYb/tn/jcq3x0netSqtPuiEeR1bjbDoallcLWu/8QxiB+K9XG2CcVocg5N+9MzEDQN7p4Q3nzxqMQSDJit1spbb8C4stF62BoMvsYWNaGcRpClzEzAIjAnEa1e7OExPjI6YNRnObrl16IcJREf1urknl3QM2uhrBpo+6bNwuTgUlmB9NRTWTgqmgHCNCwtN1QAMaLHPX6u/U4xkop65cOzy2GttDDA2u2UJZM3H7IZdYWjkyW8yoCAIbD3SKbNKGuvqcTTrIHdT583YJPyP0BsrbSf/RlT4Pd+8XUGBujol+LiaDEKldl3+Ft2JqSU6/kz8QGLFIChqoDn9tx3OHfmcCVoDqB55n51af4dRdk0nw6D3hDCJwCQ4ZY4MwjEI4kU2o69GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14614,
+    "completion_tokens": 1051,
+    "total_tokens": 15665,
+    "cost": 0.07056,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14604,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07056,
+      "upstream_inference_prompt_cost": 0.054795,
+      "upstream_inference_completions_cost": 0.015765
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 35,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

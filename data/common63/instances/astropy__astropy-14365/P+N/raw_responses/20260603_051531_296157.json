@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431331-G3QTM32YPqZRbxzsZhhy",
+  "object": "chat.completion",
+  "created": 1780431331,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! Now let me test this change:",
+        "refusal": null,
+        "reasoning": "Great! Now I can see that the change was made correctly. The `re.compile(_type_re, re.IGNORECASE)` flag on line 71 will make the entire regex pattern case-insensitive. This is better than using `(?i)` because it applies to the whole pattern from the beginning.\n\nNow let me test if this works correctly:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FCtDW77971Q4Hxt2ycGFxy",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_line_type_v2.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Test _line_type function directly by loading only the necessary code\\\"\\\"\\\"\\nimport re\\n\\n# Inline the _line_type function with our fix\\ndef _line_type(line, delimiter=None):\\n    \\\"\\\"\\\"Interpret a QDP file line (with case-insensitive fix).\\\"\\\"\\\"\\n    _decimal_re = r\\\"[+-]?(\\\\d+(\\\\.\\\\d*)?|\\\\.\\\\d+)([eE][+-]?\\\\d+)?\\\"\\n    _command_re = r\\\"READ [TS]ERR(\\\\s+[0-9]+)+\\\"\\n\\n    sep = delimiter\\n    if delimiter is None:\\n        sep = r\\\"\\\\s+\\\"\\n    _new_re = rf\\\"NO({sep}NO)+\\\"\\n    _data_re = rf\\\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\\\"\\n    _type_re = rf\\\"^\\\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\\\s*(\\\\!(?P<comment>.*))?\\\\s*$\\\"\\n    _line_type_re = re.compile(_type_re, re.IGNORECASE)  # Added re.IGNORECASE flag\\n    line = line.strip()\\n    if not line:\\n        return \\\"comment\\\"\\n    match = _line_type_re.match(line)\\n\\n    if match is None:\\n        raise ValueError(f\\\"Unrecognized QDP line: {line}\\\")\\n    for type_, val in match.groupdict().items():\\n        if val is None:\\n            continue\\n        if type_ == \\\"data\\\":\\n            return f\\\"data,{len(val.split(sep=delimiter))}\\\"\\n        else:\\n            return type_\\n\\nprint(\\\"Testing _line_type function with case-insensitive commands:\\\")\\nprint(\\\"=\\\" * 60)\\n\\ntest_cases = [\\n    (\\\"READ SERR 1 2\\\", \\\"command\\\", \\\"uppercase SERR\\\"),\\n    (\\\"read serr 1 2\\\", \\\"command\\\", \\\"lowercase serr\\\"),\\n    (\\\"Read Serr 1 2\\\", \\\"command\\\", \\\"mixed case Serr\\\"),\\n    (\\\"READ TERR 1 2 3\\\", \\\"command\\\", \\\"uppercase TERR\\\"),\\n    (\\\"read terr 1 2 3\\\", \\\"command\\\", \\\"lowercase terr\\\"),\\n    (\\\"ReAd TeRr 1 2 3\\\", \\\"command\\\", \\\"mixed case TeRr\\\"),\\n    (\\\"! A comment\\\", \\\"comment\\\", \\\"comment line\\\"),\\n    (\\\"1 0.5 1 0.5\\\", \\\"data,4\\\", \\\"data line\\\"),\\n    (\\\"NO NO NO\\\", \\\"new\\\", \\\"new table line\\\"),\\n]\\n\\nall_passed = True\\nfor line, expected, description in test_cases:\\n    try:\\n        result = _line_type(line)\\n        if result == expected:\\n            status = \\\"✓ PASS\\\"\\n        else:\\n            status = f\\\"✗ FAIL (got {result}, expected {expected})\\\"\\n            all_passed = False\\n        print(f\\\"{status}: {description:20s} - '{line}'\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {description:20s} - '{line}' - {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nif all_passed:\\n    print(\\\"ALL TESTS PASSED ✓\\\")\\nelse:\\n    print(\\\"SOME TESTS FAILED ✗\\\")\\nprint(\\\"=\\\" * 60)\\nEOF\\npython /testbed/test_line_type_v2.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! Now I can see that the change was made correctly. The `re.compile(_type_re, re.IGNORECASE)` flag on line 71 will make the entire regex pattern case-insensitive. This is better than using `(?i)` because it applies to the whole pattern from the beginning.\n\nNow let me test if this works correctly:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtcDCkgIDhABGAIqQGN2sDLOlycW11m1WPJHEmbb0HYUbRQiLp5YKf263woYzMO7rMKcpZP8vKKuJHBWjdLcTUsauWvVrNh0rsp0b3gSDI6xzxhAP2H91+o8pRoMs2NZ39eo0LukWs+ZIjCdf0Zs+Hi3hUlRVivCjEGUCVj1gMsoc9y8PegsQ6EQNU9hhXlNPT/p8m9g2QvR3NsqvAKIr6jhIwom0YDPgzT1zI351KmJvTVxdme6/sQc9NxMRNPTHgswoicIf6pI46gewIJfZ9UUt1dTcuGM2OV5c0VCV7a0xJZ/rGGiZgq1XMHsIQHuxUeBSlMUNJgO7Vshwva4ImaA8lyC8U0veKoGQaVFkmWZZH35YEHzWvuFdlxdfwSXA1gqLKds8qYnrHk70bsYBaOmSmhxFHWHDzow8LBlBIbwj+uRwbl5ocS/Ybs7lKCzOAl4sMsM8QR1R53yK/WGfkJ6YHq0BH0TKhQbgqWjd8B3kfoz9YhVlfVBkAlUawxf59fDGOsrjOYGOXuZqKXhugAyhaZO/zquFfSWIdwPLg5+gF8BmfMRoRq0j+i/vhlGjs2coAs447L3bxtISSPU8FOHnE7so5sEQ+GRUex5/7fQ0lCnbU91EhmYGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17960,
+    "completion_tokens": 1046,
+    "total_tokens": 19006,
+    "cost": 0.0830325,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17950,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0830325,
+      "upstream_inference_prompt_cost": 0.0673425,
+      "upstream_inference_completions_cost": 0.01569
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 77,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434272-fP7NBQCmzx3zCwljZWyH",
+  "object": "chat.completion",
+  "created": 1780434272,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! All tests pass. Let me verify the fix one more time by looking at what I changed:",
+        "refusal": null,
+        "reasoning": "Perfect! My fix is working correctly. Let me verify the changes one more time and make sure I understand what I've done:\n\n1. The issue: When the computer hostname contains non-ASCII characters and the email encoding is set to a non-unicode encoding (like iso-8859-1), Django crashes when trying to create the Message-ID header because it can't encode the non-ASCII characters.\n\n2. The solution: I modified the `CachedDnsName.get_fqdn()` method in `/testbed/django/core/mail/utils.py` to convert non-ASCII domain names to punycode (IDNA encoding) before returning them. This is the same approach Django already uses in the `sanitize_address` function for email addresses.\n\n3. The implementation:\n   - Try to encode the FQDN as ASCII\n   - If it fails (UnicodeEncodeError), convert it to punycode using IDNA encoding\n   - Cache the result as before\n\n4. Testing:\n   - All existing mail tests pass (162 tests)\n   - My comprehensive test validates:\n     - Chinese characters convert correctly\n     - Japanese characters convert correctly\n     - ASCII domains remain unchanged\n     - Mixed ASCII/non-ASCII domains work\n     - EmailMessage with iso-8859-1 encoding doesn't crash\n\nNow I need to create the patch file and submit it. The only file I modified is `/testbed/django/core/mail/utils.py`.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018JCzBMiirBnph4nDfm1wYZ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/core/mail/utils.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! My fix is working correctly. Let me verify the changes one more time and make sure I understand what I've done:\n\n1. The issue: When the computer hostname contains non-ASCII characters and the email encoding is set to a non-unicode encoding (like iso-8859-1), Django crashes when trying to create the Message-ID header because it can't encode the non-ASCII characters.\n\n2. The solution: I modified the `CachedDnsName.get_fqdn()` method in `/testbed/django/core/mail/utils.py` to convert non-ASCII domain names to punycode (IDNA encoding) before returning them. This is the same approach Django already uses in the `sanitize_address` function for email addresses.\n\n3. The implementation:\n   - Try to encode the FQDN as ASCII\n   - If it fails (UnicodeEncodeError), convert it to punycode using IDNA encoding\n   - Cache the result as before\n\n4. Testing:\n   - All existing mail tests pass (162 tests)\n   - My comprehensive test validates:\n     - Chinese characters convert correctly\n     - Japanese characters convert correctly\n     - ASCII domains remain unchanged\n     - Mixed ASCII/non-ASCII domains work\n     - EmailMessage with iso-8859-1 encoding doesn't crash\n\nNow I need to create the patch file and submit it. The only file I modified is `/testbed/django/core/mail/utils.py`.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqwLCkgIDhABGAIqQKEyvbTIMLjIg8glnvE8F8edbjFsEYCNlqaxtPbr2vjQpvfzfo+roW+w9swWRgUKFR4Go/OakljRpayWQGIicNoSDITEi5LQeS6r7ep4hhoMnnWF+nkHLMSCDtfIIjArbu/AfKekV17owJL05NyuthxOIDxWLdmtBhgD43keyTrsJwyfsRQXGO4+WipcHosqkQowbN8xNLii9vJDmCkPQcr21GEg32jf7sNOUaxEMSOeJFAR4LIDn4CPKW7y6VH9xLQLnQMp12aUkT4rxjW9Mel5rhYrCQD5ehs6ftHgIhIKWWJUdjEju0AqNCp53GlvwWrn1gY/A/Boc2e2c0s/WEYxg747On3IzNBMDDb3s6UAXIsIzWNcrSvtmLIdHlfsMvXOv+egSlYATBT6EZPP6cuc7BnD4y+5mKUMvWEzSGopRAOJOoYR6yBs4QWohMfbwA5M0j2fbGJ7w969//0wFGDZsjB5+KiPOY5fyTnGTUQMNvtLjrG+cMTNlIrzwqGh2lKfEEgV4rJ4Xi3M7IPC590Rev62Ky7jOAAOy0ny6ULfnVME9Vnu2uaFmviMTh+CSQPoSNrXotVxNdo+ffH03i881Uc+WTAqEXXduPowN7CYL9jlnWt1+ApgLlneNlCdc+dijP9Hhf8PiMjTAH02MhIL/WF7ZkGT3kRSjXt3juDNzWEb2j+PZd4Nz7aKBBQln7tLY6LVrJ2oDz+VJJgO3FfGCAnlvXv9qgaMH1BqHSETageHZOBNUo55V/zHPCADokHgUWFKVpJGPgFeOamQOtSZSXtC71V4/AV9/DN2EZ4C3tse331Jb798R31njOn6RKAMhWoZFDKGVvo86dQV837ODFOO6Y0JG7MjZor5kTbxxrIe5AWzaz2Zf+poRUwPp2WPJPQeDF1wyL9bkuqrnTZac1Ag9GlN8+6npk1BcILphF4773NtGD56SViWAUrfTMOSp3dJOznAfDFwlvVsDG3dpKBpfqLy42v64Bf4GuVQcx0WHG+T7T1/krTJvD0Z7ckkkO5Eg7nIaw0RwUKI6eNf7RSc5oy1baxw17aJ4mwhCrnJZ9uKh59M0sXCsYmwNZavQHtitIT8+aeeB2Z8OxkL2KutECI1feQ73E2QFt5FcG3GKS1t2s9MG0QXtQNVdt4KqMurjBMPxT60XD4G2EZIW9XQs+vCagABmkzl++7TND26uMM4mr0uJtwJyJ2fwFctFOohKkY+C47FtXteJgC3zLcbTvOVWuNGDXkT2G/dnphxKrJnkqKM1ZPoDO8+lwf8BSONzE1Ag2d7Ao/jnmd4ceUIcwbS4G99o5l4V+bhzUd1uuQCsEdxrzgFXKH9eQhPttI5NB8d+F3jHtr/ELzf2ljSmEKGmga6XerRyesyk/Kh5bmO3ReOnr6g0iykh8c/FrEVRnc/3AcoxPy671QNdQr1nIltiN2NJUywk+0+QTv5VJxFh20C/pQAnkTsuTXoOYutiiSGBf6zoCDiQxr3NMIWyTnL43n9A47RkntQSuAZY6D+IQWWMtKEi1iZ9f9nEzZ/HlzXFkgs5SuxIKPF8enynRLWXyQU//JH06y/IQscc61hHGAqeP4rDlyFdut3S0tSRc4e7nlS6/4ZRJ4pJryJ3uJbJHy1EogEv4zkhY1DgnnT6uMqEiqdWOY3eMpRnx51a9KlcWHAWKiv2iYyIylXR91uPkFMvJVZZVxYNqtsYFkp+5xJb9rMy4ncKsJnLpgGuwLb27/VUUJn7OewXQS+vgzy/w0EnMFm94JhaXPkdElf1AQcGlRwFmyZTwsO8D8Gx8VwMecAgMKQpyS9oBmRowfrHwQUlmZIe2VlMlxd44E/gH5LISjPWsbIOI8SH11+S00skNQFtAv9QfjaeQKEK6DNzetOTGwSRHdSMdGxEsSLBxQz3sj38cEPwiHSGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16548,
+    "completion_tokens": 421,
+    "total_tokens": 16969,
+    "cost": 0.0683625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16538,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0683625,
+      "upstream_inference_prompt_cost": 0.0620475,
+      "upstream_inference_completions_cost": 0.006315
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 337,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

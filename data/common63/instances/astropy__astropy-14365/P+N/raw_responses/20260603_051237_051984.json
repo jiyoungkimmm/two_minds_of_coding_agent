@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431157-5gbKRemkq0qODyxlr06X",
+  "object": "chat.completion",
+  "created": 1780431157,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me install the minimal dependencies needed to test:",
+        "refusal": null,
+        "reasoning": "I need to install the dependencies. Let me try pip install without trying to install astropy itself:\n\nActually, I can just look at the code and make the fix directly. The issue is clear from the code I already saw:\n\nIn the `_line_type` function in `/testbed/astropy/io/ascii/qdp.py`, the regex pattern:\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nOnly matches uppercase \"READ\", \"SERR\", and \"TERR\". To make it case-insensitive, I need to either:\n1. Use the `re.IGNORECASE` flag when compiling the regex\n2. Modify the regex to match both cases explicitly\n\nLooking at how the regex is used:\n```python\n_type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n_line_type_re = re.compile(_type_re)\n```\n\nThe simplest solution is to make the regex case-insensitive. I can compile it with `re.IGNORECASE`:\n```python\n_line_type_re = re.compile(_type_re, re.IGNORECASE)\n```\n\nLet me check if there are any other places in the file where commands are parsed.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01XtYU9GPKDnmuqW7P2wcf1F",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && pip install numpy pyerfa -q 2>&1 | tail -5\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to install the dependencies. Let me try pip install without trying to install astropy itself:\n\nActually, I can just look at the code and make the fix directly. The issue is clear from the code I already saw:\n\nIn the `_line_type` function in `/testbed/astropy/io/ascii/qdp.py`, the regex pattern:\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nOnly matches uppercase \"READ\", \"SERR\", and \"TERR\". To make it case-insensitive, I need to either:\n1. Use the `re.IGNORECASE` flag when compiling the regex\n2. Modify the regex to match both cases explicitly\n\nLooking at how the regex is used:\n```python\n_type_re = rf\"^\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\s*(\\!(?P<comment>.*))?\\s*$\"\n_line_type_re = re.compile(_type_re)\n```\n\nThe simplest solution is to make the regex case-insensitive. I can compile it with `re.IGNORECASE`:\n```python\n_line_type_re = re.compile(_type_re, re.IGNORECASE)\n```\n\nLet me check if there are any other places in the file where commands are parsed.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpcJCkgIDhABGAIqQOxnJzembHIzq8rf9QF3gqSTwZ8vTVR1AJ01CAdxp9a4SyFSZ2uRGQk8YlCWWMMqhAxhFxao2jKZnV0fRlYvixkSDB0K/3dkXzwpOVQpnxoM8sJ68NMFp+8gU5YMIjDiJWRF3acyG7EhggkgxLkXovYWkFzFK9g1DoNHXnmW8pBnPLsv6PVGJ6Ea5jKb6lQq/AfFIFBbL8BZHkqBuYC6GxQEss64VyBE+evw/vTlAFxGN2ssX5wvv+erQOK4/nYBxCIcJVFG0wz+OKis/Io6wNbKbEcGfmVmsF6QGzvsszFWc+1vRkjPeA0W3G/JleLETD7su85Y6s30BgllH1KY8Bb94EJhNb95BB6PALP6J3WQxuPIfj0C/N60bvwA3kopKNcAErA0ysaIgr/oCfp+fwJju6E8E4Wv4ByOPuJjYnm/zMFptxGIUE5CNJEcPRE3cqQQBASNRJJBbaBdmrQLBK4vuLuzH470yMyeRkN2QyofE38QeYwaQe2pW0cwkfRv/OOOFoviHJpQJCSOzKEBwVv0IQXIk2YP9S83OKu/7RvTCuLIYDgZsS5VW92+z0aV6MZ5z8yzZRBtxbePbAY74QHg4e0NHp4AvJQ2Ub6wQOqPq2KT6/KY7/Q7YmpzBA2QBMoEfC0NeT4cgUbofYMZ+RRgoT1AfnPkF8Ku36SiyQ/wqx4YyzbrrqQtEgv8E48o8KWyVh6z1EEYMhYQBhwFb39b9dRQYds/wZwuwBCMSMkPw/fGFyPhA9JDYYe5GjXC2569cP2+JgKd9MQEfeSVNf2WkSxFa68ds7XAQYqnds6GICUXjBlaPbX4g4nCFWKr96Us+ZixCJBrHC+JyctzhQJCb+BIE6rI5Jt1PvT4giil29pJgE6Z2Swe4cfSNJZ7WZyrxENz484bpnOuPK9VSVqM+BtuJiELaC3/J4uGvsuF5182bVRXy3U4qdFDJ49KzPTzJVkrHFN3K5QPhqh1PThlMMiFj7Q4Irb/F34j7sVtQJ3NqPjX18ItuxJCfsVbIMxHSnStSZt6GRy847AJ+JC2j3R6ZICqzOoqTMgzt3t99NbTbDUfB1Ajgz3buaIZ4WVTFJo8nE11aX/ngPXRzTLJdKHig+OZ71Xsrc9ZSd6hp/W+2BOLJRrEVw+0i9Q/RzFpbcDzU0yNbQWAC5ehueQ0OCI15rf6EOaZiDeziM6LFUdb5ExHLymPr6P8vmVmyUUF0CjK/dMI0DmBxxVOm9W9+qLqENHFTgp7fLuo5XsZgzTCgpijm3QFcjBgJT75JPdLe2Sm77X2qWHiizueKIJunz/+clyWXcba9ZRpUJfwt7XWiUBNUz1w0IGbA69hV7cMj5kMabpDMio4FSbxKfZKfyC4Ts5mxvbM5mSxpdVosdZD4Vx9laAw8iFL9o/WSND2jPc4ko3DyeKTriqKs1ktTN/i7DLEzzWTcC8ZuLlwNR1p4Itdjg4THDRLJG6ulhBKJ+ZdVsAuTFADI5pZiUVEloPEvf5w27TBF6LKdJWkjhajGt2Zj15HwPGovUVQVmr0A0oUos8GtMaOdjMYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8151,
+    "completion_tokens": 428,
+    "total_tokens": 8579,
+    "cost": 0.03697875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8141,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03697875,
+      "upstream_inference_prompt_cost": 0.03055875,
+      "upstream_inference_completions_cost": 0.00642
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 272,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

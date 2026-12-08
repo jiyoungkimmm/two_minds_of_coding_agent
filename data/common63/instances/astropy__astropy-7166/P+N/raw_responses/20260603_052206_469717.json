@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431726-QLY1xnpxmC8VFwcNLNVH",
+  "object": "chat.completion",
+  "created": 1780431726,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let's run the existing test to ensure our fix doesn't break it:",
+        "refusal": null,
+        "reasoning": "Great! There's an existing test for InheritDocstrings. The test covers a basic case with the __call__ method. Our fix should not break this test. Let me verify that our fix still passes this test and also test with properties to make sure it works.\n\nLet me create a comprehensive test to ensure my fix works end-to-end and then generate the patch.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01U9jvVSBuorfm59iXxbX9Ug",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_existing_behavior.py << 'EOF'\\n\\\"\\\"\\\"\\nTest that our fix doesn't break existing behavior\\n\\\"\\\"\\\"\\nimport sys\\nimport inspect\\n\\n# Read and execute just the InheritDocstrings class from misc.py\\nwith open('/testbed/astropy/utils/misc.py', 'r') as f:\\n    content = f.read()\\n    start = content.find('class InheritDocstrings(type):')\\n    end = content.find('\\\\nclass ', start + 1)\\n    inherit_class = content[start:end]\\n\\nexec(inherit_class)\\n\\n# Test from the existing test suite\\nprint(\\\"Test: Existing behavior - __call__ method\\\")\\nclass Base(metaclass=InheritDocstrings):\\n    def __call__(self, *args):\\n        \\\"FOO\\\"\\n        pass\\n\\nclass Subclass(Base):\\n    def __call__(self, *args):\\n        pass\\n\\nif Base.__call__.__doc__ is not None:\\n    assert Subclass.__call__.__doc__ == \\\"FOO\\\", \\\\\\n        f\\\"Expected 'FOO', got {Subclass.__call__.__doc__!r}\\\"\\n    print(\\\"  ✓ PASS: __call__ method inheritance works\\\")\\nelse:\\n    print(\\\"  SKIP: Base.__call__.__doc__ is None\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\"*50)\\nprint(\\\"Existing behavior test passed! ✓\\\")\\nprint(\\\"=\\\"*50)\\nEOF\\npython /testbed/test_existing_behavior.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! There's an existing test for InheritDocstrings. The test covers a basic case with the __call__ method. Our fix should not break this test. Let me verify that our fix still passes this test and also test with properties to make sure it works.\n\nLet me create a comprehensive test to ensure my fix works end-to-end and then generate the patch.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoQECkgIDhABGAIqQHYmeqON+y/n3V9p3FOTX2Hz8SBvxTWdvu8hPYcEN0eRts/QOzzhLXAl8dyfxOwIRccD2EmUrcujap1S3POsmZASDPxlBrQlCdGX7/kTGxoM2Nkz19C9b7lgokTSIjBF7IW7NEPHT+e+qXqDnlFp6i3qACzB07O2pYORJwc+7fFvm5Ex/pnt9C3bxyysWzoq6QKCpcObWwX7TyJDHsBCdPwJZHFOpQlBaVyAPnoV1YNYTommBP7h7dcagYoUGwX1Zeo35QehpprKdGMzhLGeJYdpnl3ncy/OqIqS2myZhcVXmUIUcVRcoZM2/NWjJNpPuSHd9YXCEr/RzXFJrGFK68xVBRvyQ+hn3rcH+u/pUKyuUulcoyqDcCKUN+0rMi/XZ/iTgsBwd3uXOTPK1qJ6oZIYEqYt3R0tQSDyIoPCU/TtuGwffnVjBIorBpjGyftymOWmq4uTsIXjdhPMINndp4ED5q1/if72haqpbkcJstJyJaURse54CquY9DzrlY6LgV0mF4Ml3ty4KnarOXTe8/u7gE6Z7dioym2qK4w3worHbxt7vFZ1JmLBEQ/u8Gshmd11vzq0O/rEYScirkOQpZXDMqngMiGvO7TXj32bBLjQMXL1XMEBPiZ9B+EaOxYP1RjF6Zcm1jy4+Q52EYylMRswc26+f4n5gFXjGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20495,
+    "completion_tokens": 515,
+    "total_tokens": 21010,
+    "cost": 0.08457375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20485,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08457375,
+      "upstream_inference_prompt_cost": 0.07684875,
+      "upstream_inference_completions_cost": 0.007725
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 89,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

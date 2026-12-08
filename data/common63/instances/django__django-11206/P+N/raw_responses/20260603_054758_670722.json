@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433278-LwgNMLswY8gdqhmXMmSJ",
+  "object": "chat.completion",
+  "created": 1780433278,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check if the original Django implementation does rounding or truncation:",
+        "refusal": null,
+        "reasoning": "The test shows two failures:\n1. \"Number rounds up\" - 5e-3 with decimal_pos=2 should be 0.01, but it's showing 0.00\n2. \"Regular number\" - 123.456 with decimal_pos=2 should be 123.46, but it's showing 123.45\n\nLet me check these cases:\n- For 5e-3 = 0.005, this should round to 0.01 with 2 decimal places (this is a rounding issue)\n- For 123.456, this should round to 123.46 with 2 decimal places (also a rounding issue)\n\nActually wait, looking at the original code, it doesn't do rounding - it truncates:\n```python\nif '.' in str_number:\n    int_part, dec_part = str_number.split('.')\n    if decimal_pos is not None:\n        dec_part = dec_part[:decimal_pos]  # This truncates, doesn't round\n```\n\nSo the original behavior was truncation, not rounding. My test expectations were wrong. Let me verify this is the original Django behavior and update my tests.\n\nActually, let me check what the original Django code does without my fix:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_0122BsQfdzJLo5xrjizcEkzq",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/check_rounding.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        USE_L10N=False,\\n        USE_THOUSAND_SEPARATOR=False,\\n    )\\n\\nfrom decimal import Decimal\\nfrom django.utils.numberformat import format as nformat\\n\\n# Test if Django rounds or truncates\\ntest_cases = [\\n    (Decimal('123.456'), 2, 'Testing 123.456 with 2 decimals'),\\n    (Decimal('5e-3'), 2, 'Testing 5e-3 (0.005) with 2 decimals'),\\n    (Decimal('0.005'), 2, 'Testing 0.005 with 2 decimals'),\\n]\\n\\nfor number, decimal_pos, description in test_cases:\\n    result = nformat(number, '.', decimal_pos=decimal_pos)\\n    print(f\\\"{description}: {result}\\\")\\nEOF\\npython /testbed/check_rounding.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test shows two failures:\n1. \"Number rounds up\" - 5e-3 with decimal_pos=2 should be 0.01, but it's showing 0.00\n2. \"Regular number\" - 123.456 with decimal_pos=2 should be 123.46, but it's showing 123.45\n\nLet me check these cases:\n- For 5e-3 = 0.005, this should round to 0.01 with 2 decimal places (this is a rounding issue)\n- For 123.456, this should round to 123.46 with 2 decimal places (also a rounding issue)\n\nActually wait, looking at the original code, it doesn't do rounding - it truncates:\n```python\nif '.' in str_number:\n    int_part, dec_part = str_number.split('.')\n    if decimal_pos is not None:\n        dec_part = dec_part[:decimal_pos]  # This truncates, doesn't round\n```\n\nSo the original behavior was truncation, not rounding. My test expectations were wrong. Let me verify this is the original Django behavior and update my tests.\n\nActually, let me check what the original Django code does without my fix:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsUICkgIDhABGAIqQCwaSYapDCBW1O2P2ojr7YQQZ/sU/gkHNpYTdxu5/wxm0TmxiXaLP/BBoT/1UAcow83WIi2K7rfOe03BMvixf+USDFOCT6IXI7S1B2QnvhoM1RhNpOmHfAXThQIaIjBESas6bKrn16z10jgKJzy3rxM6ATJLUNwbS4P9Z7edlFXfL3cmDLSmbD/9GaYNw+cqqgdUhjcaxcDyn4+Qaq2GeMyRJ4uzAvB/6jJKMFzyZWcbLFS5ci/2qeW/25ek+QHl+U8rlip6NF3qBxmCm4bqkGPH6L8Abn20J2ZKIYH3mfFc5xVMzvL+Grdx/s64htfh99YSoN8rGDP+OlobD4r3sM/QBC2gsUmRm5ydKxzocZJp7agwrb3q1gQm5NA2wzIGwhxPrcljN+q6v6sOuWX/YEpTkyhHgOBuILXhcmB2lkeMDKP3BchbJIEQVu+qQLpYk9h4mSQfdJp0wqnt0msU4nZ3lWOStsW4s+8xlDcruJT4Zi/gkCgfldL/5d0yVDDr/QR6SLzmlgSXAEatxExyq1KO1nGBHP8FDyKxSM3MLMKCoS5Pg3/jCUpU0T3ad2H7BNSt5ffqMkmKIRFYPdRjcF0tiqtXsnF3+SXyazSGIwnPZRFcfjXI1rSG0V5odsnAuyQF5gPY53lMdWji2iZkVGVXuR8G0DKC5yu43hj3CK77ZH8G1msG7pijYvwXgXO6RWc3lMYnxqk3j2laN6PrjZZoMA5YaQq6wH9JlsrN/QznmEUwCYuLruB51moTQt1bTFwG8mquiBCC0GxScb3+0b2kQFLR1QINBcY+bkCrUHb5DoyzmtoGtjJqOCGb+NFwDHCzdpuAnCV/+g6FBCMg1IlRb2EFnEBPR6ifZXHnZccE4FhOz7/UsqpDegtV7kUOTLA1hUBN4mt0nTZ/ToolbeR+36rdfXH/vsXzupNTguBiLdyidt7Fb237RQgHkMmZ7kpgtJdz5JdtWU5O/UG5rWdgmADYlhKEwQetqy0IRsQMu/Ld0fwDwW6O5/uGYssENDL+qZrB5wlyxN/F//8QuIwDX3fEvNie3uCcLaNVfSZ5JhAMQvQT4axuzrUlKJW4Dm+322JO00CYcCShPXyFn4J+iS/m4KFqkZJXMuzaRmDFJpWFNQQ8Itoqa56XAeF9sEUHPYsL+20jH9rRN/BeMevVu3ncMINwOTgRZtzC/amY6Gf6/KX+9uM78kiY18qAInzD8XNlyLC7qur7U5jtfvcBOGbwgw+5/x4NreXAvqlLdz6qINk4ZxgW7ywLJUz0ScGQD3QcktDZSRUx9+ixv6NtXdvmA8bfuY4hAKE+QsRgrbEJVnqp6JgWCw++vbaw7NjO+3fBp50NrNsNc4QXHD1UMeJrLiW+Xh9aoHa85K1GmLRyZzUdA309uMkYrVoZb7MYSlOXCjcjReNVpyXjMJfxJob/YOEdCfOiGhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12835,
+    "completion_tokens": 616,
+    "total_tokens": 13451,
+    "cost": 0.05736375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12825,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05736375,
+      "upstream_inference_prompt_cost": 0.04812375,
+      "upstream_inference_completions_cost": 0.00924
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 246,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

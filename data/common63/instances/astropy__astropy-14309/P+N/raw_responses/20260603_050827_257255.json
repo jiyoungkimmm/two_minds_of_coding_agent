@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430907-1DH2s4jcVGWssMNMi5aH",
+  "object": "chat.completion",
+  "created": 1780430907,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a reproduction script to verify the issue:",
+        "refusal": null,
+        "reasoning": "Now let me see the change that was made in the commit 2a0c5c6f5:\n\nThe issue is clear from the error and the code:\n1. In the `is_fits` function (line 50-72), when `filepath` is a string but doesn't have a FITS extension, it used to return `None` (previously)\n2. After the commit 2a0c5c6f5, the function now falls through to `return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))`\n3. But if `args` is an empty tuple (as in the failing test case where `args=[]`), then `args[0]` raises an `IndexError: tuple index out of range`\n\nThe fix should be to check if `args` has any elements before accessing `args[0]`. If `args` is empty, the function should return `False`.\n\nLet me first create a reproduction script to verify the issue:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01GEsj1tqMTgWfR25may8Zf1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\n\\\"\\\"\\\"Script to reproduce the IndexError issue\\\"\\\"\\\"\\nfrom astropy.io.registry import identify_format\\nfrom astropy.table import Table\\n\\nprint(\\\"Testing identify_format with empty args...\\\")\\ntry:\\n    result = identify_format(\\\"write\\\", Table, \\\"bububu.ecsv\\\", None, [], {})\\n    print(f\\\"Success! Result: {result}\\\")\\nexcept IndexError as e:\\n    print(f\\\"IndexError occurred: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\n\\nprint(\\\"\\\\nTesting identify_format with args containing HDUList...\\\")\\ntry:\\n    from astropy.io.fits import HDUList\\n    hdul = HDUList()\\n    result = identify_format(\\\"write\\\", Table, \\\"test.txt\\\", None, [hdul], {})\\n    print(f\\\"Success with HDUList! Result: {result}\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now let me see the change that was made in the commit 2a0c5c6f5:\n\nThe issue is clear from the error and the code:\n1. In the `is_fits` function (line 50-72), when `filepath` is a string but doesn't have a FITS extension, it used to return `None` (previously)\n2. After the commit 2a0c5c6f5, the function now falls through to `return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))`\n3. But if `args` is an empty tuple (as in the failing test case where `args=[]`), then `args[0]` raises an `IndexError: tuple index out of range`\n\nThe fix should be to check if `args` has any elements before accessing `args[0]`. If `args` is empty, the function should return `False`.\n\nLet me first create a reproduction script to verify the issue:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eo8HCkgIDhABGAIqQC2KeiOPUSOGBQs7Cxg+483E/TOt4xeM7HqqciwsUYMH7kAKle7slrdz06Jj/o6ZGVvWuuqaNljFO6H9/4RGrFkSDJufk+e+BVunWjZFghoMiM7y3bkeeaadmRVLIjClk/5Hx2lgpsXdoVVj5mgECp4lAOErBRRNWAUoZdRyEIprlI2Tnj0XFF0gAbuWQV0q9AXADZpBuJsjCiYR3g8wAto4SCXg66Q+i4XBkGcHkQq2XEP6/E3dWjG2mqtCAsytCmv9ULCMYibVWw/gvjNzBQHTv/1pIu8ofiArCkw+h+kmzskas73YzEkfmSeM03kHM7F7bIwXy1VowhSFaTZhfhG9gjd/jQHWuK1PPMootCrZb3nn13GJ9V0WC9gjeAkUnpyIgCNpxbDRlpiRxV0Z5xCvQs+pMVi+wraS81liqZ7992PL26XtEas+CpakHyeOjq3Sa3shGeUo1xcdmIyVys/I2JzI6/l6b3wcf57emoi+MREL3rFROv3kELWKJ+v3wg2w70NW2xYxrX1+lLlZYwgGa41WFgxEAgJQMWqmwa1F/hy8sKZdQGP4Ev6fBDtE/hx8aT3DdR+XIfw6o8LEBdEG+ZU14D+pWf0/evPHsE8q/gx1SkOfTlitrWaiQ4p5XtOGJzoHNX8DvMwvO+6jMWnVXaJf0Cx6CiZ3nTDZjOV28274L/KTLgqpBNAyt7iCzHd2kmA2oXYH6APzxX/cEHyZZ2COGZYFsbxw0tWbcdI/B+qODIuCsXkLI0SflhC3jZrQuCoePwR7IK/2fHTark5DQ0dEGa6LJ6SAOV1m0GS2rDDQ6GqFBUSrFD5cBgIqtG8G87/QLrDOcI+SYpRhqVuFnd+PKMBY//hBhQj2gGsbzv+4ErH0vUnGwLqVsu7/Ln8oI11VwJZFsmjackINOWcjrgSLPyuN3LhuxizJUKWviwP2BkhbCPanmE3ECOU0zFB1mghbTVaefxYQmvWbvI6NJbkphUMvQcSOIGp5zEChx2aS3mUTlYTdlgR5OyP8dtrzp6n8nOdzDdos062obtN4aWxy5mfl7MjTYx1nYZzh9zttFqOJ30vn0hLGOe9z0wgv8nLMvtYJ9erT087ZHZ5M43Lb132TZydeUhufuP39YEOfbb6OFyxEmWIr/qh4PbY3Gq4WOFo2aQg5okLWnKILbQ5CiyVKD5wJTeCoWqhbIaoUJcgYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5740,
+    "completion_tokens": 548,
+    "total_tokens": 6288,
+    "cost": 0.0297375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5730,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0297375,
+      "upstream_inference_prompt_cost": 0.0215175,
+      "upstream_inference_completions_cost": 0.00822
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 193,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

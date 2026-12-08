@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432809-SUZaeeqjhML1WnITck80",
+  "object": "chat.completion",
+  "created": 1780432809,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check how SQLite handles the conversion in its registered functions:",
+        "refusal": null,
+        "reasoning": "Perfect! So the `DatabaseOperations` class has access to `self.connection` which has a `timezone_name` property that returns the TIME_ZONE setting from the database settings, or 'UTC' if not set.\n\nLet me trace through the issue:\n\n1. The problem is in the `_convert_field_to_tz` method in MySQL, SQLite, and Oracle backends\n2. Currently, it hardcodes 'UTC' as the source timezone\n3. It should use `self.connection.timezone_name` as the source timezone instead\n\nLet me check the three files more carefully:\n\n**MySQL** (`/testbed/django/db/backends/mysql/operations.py`):\n```python\ndef _convert_field_to_tz(self, field_name, tzname):\n    if settings.USE_TZ:\n        field_name = \"CONVERT_TZ(%s, 'UTC', '%s')\" % (field_name, tzname)\n    return field_name\n```\n\n**Oracle** (`/testbed/django/db/backends/oracle/operations.py`):\n```python\ndef _convert_field_to_tz(self, field_name, tzname):\n    if not settings.USE_TZ:\n        return field_name\n    if not self._tzname_re.match(tzname):\n        raise ValueError(\"Invalid time zone name: %s\" % tzname)\n    # Convert from UTC to local time, returning TIMESTAMP WITH TIME ZONE\n    # and cast it back to TIMESTAMP to strip the TIME ZONE details.\n    return \"CAST((FROM_TZ(%s, '0:00') AT TIME ZONE '%s') AS TIMESTAMP)\" % (field_name, tzname)\n```\n\n**SQLite** - This one is different and uses Python functions registered with the database:\n```python\ndef _convert_tzname_to_sql(self, tzname):\n    return \"'%s'\" % tzname if settings.USE_TZ else 'NULL'\n\n\n```\n\nFor SQLite, the `datetime_cast_date_sql` method passes the timezone name to custom Python functions registered with the database. I need to examine the actual Python function implementations to determine if they also assume UTC as the source timezone.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01LrBV7gKuvDuhT98E3dGJU7",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"django_datetime_cast_date\\\" /testbed/django/db/backends/sqlite3/base.py -A 30 | head -50\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! So the `DatabaseOperations` class has access to `self.connection` which has a `timezone_name` property that returns the TIME_ZONE setting from the database settings, or 'UTC' if not set.\n\nLet me trace through the issue:\n\n1. The problem is in the `_convert_field_to_tz` method in MySQL, SQLite, and Oracle backends\n2. Currently, it hardcodes 'UTC' as the source timezone\n3. It should use `self.connection.timezone_name` as the source timezone instead\n\nLet me check the three files more carefully:\n\n**MySQL** (`/testbed/django/db/backends/mysql/operations.py`):\n```python\ndef _convert_field_to_tz(self, field_name, tzname):\n    if settings.USE_TZ:\n        field_name = \"CONVERT_TZ(%s, 'UTC', '%s')\" % (field_name, tzname)\n    return field_name\n```\n\n**Oracle** (`/testbed/django/db/backends/oracle/operations.py`):\n```python\ndef _convert_field_to_tz(self, field_name, tzname):\n    if not settings.USE_TZ:\n        return field_name\n    if not self._tzname_re.match(tzname):\n        raise ValueError(\"Invalid time zone name: %s\" % tzname)\n    # Convert from UTC to local time, returning TIMESTAMP WITH TIME ZONE\n    # and cast it back to TIMESTAMP to strip the TIME ZONE details.\n    return \"CAST((FROM_TZ(%s, '0:00') AT TIME ZONE '%s') AS TIMESTAMP)\" % (field_name, tzname)\n```\n\n**SQLite** - This one is different and uses Python functions registered with the database:\n```python\ndef _convert_tzname_to_sql(self, tzname):\n    return \"'%s'\" % tzname if settings.USE_TZ else 'NULL'\n\n\n```\n\nFor SQLite, the `datetime_cast_date_sql` method passes the timezone name to custom Python functions registered with the database. I need to examine the actual Python function implementations to determine if they also assume UTC as the source timezone.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10874,
+    "completion_tokens": 682,
+    "total_tokens": 11556,
+    "cost": 0.051,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10864,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.051,
+      "upstream_inference_prompt_cost": 0.04077,
+      "upstream_inference_completions_cost": 0.01023
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 465,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

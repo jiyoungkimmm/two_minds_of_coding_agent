@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434626-5fqyC6L7q0iTg2XU7ZSh",
+  "object": "chat.completion",
+  "created": 1780434626,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test:",
+        "refusal": null,
+        "reasoning": "Let me simplify the test script to avoid Django setup issues:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Jy5hcQKjTA4W75zhSi5L7F",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_issue.py << 'EOF'\\nimport os\\nimport sys\\n\\n# Add Django to the path\\nsys.path.insert(0, '/testbed')\\n\\n# Minimal Django setup\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_settings')\\n\\n# Create a minimal settings module\\nimport importlib.util\\nspec = importlib.util.spec_from_loader('test_settings', loader=None)\\ntest_settings = importlib.util.module_from_spec(spec)\\nsys.modules['test_settings'] = test_settings\\n\\n# Set minimal settings\\ntest_settings.DEBUG = True\\ntest_settings.SECRET_KEY = 'test-secret-key'\\ntest_settings.DATABASES = {\\n    'default': {\\n        'ENGINE': 'django.db.backends.sqlite3',\\n        'NAME': ':memory:',\\n    }\\n}\\ntest_settings.INSTALLED_APPS = []\\ntest_settings.USE_TZ = True\\n\\nfrom django.core.management.base import BaseCommand\\nfrom django.core.management import call_command\\n\\n# Create a test command with mutually exclusive group\\nclass TestCommand(BaseCommand):\\n    def add_arguments(self, parser):\\n        shop = parser.add_mutually_exclusive_group(required=True)\\n        shop.add_argument('--shop-id', nargs='?', type=int, default=None, dest='shop_id')\\n        shop.add_argument('--shop', nargs='?', type=str, default=None, dest='shop_name')\\n    \\n    def handle(self, *args, **options):\\n        print(f\\\"Success! shop_id={options.get('shop_id')}, shop_name={options.get('shop_name')}\\\")\\n\\n# Test the command directly\\nprint(\\\"Test 1: Using --shop-id=1 as string argument\\\")\\ntry:\\n    call_command(TestCommand(), '--shop-id=1')\\n    print(\\\"✓ Test 1 passed\\\\n\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 1 failed: {e}\\\\n\\\")\\n\\n# Test case 2: Using shop_id=1 as kwarg (this currently fails but should work)\\nprint(\\\"Test 2: Using shop_id=1 as kwarg\\\")\\ntry:\\n    call_command(TestCommand(), shop_id=1)\\n    print(\\\"✓ Test 2 passed\\\\n\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 2 failed: {e}\\\\n\\\")\\n\\n# Test case 3: Using shop_name='test' as kwarg (this currently fails but should work)\\nprint(\\\"Test 3: Using shop_name='test' as kwarg\\\")\\ntry:\\n    call_command(TestCommand(), shop_name='test')\\n    print(\\\"✓ Test 3 passed\\\\n\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 3 failed: {e}\\\\n\\\")\\nEOF\\npython /testbed/test_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me simplify the test script to avoid Django setup issues:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EucBCkgIDhABGAIqQO4LL05ALLkxU9+WgX4wh1WjaIvMKC+62Cp/HaTqqPUi8U7cKfq7K2He31MwcLPG1Eq1DQLJyzs9kCx8ITU1wOkSDB1Ncgef0gHtnJa61hoMSCrhEchyw5rKUur6IjBRvhn+vS9NQst5LOzQCTAJBGTi/7pvetL7+b8O2QU+40xuUwESQ0IThTaDXqe/7VEqTeKsgCb0981biRK6kWD7ZdOox9LV7xXsG0nsOxe24/f93zgo1i9qamW+t2lmyGDCURtGXysxIjxLnCXmBchtMgDt0LboaNfK93fzoGHAGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8567,
+    "completion_tokens": 801,
+    "total_tokens": 9368,
+    "cost": 0.04413375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8557,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04413375,
+      "upstream_inference_prompt_cost": 0.03211875,
+      "upstream_inference_completions_cost": 0.012015
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 16,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

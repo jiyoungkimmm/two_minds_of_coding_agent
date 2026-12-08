@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433767-dmNEIR92PQAHwTFrI2lP",
+  "object": "chat.completion",
+  "created": 1780433767,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. Let me check what `field.get_choices()` method accepts:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue better:\n\n1. In `RelatedFieldListFilter.field_choices()` (around line 197-201):\n   - It sets `ordering = ()` (empty tuple)\n   - If related_admin exists, it gets the ordering from `related_admin.get_ordering(request)`\n   - But if related_admin doesn't exist, it remains an empty tuple\n   - The PR says it should fall back to `Model._meta.ordering`\n\n2. In `RelatedOnlyFieldListFilter.field_choices()` (around line 419-421):\n   - It calls `field.get_choices()` without passing the ordering kwarg at all\n   - The PR says it should pass the ordering kwarg like `RelatedFieldListFilter` does\n\nLet me first check what `field.get_choices()` expects:\n\nFirst, let me understand the structure better and create a reproduction script to see the issue in action.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01BzK7b9UJm7tYuutY6TuLhj",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && find . -path \\\"*/db/models/fields/*\\\" -name \\\"*.py\\\" | xargs grep -l \\\"def get_choices\\\" | head -3\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue better:\n\n1. In `RelatedFieldListFilter.field_choices()` (around line 197-201):\n   - It sets `ordering = ()` (empty tuple)\n   - If related_admin exists, it gets the ordering from `related_admin.get_ordering(request)`\n   - But if related_admin doesn't exist, it remains an empty tuple\n   - The PR says it should fall back to `Model._meta.ordering`\n\n2. In `RelatedOnlyFieldListFilter.field_choices()` (around line 419-421):\n   - It calls `field.get_choices()` without passing the ordering kwarg at all\n   - The PR says it should pass the ordering kwarg like `RelatedFieldListFilter` does\n\nLet me first check what `field.get_choices()` expects:\n\nFirst, let me understand the structure better and create a reproduction script to see the issue in action.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eq8HCkgIDhABGAIqQH9aN2ZD3WqAcCTUB+6IWgM4HvRvLW0oKL7mqKc38bzkz2vU9IpFz+1HO8Kff8nGrojLnnIO9fdfyRlmVcnm1NkSDG5YiTbFqpLkVvhQPhoMLU8FMkUyk9VUZ8zqIjDgF15LnZzil8JQN6gAPFlAj4ItBJwpKbsfMOQBdoAMfq3+hu5fLa+/01mkBFi1KZoqlAYOkNPvl6AjbcdFU4tGMw0SFNNxsk8hTi7csRZU2DwkMgn+i/lykwH1fCUnRtbJaEvL3Bx8Vb8EH3MmFCQkWPZCUfGnlxyGS+oymM1RiQ1yBB9DE6S81RaZ6K53wWXu2l1ohcGjugIFKytofp0G1GAHT8wOVSCS7dj141tFtpl+j6slpgZg7lk+rrbNtPYoMybxL8JwFk8HuPMXQ7JRxGVK5iL8sfAXPh3x7ZsJs0wMNGBGQVHX5S7Dch6Km+3AnQ0gPfixIOnDtGz//rqEKlLpdcOo4kvHVbjXCnpC63Shk6/M6xgRaIDbekPTaqYGufwGWH6Ue21osBVD3Qo1lOlnKUMKixNJxWHbSTEM2WVc+o2bIgEGD4vmAzr06Ye4Fyxuj0aIVB8GtmRvY5D54I44tXdKmuWatFrPwuy0gWOXBvxn1mwK0zhmMDY6Ql4lRZ2SGIf0rH0YU0KS2qqJtBQeAak3I843+Gt3ROC34cEU5YrLCbj6UlZ1jv5TcCficCqwLaZm6mYWUhAx+31IiSt5Q6qKPTKr9zfigpghR2JpA2YF3kn2LZOphKIG4yeEBnA2pN6ynsyMMxeeAlXT45S813FYiHlch++YbP/gJhj53MMVRCr3AtWiYi5kTOXr0C1vRKRffJY7p/sOxzmU1NkxPxBlHuGdwH0/8FvI/kJAA1Gz3aMj/dJhsnyvdaDJ6FV7TD+qhV1ud+qN2DvRRnG4q8SCugkyXnueYHjvWqCaJKMLJx3rf+12V9olM4GXhHpfmZKvLB2gwXRR5TEydo453/V9I5qjzwXmcMyR2mBziHA3v4zDrqjo+Xb1AB36esIKNdg0+kjBjoNJ4R3HO0gU6wX73L0JjeH8uHPYnu/ash5zT7UFDixSVNtpWApc/Ve2DLWJZqzXg0iE4xooJfwhWatrVYBipiQlibwX8MyPYXLYnlPqPW4HhqUh8un7CopzcIZ3s2QNU1o1wCUXLSPrlWK+b5Hy4nGnOoDMLWYmhUHKevBDNtso/IVipW9507mT+5ZsfCw+Bt3XWt8Qc50Oh1ShzhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7110,
+    "completion_tokens": 331,
+    "total_tokens": 7441,
+    "cost": 0.03162,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7100,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03162,
+      "upstream_inference_prompt_cost": 0.026655,
+      "upstream_inference_completions_cost": 0.004965
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 205,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

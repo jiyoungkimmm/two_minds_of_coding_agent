@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434411-qscsgn5NchPyXkuaEwYH",
+  "object": "chat.completion",
+  "created": 1780434411,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a standalone version of the function to test:",
+        "refusal": null,
+        "reasoning": "I need to set up Django properly. Let me try a simpler approach by directly testing the function without importing Django.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01J6iZC6oekyEvKaRyBrCNH6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_replace_named_groups_standalone.py << 'EOF'\\nimport re\\n\\n# Copy the function from django/contrib/admindocs/utils.py\\nnamed_group_matcher = re.compile(r'\\\\(\\\\?P(<\\\\w+>)')\\n\\ndef replace_named_groups(pattern):\\n    r\\\"\\\"\\\"\\n    Find named groups in `pattern` and replace them with the group name. E.g.,\\n    1. ^(?P<a>\\\\w+)/b/(\\\\w+)$ ==> ^<a>/b/(\\\\w+)$\\n    2. ^(?P<a>\\\\w+)/b/(?P<c>\\\\w+)/$ ==> ^<a>/b/<c>/$\\n    \\\"\\\"\\\"\\n    named_group_indices = [\\n        (m.start(0), m.end(0), m.group(1))\\n        for m in named_group_matcher.finditer(pattern)\\n    ]\\n    # Tuples of (named capture group pattern, group name).\\n    group_pattern_and_name = []\\n    # Loop over the groups and their start and end indices.\\n    for start, end, group_name in named_group_indices:\\n        # Handle nested parentheses, e.g. '^(?P<a>(x|y))/b'.\\n        unmatched_open_brackets, prev_char = 1, None\\n        for idx, val in enumerate(pattern[end:]):\\n            # If brackets are balanced, the end of the string for the current\\n            # named capture group pattern has been reached.\\n            if unmatched_open_brackets == 0:\\n                group_pattern_and_name.append((pattern[start:end + idx], group_name))\\n                break\\n\\n            # Check for unescaped `(` and `)`. They mark the start and end of a\\n            # nested group.\\n            if val == '(' and prev_char != '\\\\\\\\':\\n                unmatched_open_brackets += 1\\n            elif val == ')' and prev_char != '\\\\\\\\':\\n                unmatched_open_brackets -= 1\\n            prev_char = val\\n\\n    # Replace the string for named capture groups with their group names.\\n    for group_pattern, group_name in group_pattern_and_name:\\n        pattern = pattern.replace(group_pattern, group_name)\\n    return pattern\\n\\n# Test case from the PR description\\ntest_pattern = r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\\\\w+)'\\nresult = replace_named_groups(test_pattern)\\nprint(f\\\"Input:  {test_pattern}\\\")\\nprint(f\\\"Output: {result}\\\")\\nprint(f\\\"Expected: entries/<pk>/relationships/<related_field>\\\")\\nprint(f\\\"Match: {result == 'entries/<pk>/relationships/<related_field>'}\\\")\\nprint()\\n\\n# Test with trailing slash (should work according to PR)\\ntest_pattern_slash = r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\\\\w+)/'\\nresult_slash = replace_named_groups(test_pattern_slash)\\nprint(f\\\"Input:  {test_pattern_slash}\\\")\\nprint(f\\\"Output: {result_slash}\\\")\\nprint(f\\\"Expected: entries/<pk>/relationships/<related_field>/\\\")\\nprint(f\\\"Match: {result_slash == 'entries/<pk>/relationships/<related_field>/'}\\\")\\nprint()\\n\\n# Additional test cases\\ntest_cases = [\\n    (r'^(?P<a>\\\\w+)/b/(\\\\w+)$', r'^<a>/b/(\\\\w+)$'),\\n    (r'^(?P<a>\\\\w+)/b/(?P<c>\\\\w+)/$', r'^<a>/b/<c>/$'),\\n    (r'^(?P<a>\\\\w+)/b/(?P<c>\\\\w+)$', r'^<a>/b/<c>$'),  # Should fail without fix\\n    (r'(?P<name>\\\\w+)$', r'<name>$'),  # Should fail without fix\\n    (r'(?P<name>\\\\w+)', r'<name>'),  # Should fail without fix\\n]\\n\\nfor pattern, expected in test_cases:\\n    result = replace_named_groups(pattern)\\n    status = \\\"✓\\\" if result == expected else \\\"✗\\\"\\n    print(f\\\"{status} Input: {pattern}\\\")\\n    print(f\\\"  Output:   {result}\\\")\\n    print(f\\\"  Expected: {expected}\\\")\\n    print()\\nEOF\\npython /tmp/test_replace_named_groups_standalone.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to set up Django properly. Let me try a simpler approach by directly testing the function without importing Django.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqUCCkgIDhABGAIqQMsfMKMFLVaSmJNTu2JHNrvXIFYKMSf5LWcrMAWu2EGPTd5LrPE+1++Pq4wRIBjt7W4hTPRikTVDtDwYkvw38VoSDKoxMvec6jnmvW+HKBoMY3J6vcYjw5V3Q0HzIjC8PO04B5MRC2VzWpFxypQy11bqjel/lHzMXx3h/tv4JcYg1w9DyjaywXqft5QBPSUqigEAwGiCzB8yZFXhNUlQgMo0etJpvqh+YVUqTuwg9pd+RrMMdWP/g+Vyu0ZdLTHHV9+qrF89DWRJ18VC8xITLosBIWy3Dmu1e28MC2SGS+MMwSqeaw0DFm7AeEgWZ+VDzNoMR9GH1Qn7hnu1SrPDsH1vVuWkEsT73nzheV5tyoABKUaDeT8Kssjq13EYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6262,
+    "completion_tokens": 1176,
+    "total_tokens": 7438,
+    "cost": 0.041115,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6252,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.041115,
+      "upstream_inference_prompt_cost": 0.023475,
+      "upstream_inference_completions_cost": 0.01764
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 31,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

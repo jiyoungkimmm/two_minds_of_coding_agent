@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432034-R6pdBtxo5ON2QcTFIio4",
+  "object": "chat.completion",
+  "created": 1780432034,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check the valid URLs:",
+        "refusal": null,
+        "reasoning": "Now let me look at the valid URLs to see what should be accepted:\n\n1. I need to understand what URLs are currently valid\n2. According to the PR description, the issue is that:\n   - RFC 1738 section 3.1 requires \"Within the user and password field, any \":\", \"@\", or \"/\" must be encoded\"\n   - Currently, the regex accepts URLs like `http://foo/bar@example.com` which should be invalid\n   - The current regex has `r'(?:\\S+(?::\\S*)?@)?'` for user:pass authentication, which is too permissive\n\nLet me check the valid URLs to see if there are any that use authentication:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Vrjj4Tg5jT9nCCRn5AJcg6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/tests/validators/valid_urls.txt\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now let me look at the valid URLs to see what should be accepted:\n\n1. I need to understand what URLs are currently valid\n2. According to the PR description, the issue is that:\n   - RFC 1738 section 3.1 requires \"Within the user and password field, any \":\", \"@\", or \"/\" must be encoded\"\n   - Currently, the regex accepts URLs like `http://foo/bar@example.com` which should be invalid\n   - The current regex has `r'(?:\\S+(?::\\S*)?@)?'` for user:pass authentication, which is too permissive\n\nLet me check the valid URLs to see if there are any that use authentication:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Et0FCkgIDhABGAIqQAonLoRqgqO8JTD2ZxRIVbSv97ZmVXaXVhXFxWgcJIVks13yA5w8cpObF2LKTvfzmBZyjzPJA7xHUrZ48ltV0TUSDCTHyt3oEWa/CkTBPRoMewgEehdG5uZQcy/TIjAXg+g/Y1Qo/4DHmHR6PwAPdiAHXQ2BGpElp2++NGsZMwiWK/BmWiuAuk7bIxnddYMqwgRaz950u3bbbEG+flMy9Y0w9WGFyGISMs83QS5C7bNWBoOLpcPyhhfVl9DPgBF1TPB6RVMnK/D8rSvtLfJ5QU/Bim1Yc72PwYtg3lBmVpIrKPHu3VXgzP2qc1nJRfvlhy3uBkg9hwX0pVVYdx5/YlBVfPSpq3/dbYQpzCKJ6gFJB7szgtL/aFE2U0AVZDKwxK3wTSpND/lYIGUEs13KxNi8Gjci8F/vzhkWD0wo2VjI0MqUE3V7UFAo15ax+z4FxrTNhWJs/pRFviq1kxFqJ9jQsa7FKjLbwmXRywR1zBVrxGKRRbzcsbGGTJU6+yK48mCwmcLg5o6Sako8jgdp6XiOKn3x0JRj4ejVE9gvwH9e8bM3ehHgtEVrjSZvxfRjWiU1X8LYvX2fEmh4CaJwcKymJnbkAOeMb+HLosfWs4yhZ4ssmM7zi4SGQQ/hlNeHdNrR8Ei2ukLfyIZb93djrDgIfAtNLJcRMBHjH4edzd6t13wsMNqGM8Jm7MHgfIA1id7QJgb+9+kgMyzpI06zY/taDhOrLS5nkLNYN04GEbZX4FbjbENfHSYe5aRWFwg7GHqIaYuv7fC+CHRB6ItlpdquYW5S8rJLYsl2HpZJrvKIFL9hNGmrXj9wuPpWm5zGxL8e/LOvafESuMQUHDLvhKn2gHDlWo6lKkXTNixfO7A2lGs71LlGJJeXUPCJqoIDrxpH2MKDnz6/JImzB2Y2nh0YsCVwZoMckUjUjawD2XEEZL0CwTZTkijIk3sBzZb8sX3bmBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8829,
+    "completion_tokens": 233,
+    "total_tokens": 9062,
+    "cost": 0.03659625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8819,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03659625,
+      "upstream_inference_prompt_cost": 0.03310125,
+      "upstream_inference_completions_cost": 0.003495
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 148,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

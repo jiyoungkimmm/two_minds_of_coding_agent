@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431419-1tYxrzacReta3gX50j7h",
+  "object": "chat.completion",
+  "created": 1780431419,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a simple test to verify the fix works:",
+        "refusal": null,
+        "reasoning": "Great! The fix is applied. Now let me create a simple test script to verify that the fix works for the issue described in the PR. I need to test that:\n\n1. The value 0.009125 is now formatted as '0.009125' instead of '0.009124999999999999'\n2. This allows the full comment to fit without truncation\n3. The fix doesn't break other float formatting cases\n\nHowever, I need to be able to import astropy to test this. Let me create a minimal test that doesn't require the full astropy import if possible.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01VPuRENPA1VXzsmbHGEfRyJ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Test the fix directly\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Import just the function we fixed\\nfrom astropy.io.fits.card import _format_float\\n\\n# Test the main issue case\\nvalue = 0.009125\\nresult = _format_float(value)\\nprint(f\\\"Main issue case: {value}\\\")\\nprint(f\\\"  Result: '{result}' (len={len(result)})\\\")\\nprint(f\\\"  Expected: '0.009125' (len=8)\\\")\\nprint(f\\\"  Success: {result == '0.009125'}\\\")\\nprint()\\n\\n# Test other cases to ensure we didn't break anything\\ntest_cases = [\\n    (0.5, \\\"0.5\\\"),\\n    (1.0, \\\"1.0\\\"),\\n    (1e-10, \\\"1E-10\\\"),\\n    (1e20, \\\"1E+20\\\"),\\n    (123456789012345.0, \\\"123456789012345.0\\\"),\\n    (1.23456789012345, \\\"1.23456789012345\\\"),\\n]\\n\\nprint(\\\"Testing other cases:\\\")\\nall_pass = True\\nfor value, expected in test_cases:\\n    result = _format_float(value)\\n    passed = result == expected\\n    all_pass = all_pass and passed\\n    status = \\\"✓\\\" if passed else \\\"✗\\\"\\n    print(f\\\"  {status} {value}: '{result}' (expected: '{expected}')\\\")\\n\\nprint()\\nprint(\\\"Overall result:\\\", \\\"All tests passed!\\\" if all_pass and result == '0.009125' else \\\"Some tests failed\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix is applied. Now let me create a simple test script to verify that the fix works for the issue described in the PR. I need to test that:\n\n1. The value 0.009125 is now formatted as '0.009125' instead of '0.009124999999999999'\n2. This allows the full comment to fit without truncation\n3. The fix doesn't break other float formatting cases\n\nHowever, I need to be able to import astropy to test this. Let me create a minimal test that doesn't require the full astropy import if possible.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpkFCkgIDhABGAIqQCnXKFTxYHdObg5SGowy5vTVqxjiesIsrNUZUY1zFjrRmvYWP7zruoOJSmDvG/ZPkI7Eu871YzKEkPaZ9muVMowSDGYsM1AU90jrryKfxxoM5YAX9/guTn1Cvu9wIjAn5YSzWL/VIYwp/xTm3dd526hVfNxaS/t0FPiZS5DtFudHovia3eYPZg1JSFAt82Aq/gOVtl5otKm8+3kI7LiWJToExiQJDXvFCD9yu7hhWakgBPczetyC3spQ308vrmVHpv1+KlONNR76rgV3eibLHWcECPA8mu7PV+PGmrv7iTKsSxXphi9PQSjlrQY/Qg+ZaLf8QDigNt+R89kkpMKily/5JY4xg3eEDr+WaqufVB8NK5QSEGvXop57HZzAeQ21NDMQC5YETY/tzfNt6/Xs/tUp2ziwkiLx6wwbfxdTuQH589egyBMJXLeG2ntAyW263fUC0xWHBpDhNW88pJLkzT9VyqSB4snomwfzLpazRyopRIbGrE/vdJ3AHYUdH0nxvIFrvSZPAmq9/8Wo14NG+q69ZlUcIZM5cfPCGorkbk0gmSkKbgX8OR6VUmcrmStehiLMTf7lqlJxZ7H4hekzmK0cBEnTYVwpbZ+ecHZ2o+0FBuBNLn1ni5XIVd/XVselCgK/Vu1a6gzMbZtlngUEaOpA7xf2HovFOtqLOzXqgrzCTEEfMsId1gm41ETDzaD1tHtFvyl9FBMcmJIsCLbJt1IJXWBADJs0CEVQwVE+k2wRbewsMwbaS9lpfLcG/sVlTxzzMeYdPu2jVBJRyPOvZPu7Mh7wkmL41wXibHfRRUsuA4aJLlvtYUFDy0Fb5MCu74tGUlfmPQTHTwI0LeNNYxdimY1uPefIl5zE9OfqXjoYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18565,
+    "completion_tokens": 592,
+    "total_tokens": 19157,
+    "cost": 0.07849125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 18555,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07849125,
+      "upstream_inference_prompt_cost": 0.06961125,
+      "upstream_inference_completions_cost": 0.00888
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 129,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

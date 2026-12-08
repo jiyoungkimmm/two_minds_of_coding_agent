@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432406-2T0GcsQpSKy0dw4haxsk",
+  "object": "chat.completion",
+  "created": 1780432406,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a test script to reproduce the issue with negative durations:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. Looking at the `standard_duration_re` pattern:\n\n```python\nstandard_duration_re = re.compile(\n    r'^'\n    r'(?:(?P<days>-?\\d+) (days?, )?)?'\n    r'((?:(?P<hours>-?\\d+):)(?=\\d+:\\d+))?'\n    r'(?:(?P<minutes>-?\\d+):)?'\n    r'(?P<seconds>-?\\d+)'\n    r'(?:\\.(?P<microseconds>\\d{1,6})\\d{0,6})?'\n    r'$'\n)\n```\n\nThe lookahead part is `(?=\\d+:\\d+)` which requires the next part to be positive digits. However, if we have a negative duration like `-1:-2:-3`, this lookahead will fail because it doesn't account for the minus signs.\n\nThe fix suggested in the PR is to change:\n```python\nr'((?:(?P<hours>-?\\d+):)(?=\\d+:\\d+))?'\n```\n\nto:\n```python\nr'((?:(?P<hours>-?\\d+):)(?=-?\\d+:-?\\d+))?'\n```\n\nLet me create a test script first to reproduce the issue, then implement the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_017voUi8eiTMmnCRcukjKmTB",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_duration_bug.py << 'EOF'\\n\\\"\\\"\\\"Test script to reproduce the negative duration parsing bug.\\\"\\\"\\\"\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.utils.dateparse import parse_duration\\n\\n# Test cases\\ntest_cases = [\\n    # Positive durations (should work before and after fix)\\n    (\\\"1:2:3\\\", \\\"1:2:3 (positive)\\\"),\\n    (\\\"0 days, 1:2:3\\\", \\\"0 days, 1:2:3 (positive)\\\"),\\n    \\n    # Negative durations (these are what the bug affects)\\n    (\\\"-1:-2:-3\\\", \\\"-1:-2:-3 (all negative)\\\"),\\n    (\\\"0 days, -1:-2:-3\\\", \\\"0 days, -1:-2:-3 (negative time)\\\"),\\n    (\\\"-1 days, -1:-2:-3\\\", \\\"-1 days, -1:-2:-3 (all negative)\\\"),\\n    \\n    # Edge cases\\n    (\\\"0:0:-5\\\", \\\"0:0:-5 (negative seconds only)\\\"),\\n    (\\\"-5:0:0\\\", \\\"-5:0:0 (negative hours only)\\\"),\\n]\\n\\nprint(\\\"Testing parse_duration() with various inputs:\\\\n\\\")\\nfor duration_str, description in test_cases:\\n    result = parse_duration(duration_str)\\n    print(f\\\"{description:40s} -> {result}\\\")\\n    \\nprint(\\\"\\\\n\\\" + \\\"=\\\"*70)\\nprint(\\\"Expected behavior:\\\")\\nprint(\\\"  - All test cases should parse successfully\\\")\\nprint(\\\"  - Negative durations like '-1:-2:-3' should not return None\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. Looking at the `standard_duration_re` pattern:\n\n```python\nstandard_duration_re = re.compile(\n    r'^'\n    r'(?:(?P<days>-?\\d+) (days?, )?)?'\n    r'((?:(?P<hours>-?\\d+):)(?=\\d+:\\d+))?'\n    r'(?:(?P<minutes>-?\\d+):)?'\n    r'(?P<seconds>-?\\d+)'\n    r'(?:\\.(?P<microseconds>\\d{1,6})\\d{0,6})?'\n    r'$'\n)\n```\n\nThe lookahead part is `(?=\\d+:\\d+)` which requires the next part to be positive digits. However, if we have a negative duration like `-1:-2:-3`, this lookahead will fail because it doesn't account for the minus signs.\n\nThe fix suggested in the PR is to change:\n```python\nr'((?:(?P<hours>-?\\d+):)(?=\\d+:\\d+))?'\n```\n\nto:\n```python\nr'((?:(?P<hours>-?\\d+):)(?=-?\\d+:-?\\d+))?'\n```\n\nLet me create a test script first to reproduce the issue, then implement the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErkHCkgIDhABGAIqQGPD4W3Ni6q0HmX9kvUiFZLhZRjkFhKFo9Tvf1cMuBeHIMmdxmzPOArNB1CnyF6xm0OiZcLSFYio1v9orEn3lMoSDNeGKJWUsFkSNja6SBoM4WffTaia0psY0jHzIjD8VEj2KDIZSBD95NkdVF3uzZF2YMC43DUVWYnw0ZRNeNPYKWjZzgzBXGjncM8sgkAqngYi/E9oIbp1XPh3Sav8RNDYFGpwVy+zvoRASKBBL+p9ze5OTkrKjsxZU6KkwvXCU87GGh1uKz4v0QhzAIBPrM59rzOtMo2ud+kvG2pVkLknsMAEpMrpe8cpFADf+vdArxhK9m1Jscl0iBFrSA5/+WR5Sob86AH1J9XrqIinNC9rMgottzwo6kti+4lLYTW9wu/8GAbj5gSxoQKvK/hlOqo3R/VVF+qN8fZOI1j44F3HutZ3LhzOM5y6Tq4c3ev9r2T8jk5aWcxOfU1dFaQ+wIBzKjdqvdT5DBNo034P5ISMBSYpJOII8fXI/kQp7+AEfBAL9pDcZKVx4pIZ8Gbx5+uN9Nfe0b3bx8c/y/QYiATJ7qJGlgLV9C9aZHhd53GCzwpNUhoLssa0xaTdcugFPp+98iV5en4Zchlg+b8ypbF9W0vDsL7iNrDPAh1+EKWJAteu8+cGyNqznppY0Rw1xofTXjrJ8CpBF1D7c1WuVhBL4rg4rSDlfD6Vo5oilsrIOU7eAmFsJU3TeGdxoAH7AndZV1bMDzbQGWq+saXvbJwRBkw04ZdldrF/69tU5QETGMMej2zALLpUk2wCbspTknPrGp7skV2ItJIuM3J4vmD21GS0ptgscO4ZQrm0n46gFuruIBSGQ15Yi76DULV9sHUBvQaUl302vOBv6OzdpqoebWeNSI2JQip/FrlqFjeth2fVNAJHoKXOBNPwnIeR6P20a85errc3CJOdLIrauUL6ZmRx7ky23KyNi5R+7Gt92sX7OL4GPl0WJeFRLwSEmVR9LSZTN9EwMitpqDFYaqHl2sQ3Ar0hCBMsSdPbU32hhM5GnCrt0avgdQ1+7LSVOQpsyytvMeYJZ7paeGtxrXS85yAuCwf/Qu0U9SP//WyP5EoXBjdIIufGJmPDZawSQtUtuTjwz2nTBRgU6Kkvq/4XkHfO/ZHpbKd4I91os0dijfnh9jtLfUIOBYWt5+EVOnJ38V2wM79/WX/WjA+7OuK8JsBeBJOwBaNqPTf2UB9I/lmMN369J+mZnhbSpXW2vphF5rH9h5Fm/1S1RLHzyZcYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4815,
+    "completion_tokens": 790,
+    "total_tokens": 5605,
+    "cost": 0.02989875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4805,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02989875,
+      "upstream_inference_prompt_cost": 0.01804875,
+      "upstream_inference_completions_cost": 0.01185
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 218,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

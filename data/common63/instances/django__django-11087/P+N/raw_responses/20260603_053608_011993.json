@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432568-qYOYpdLbI64JDlJZQMXN",
+  "object": "chat.completion",
+  "created": 1780432568,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check if there are any signals or other mechanisms that might require all fields:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. When Django collects objects for deletion, it:\n\n1. In `collect()`, it calls `related_objects()` which returns a QuerySet\n2. This QuerySet fetches ALL fields of the related objects\n3. However, Django only needs:\n   - The primary key (for deletion)\n   - Foreign keys to parent models (for cascading deletion to parents)\n   - The model class itself (accessed via objs[0].__class__)\n\nThe fix is to optimize the `related_objects()` method to use `.only()` to fetch only the required fields:\n- Primary key\n- Parent foreign keys (from model._meta.parents)\n\nLet me look at the related_objects method more carefully:\n\n```python\ndef related_objects(self, related, objs):\n    \"\"\"\n    Get a QuerySet of objects related to `objs` via the relation `related`.\n    \"\"\"\n    return related.related_model._base_manager.using(self.using).filter(\n        **{\"%s__in\" % related.field.name: objs}\n    )\n```\n\nThis currently returns a full QuerySet with all fields. We need to modify it to use `.only()` to fetch only needed fields.\n\nThe fields needed are:\n1. Primary key (always needed)\n2. Parent foreign keys (for cascading deletion to parents - from model._meta.parents)\n\nLet me create a test to reproduce the issue first, then implement the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Jkep4TTmuq6aiaxKiqgQnr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"pre_delete\\\\|post_delete\\\" /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. When Django collects objects for deletion, it:\n\n1. In `collect()`, it calls `related_objects()` which returns a QuerySet\n2. This QuerySet fetches ALL fields of the related objects\n3. However, Django only needs:\n   - The primary key (for deletion)\n   - Foreign keys to parent models (for cascading deletion to parents)\n   - The model class itself (accessed via objs[0].__class__)\n\nThe fix is to optimize the `related_objects()` method to use `.only()` to fetch only the required fields:\n- Primary key\n- Parent foreign keys (from model._meta.parents)\n\nLet me look at the related_objects method more carefully:\n\n```python\ndef related_objects(self, related, objs):\n    \"\"\"\n    Get a QuerySet of objects related to `objs` via the relation `related`.\n    \"\"\"\n    return related.related_model._base_manager.using(self.using).filter(\n        **{\"%s__in\" % related.field.name: objs}\n    )\n```\n\nThis currently returns a full QuerySet with all fields. We need to modify it to use `.only()` to fetch only needed fields.\n\nThe fields needed are:\n1. Primary key (always needed)\n2. Parent foreign keys (for cascading deletion to parents - from model._meta.parents)\n\nLet me create a test to reproduce the issue first, then implement the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoULCkgIDhABGAIqQI5/wvvOFCAakwB6nqV1FZF/Hdokah3SYGhEVWkiBtGlFeaByUzUD+1O6yfJcxZVnYc+QoB41NMzHxxBNnAxvT8SDLO6tbzsyuzgcqhxQhoMUGoc/4esA5ASRnGwIjBui/YZbACGstj359tdqO9bu1emcyrKIDTV5ylNV+k8mDeZWzUDMtdsSXRhnTg5d0wq6gnbsdEd0tIWYZCKWPkVBeGyw/eDUn7ayWDrSPohmvmukEt5WxOKqYB76pM3HzQrAuvGfTHKlAaoe7dtLAf1kbupAZa1+5E6MzPhSYYN2M/JEE25mogNItgeOV2CCTe9+VHIi7Wq78p4SEL7maKtGy79uPiwG8oyhsvQQYHszEp3ImaYvEaBB+RvmSheQ8DHZwR+jWfwxefRTv6X1qU10k2oIoeA7+EzFiGAdhVMLU7LPjJHoMz6ZsH/lk7FFW1UUxW4UsHfPYmXdNk8mjU1Nv8aTXOnpczd0YeNfmSbjHNNDRaT7PwdBJsB0ipQhV0F1r7Gvw0AvEJt9843hkHuQLnQLu0v1ugqQobg/C7Cyji1LaJ3QwP70X2/V8TvpDnsNeSlbAB7z0CuVLPkqQv5Qvwhgl+B6c+4obOoyw8UDdk92XfUb2HcsBH/WsNFl68tjk2B2k9ZNEnyVjoPdEQkISxZDcGfRCwY8ZZ1B/Aq35uYxL6jajLHfdtK1zVYlvljUsh6dsjSgBaMx4eYbud6DTJmRmGz8ieUdS4Cj2QZwLhGxb0YJhVGW+/C1jDCRkPFXCeCkD8jIWxXSx+3ZesUGGDfFBn+vmwOx4nRqY6KPKqH+ioYXKIrhMnU3GOcaGUzHm6aS1u1dAVtVvwJac22Cbk9oo8cSj2X1RSvtQYHIckknzOyz4gASaV2y8TtXKSS8tEBxqy8LdVnnI9zOQ3iYez4LhoVk7DYKbXn/Pn9uosjzfaYyQ2ZqLrxRZ0hXHNkSXmQ6K/ue6oD5BJhgMh/Ko5Z6m66Xwa5slVP0IOtDxJsLBzqqmqm457IWVTn3Tv0wTGz+A+M9q4+dS/efPTuQHfP2RSjKb/WOkyZfPB4AzUDnrkrBwch+BRYWrPppOjC3lVZ+mznR7d5s2jdNTiIrr59j16eyormd2X0CskO2z3VhTeeZkgWTkhsl63I/IUm3wf/0wsePvH+GOwdK0qlfHIYtpgZm24PdW/05G8nD0PG2r5DaLqMLZXbLTkoRPxF0hrWS6FcWoF8hAlV1dsZTTGKLT4HBeDYpTrSn3cvRChNLSPRn/F8FvfHTrP2h5Aj2UHalwvKgxvnbRmGP+INrvjAFDC6zxJNKeLyi+O+0lb1IWNWTtp+COU5dO6tza+CZOEZb9TLPd84vk2JfuL6S7SUM+0EhiXJ3jlDat02mjvshDUYm8LP10rQdmUmqQf3yI2ehwHPeeD5qJuhr4WnupA3YgxSbLuqP8fVzAJnFlh1mxTbjpNN7YWRhdP5x/hZpzlJOBXXZ26FM5woQ2dqMJJAK9GZJV65YH5VDVF2UNmiF0IxSsW212nmZgwNcIYDXdwPv3EDXVlaporEoLoTuzEXDvfqa+fVzMpvWuvkTucTaSn14CJhkhXi4EkHDZUHFG9wJNzw7rZ4+R424HRkecp0wFP4E24CHhkmHc/tGKUzYy6DejdrMDa1PXew+pBign+q8pxrI8P9LBxMHK9ELgCwz9XQuVGrrlTpVsQmCn69/FEPP1v+EwFmgN3r3o5/gQcBAd0WUmPeOz5xxN4zn1lbl4n71MEpko9vQmXS/lUkGtcHjDfwd7uPlrFG6T4ZZ+6FAtcuFKyVAiOLLnMsEpoWG/UOL2RrJQwpEyvSUruBI1O9zYVS1USH5ssQeEfPni1LDlgON59OwkXgGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12765,
+    "completion_tokens": 433,
+    "total_tokens": 13198,
+    "cost": 0.05435625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12755,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05435625,
+      "upstream_inference_prompt_cost": 0.04786125,
+      "upstream_inference_completions_cost": 0.006495
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 337,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

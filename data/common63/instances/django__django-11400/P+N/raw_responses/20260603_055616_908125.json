@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433777-ymXFuOh24uQLDRBrExJo",
+  "object": "chat.completion",
+  "created": 1780433777,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue! Let me create a reproduction script to demonstrate the problem:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue:\n\n1. In `RelatedFieldListFilter.field_choices()` (line ~196 in the PR description):\n   - It sets `ordering = ()` initially\n   - It gets the `related_admin` from the registry\n   - If found, it sets `ordering = related_admin.get_ordering(request)`\n   - But if no related_admin is registered, it stays as an empty tuple `()`\n   - The problem is that it doesn't fall back to `field.remote_field.model._meta.ordering`\n\n2. In `RelatedOnlyFieldListFilter.field_choices()` (line ~422 in the PR description):\n   - It calls `field.get_choices()` WITHOUT passing the `ordering` parameter at all\n   - This means it doesn't respect the ModelAdmin ordering either\n\nLet me create a reproduction script to verify the issue, then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UnE9ccg4UFcrwxtTjdyzJU",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\n# Reproduction script for ordering issue in RelatedFieldListFilter and RelatedOnlyFieldListFilter\\n\\nimport os\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n            'django.contrib.admin',\\n        ],\\n        ROOT_URLCONF='',\\n        SECRET_KEY='test-secret-key',\\n    )\\n    django.setup()\\n\\nfrom django.db import models\\nfrom django.contrib import admin\\nfrom django.contrib.admin.filters import RelatedFieldListFilter, RelatedOnlyFieldListFilter\\nfrom django.test import RequestFactory\\n\\n# Create test models\\nclass Author(models.Model):\\n    name = models.CharField(max_length=100)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n        ordering = ['name']  # Default ordering in Meta\\n        \\n    def __str__(self):\\n        return self.name\\n\\nclass Book(models.Model):\\n    title = models.CharField(max_length=100)\\n    author = models.ForeignKey(Author, on_delete=models.CASCADE)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n        \\n    def __str__(self):\\n        return self.title\\n\\n# Register Author with admin to test ModelAdmin ordering\\nclass AuthorAdmin(admin.ModelAdmin):\\n    ordering = ['-name']  # Reverse ordering in admin\\n\\n# Register Book admin\\nclass BookAdmin(admin.ModelAdmin):\\n    list_filter = ['author']\\n\\n# Create admin site\\nadmin_site = admin.AdminSite()\\nadmin_site.register(Author, AuthorAdmin)\\nadmin_site.register(Book, BookAdmin)\\n\\n# Create tables\\nfrom django.db import connection\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(Author)\\n    schema_editor.create_model(Book)\\n\\n# Test RelatedFieldListFilter behavior\\nprint(\\\"Testing RelatedFieldListFilter:\\\")\\nprint(\\\"=\\\" * 60)\\n\\nrequest = RequestFactory().get('/')\\nrequest.user = None\\n\\nbook_admin = admin_site._registry[Book]\\nauthor_field = Book._meta.get_field('author')\\n\\n# Test 1: With registered ModelAdmin (should use ModelAdmin ordering)\\nprint(\\\"\\\\n1. With registered ModelAdmin (Author):\\\")\\nfilter1 = RelatedFieldListFilter(\\n    author_field, request, {}, Book, book_admin, 'author'\\n)\\nordering1 = ()\\nrelated_admin1 = book_admin.admin_site._registry.get(author_field.remote_field.model)\\nif related_admin1 is not None:\\n    ordering1 = related_admin1.get_ordering(request)\\nprint(f\\\"   Ordering used: {ordering1}\\\")\\nprint(f\\\"   Expected: ('-name',) from AuthorAdmin.ordering\\\")\\n\\n# Test 2: Without registered ModelAdmin (should fall back to Model._meta.ordering)\\nprint(\\\"\\\\n2. Without registered ModelAdmin:\\\")\\n# Temporarily unregister Author\\ntemp_author_admin = admin_site._registry.pop(Author)\\nfilter2 = RelatedFieldListFilter(\\n    author_field, request, {}, Book, book_admin, 'author'\\n)\\nordering2 = ()\\nrelated_admin2 = book_admin.admin_site._registry.get(author_field.remote_field.model)\\nif related_admin2 is not None:\\n    ordering2 = related_admin2.get_ordering(request)\\nprint(f\\\"   Ordering used: {ordering2}\\\")\\nprint(f\\\"   Expected: ('name',) from Author.Meta.ordering\\\")\\nprint(f\\\"   ISSUE: Empty tuple () is used instead of Meta.ordering!\\\")\\n# Re-register Author\\nadmin_site.register(Author, AuthorAdmin)\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Testing RelatedOnlyFieldListFilter:\\\")\\nprint(\\\"=\\\" * 60)\\n\\n# Test 3: RelatedOnlyFieldListFilter (should use ModelAdmin ordering but doesn't)\\nprint(\\\"\\\\n3. RelatedOnlyFieldListFilter with registered ModelAdmin:\\\")\\nprint(\\\"   ISSUE: ordering parameter is not passed to field.get_choices()!\\\")\\nprint(\\\"   So it doesn't use either ModelAdmin ordering or Meta.ordering\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Summary of Issues:\\\")\\nprint(\\\"=\\\" * 60)\\nprint(\\\"1. RelatedFieldListFilter doesn't fall back to Model._meta.ordering\\\")\\nprint(\\\"   when no ModelAdmin is registered for the related model.\\\")\\nprint(\\\"2. RelatedOnlyFieldListFilter doesn't pass ordering to field.get_choices()\\\")\\nprint(\\\"   at all, so it ignores both ModelAdmin and Meta ordering.\\\")\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue:\n\n1. In `RelatedFieldListFilter.field_choices()` (line ~196 in the PR description):\n   - It sets `ordering = ()` initially\n   - It gets the `related_admin` from the registry\n   - If found, it sets `ordering = related_admin.get_ordering(request)`\n   - But if no related_admin is registered, it stays as an empty tuple `()`\n   - The problem is that it doesn't fall back to `field.remote_field.model._meta.ordering`\n\n2. In `RelatedOnlyFieldListFilter.field_choices()` (line ~422 in the PR description):\n   - It calls `field.get_choices()` WITHOUT passing the `ordering` parameter at all\n   - This means it doesn't respect the ModelAdmin ordering either\n\nLet me create a reproduction script to verify the issue, then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eo0HCkgIDhABGAIqQMPYInnpn33vYqP3BH4R+FZUNQOV/Bo+UjQSgwBGiHm5UwrsIdhskL3uul9Z1pdlrExvLB1K9X0nbdPJpUEID8oSDFkLpW4OOI9ckuEA7hoMnolOdYwOK2xKKxTcIjA65x++O3GDcCvjOxk71uI2JIRFfQwLtZNhmuewzenXB0g42N9RdhxsvjqF9uwOFoQq8gVR79gv4vx/AyETyH/1WNqLhm2U2g2Qlp+nUdV5BdrRP4oEqPTyRhkNsVRhen4DImqJbobYFpS09kD7iCZ7l0tlldijy4HGMLJ5bNA+8HMfIwsMm7XC0EzLxiB7rtHXB40JJLqnfOv0KITUh9cBP0gHJgUmNX7o1MC+/M3A+jtf/NWzojT6tcoZGices5W86rqDeXN7/ECIXfbH5tMhU0XYh49qtbgTzP7OXhv1Ej+B6OmHqbP/FeasF73BbbM8ge0u4f+WxBkSXubD4pCNBrozQks3xR4tDyrw4VFL3q+d+9yRny6iIXP5APx3PjLMpunhZ3ieXsG63a26HussN52Bxne55MGhi5KSdKXO44VWBYWt7kXr3PAGZbC8SWuYWZwgvnJaDwnqSeKlJouDqP47svqO5ilJfrHsyRTm1tEflsizT3tzhKAH1i5Zj6gdi8XeLsXkhW5bI2pGnEBEB6koKKrc6sTiCZ23HOizbAuHs0V3UQHcqMQsZAk1teNXWNCH332NDic9TpEQNtHcgXm35u4YFMeD7TsnwDq0Ave+7OF2po0c1+2uBhIBFvhERosp2xkHptkeZ2YMfhR+BHmOaeOl04GPEtPKC6Zalp27Y3aWxEBI4zpbTHB85Vhl5Y3lbyO2Ft2eOiNFioOQdRHx9xAmuPvC0IEVNIH8dWoNT519BKDQ1Qxm7THblnRQTO1ro3SXx5Um2MAy4oRz7tYarzU3psI0xHTWj3hhMKAjhUclUIJ7Mw8obiS6YlzYV+oIVpYSlKeldtrc/HHajugW8YRTA27g5H50UPmS10pFq8woZvusKFkdHu1Xk4qzBSYrD/4W4tXyTmkMII0MrqYyx1ygMHerpaW8RDX6PxL3Bm3lSSw7rvP++q6UsQusTXUlH2hKnfjHkzPnywkDYCRGOMBsGmJvyFdHD+ldKvMkUpt33RdjGCIRRu78ZK5zrJx3DB1hLALqy3PMavtPqB9jXQj7p7hTZ23LrgzIZn8h0+55GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7655,
+    "completion_tokens": 1501,
+    "total_tokens": 9156,
+    "cost": 0.05121375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7645,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05121375,
+      "upstream_inference_prompt_cost": 0.02869875,
+      "upstream_inference_completions_cost": 0.022515
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 197,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

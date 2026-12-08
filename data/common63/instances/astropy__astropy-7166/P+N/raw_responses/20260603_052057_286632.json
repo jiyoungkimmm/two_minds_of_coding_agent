@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431657-we41NXrOw9jMfuk8AG0k",
+  "object": "chat.completion",
+  "created": 1780431657,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let's create a comprehensive test to verify our fix:",
+        "refusal": null,
+        "reasoning": "Good! The changes have been applied. Now let me create a comprehensive test to verify that the fix works and doesn't break anything:\n\n1. Test properties\n2. Test regular functions\n3. Test classmethod and staticmethod\n4. Test that it still obeys the public member filtering\n5. Test multiple inheritance",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01NJTBv9DYR4HA4FxUuGqTGK",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_comprehensive.py << 'EOF'\\n\\\"\\\"\\\"\\nComprehensive test for the InheritDocstrings fix.\\n\\\"\\\"\\\"\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom astropy.utils.misc import InheritDocstrings\\n\\n\\nclass BaseClass(metaclass=InheritDocstrings):\\n    def regular_method(self):\\n        \\\"\\\"\\\"Base regular method docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        \\\"\\\"\\\"Base property docstring.\\\"\\\"\\\"\\n        return 1\\n    \\n    @classmethod\\n    def my_classmethod(cls):\\n        \\\"\\\"\\\"Base classmethod docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @staticmethod\\n    def my_staticmethod():\\n        \\\"\\\"\\\"Base staticmethod docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    def _private_method(self):\\n        \\\"\\\"\\\"This should not be inherited.\\\"\\\"\\\"\\n        pass\\n\\n\\nclass DerivedClass(BaseClass):\\n    def regular_method(self):\\n        # No docstring - should inherit\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        # No docstring - should inherit\\n        return 2\\n    \\n    @classmethod\\n    def my_classmethod(cls):\\n        # No docstring - should inherit\\n        pass\\n    \\n    @staticmethod\\n    def my_staticmethod():\\n        # No docstring - should inherit\\n        pass\\n    \\n    def _private_method(self):\\n        # Private - should not inherit\\n        pass\\n\\n\\nclass DerivedWithDocs(BaseClass):\\n    def regular_method(self):\\n        \\\"\\\"\\\"Overridden regular method docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        \\\"\\\"\\\"Overridden property docstring.\\\"\\\"\\\"\\n        return 3\\n\\n\\n# Run tests\\nprint(\\\"Test 1: Regular method inheritance\\\")\\nassert DerivedClass.regular_method.__doc__ == \\\"Base regular method docstring.\\\", \\\\\\n    f\\\"Expected 'Base regular method docstring.', got {DerivedClass.regular_method.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\nTest 2: Property inheritance\\\")\\nassert DerivedClass.my_property.__doc__ == \\\"Base property docstring.\\\", \\\\\\n    f\\\"Expected 'Base property docstring.', got {DerivedClass.my_property.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\nTest 3: Classmethod inheritance\\\")\\nassert DerivedClass.my_classmethod.__doc__ == \\\"Base classmethod docstring.\\\", \\\\\\n    f\\\"Expected 'Base classmethod docstring.', got {DerivedClass.my_classmethod.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\nTest 4: Staticmethod inheritance\\\")\\nassert DerivedClass.my_staticmethod.__doc__ == \\\"Base staticmethod docstring.\\\", \\\\\\n    f\\\"Expected 'Base staticmethod docstring.', got {DerivedClass.my_staticmethod.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\nTest 5: Private methods should not inherit\\\")\\nassert DerivedClass._private_method.__doc__ is None, \\\\\\n    f\\\"Private method should not inherit docstring, got {DerivedClass._private_method.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\nTest 6: Explicit docstrings should not be overridden\\\")\\nassert DerivedWithDocs.regular_method.__doc__ == \\\"Overridden regular method docstring.\\\", \\\\\\n    f\\\"Expected 'Overridden regular method docstring.', got {DerivedWithDocs.regular_method.__doc__!r}\\\"\\nassert DerivedWithDocs.my_property.__doc__ == \\\"Overridden property docstring.\\\", \\\\\\n    f\\\"Expected 'Overridden property docstring.', got {DerivedWithDocs.my_property.__doc__!r}\\\"\\nprint(\\\"✓ PASS\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\"*50)\\nprint(\\\"All tests passed! ✓\\\")\\nprint(\\\"=\\\"*50)\\nEOF\\npython /testbed/test_comprehensive.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! The changes have been applied. Now let me create a comprehensive test to verify that the fix works and doesn't break anything:\n\n1. Test properties\n2. Test regular functions\n3. Test classmethod and staticmethod\n4. Test that it still obeys the public member filtering\n5. Test multiple inheritance",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtMDCkgIDhABGAIqQJP8mpY9riNkldgheDJvd0SOMagfPwEy2LBjq+X8apxmQZJ5RlAnj2cBg9Jh0YCVS1G2kuq540yM4RJhWY2CLQQSDNEBQdgxnSJdqT0+HhoMqF4/pMVyXxn8ahoCIjCMTgYeU2wwgMMAKTT9R8Kvpr86qKyocWsNGoPjd7kYqd1umhzQPD8Czfj6qM+viYwquAILL/J8Ju+iWUNNE+WCZBvdiiDGxO7ObZlUps0oNU7iHVIE405PM0GoFIhoE6aA9X9U29B9tQZjL3Dk8U0NmMI1RnD17+1m4T3It2MNtd98TauGZ0xs69UZGI2aL2rGaExOK975SZSTLF/uHYb9vT94PDZUVoiQrPQXhkgid2PZHCU4qgrYABNwv33wwN7GBiHhqvf4mf5/At53YZEeSgyVF15FE1BnPdgvzRYS4TjaM9TjUKNWjxbnZmoKN8S1LheKEdhaZFlbmWAjS/rwVjdjh66F2tP8y6u6XcUnLPqPEJ3lJacWd5+IUY35x9yqb8Jbua9c9yYzLVdH0jNXO5voPnCJFOj85WCCSQ4cEfMiWEfzL05ihL0Xk+E7TFdYe3giF0/vNj7IoLnJVA+3YXVSpjYRNwvRyR0YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15570,
+    "completion_tokens": 1112,
+    "total_tokens": 16682,
+    "cost": 0.07506,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15560,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07506,
+      "upstream_inference_prompt_cost": 0.05838,
+      "upstream_inference_completions_cost": 0.01668
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 80,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

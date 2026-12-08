@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431290-uECgZupx3dvXehUuE6LR",
+  "object": "chat.completion",
+  "created": 1780431290,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me understand what format Python's `str()` uses for scientific notation:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The `_format_float` function always uses `.16G` format which can produce unnecessarily long string representations. As suggested in the PR description, we should:\n\n1. First try using `str(value)` which gives Python's natural string representation\n2. Check if it fits in 20 characters\n3. Check if it round-trips correctly (i.e., `float(str(value)) == value`)\n4. Only if it doesn't fit or doesn't round-trip correctly, fall back to the current `.16G` format approach\n\nLet me check the requirements:\n- The string needs to fit in 20 characters (that's the FITS standard for value fields)\n- It needs to have a decimal point (for FITS compliance)\n- It needs to round-trip correctly\n\nLet me write a fix:\n\n```python\ndef _format_float(value):\n    \"\"\"Format a floating number to make sure it gets the decimal point.\"\"\"\n    # First try using Python's str() representation if it's compact and accurate\n    str_value = str(value)\n    \n    # Check if str(value) round-trips correctly and fits in 20 characters\n    if len(str_value) <= 20 and float(str_value) == value:\n        value_str = str_value\n        # Ensure it has a decimal point for FITS compliance\n        if \".\" not in value_str and \"E\" not in value_str and \"e\" not in value_str:\n            value_str += \".0\"\n    else:\n        # Fall back to the original .16G format for edge cases\n        value_str = f\"{value:.16G}\"\n        if \".\" not in value_str and \"E\" not in value_str:\n            value_str += \".0\"\n    \n    # Handle scientific notation formatting (existing code)\n    if \"E\" in value_str:\n        # On some Windows builds of Python (and possibly other platforms?) the\n        # exponent is zero-padded out to, it seems, three digits.  Normalize\n        # the format to pad only to two digits.\n        significand, exponent = value_str.split(\"E\")\n        if exponent[0] in (\"+\", \"-\"):\n            sign = exponent[0]\n            exponent = exponent[1:]\n        else:\n            sign = \"\"\n        value_str = f\"{significand}E{sign}{int(exponent):02d}\"\n\n    # Limit the value string to at most 20 characters.\n    str_len = len(value_str)\n\n    if str_len > 20:\n        idx = value_str.find(\"E\")\n\n        if idx < 0: # No exponent, need to truncate the decimal part\n            # Find the decimal point and trim trailing digits\n            decimal_idx = value_str.find(\".\")\n            if decimal_idx >= 0:\n                value_str = value_str[:20]\n        else: # Has exponent, need to reduce significant digits\n            # Calculate how many digits we can keep before the exponent\n            max_sig_digits = 20 - len(value_str) + idx\n            value_str = value_str[:max_sig_digits] + value_str[idx:]\n\n    return value_str\n```\n\nAlso need to account for lowercase 'e' that Python might produce in scientific notation format.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_0123vhuURL5hTouApyb2FxSY",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Test what Python's str() produces for various floats\\ntest_values = [\\n    0.009125,           # The issue case\\n    1e-10,              # Scientific notation - small\\n    1e20,               # Scientific notation - large\\n    1.23e-5,            # Mixed\\n    float('inf'),       # Edge case\\n]\\n\\nfor value in test_values:\\n    str_val = str(value)\\n    print(f\\\"value: {value}\\\")\\n    print(f\\\"  str():    '{str_val}'\\\")\\n    print(f\\\"  has 'e':  {'e' in str_val}\\\")\\n    print(f\\\"  has 'E':  {'E' in str_val}\\\")\\n    print()\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The `_format_float` function always uses `.16G` format which can produce unnecessarily long string representations. As suggested in the PR description, we should:\n\n1. First try using `str(value)` which gives Python's natural string representation\n2. Check if it fits in 20 characters\n3. Check if it round-trips correctly (i.e., `float(str(value)) == value`)\n4. Only if it doesn't fit or doesn't round-trip correctly, fall back to the current `.16G` format approach\n\nLet me check the requirements:\n- The string needs to fit in 20 characters (that's the FITS standard for value fields)\n- It needs to have a decimal point (for FITS compliance)\n- It needs to round-trip correctly\n\nLet me write a fix:\n\n```python\ndef _format_float(value):\n    \"\"\"Format a floating number to make sure it gets the decimal point.\"\"\"\n    # First try using Python's str() representation if it's compact and accurate\n    str_value = str(value)\n    \n    # Check if str(value) round-trips correctly and fits in 20 characters\n    if len(str_value) <= 20 and float(str_value) == value:\n        value_str = str_value\n        # Ensure it has a decimal point for FITS compliance\n        if \".\" not in value_str and \"E\" not in value_str and \"e\" not in value_str:\n            value_str += \".0\"\n    else:\n        # Fall back to the original .16G format for edge cases\n        value_str = f\"{value:.16G}\"\n        if \".\" not in value_str and \"E\" not in value_str:\n            value_str += \".0\"\n    \n    # Handle scientific notation formatting (existing code)\n    if \"E\" in value_str:\n        # On some Windows builds of Python (and possibly other platforms?) the\n        # exponent is zero-padded out to, it seems, three digits.  Normalize\n        # the format to pad only to two digits.\n        significand, exponent = value_str.split(\"E\")\n        if exponent[0] in (\"+\", \"-\"):\n            sign = exponent[0]\n            exponent = exponent[1:]\n        else:\n            sign = \"\"\n        value_str = f\"{significand}E{sign}{int(exponent):02d}\"\n\n    # Limit the value string to at most 20 characters.\n    str_len = len(value_str)\n\n    if str_len > 20:\n        idx = value_str.find(\"E\")\n\n        if idx < 0: # No exponent, need to truncate the decimal part\n            # Find the decimal point and trim trailing digits\n            decimal_idx = value_str.find(\".\")\n            if decimal_idx >= 0:\n                value_str = value_str[:20]\n        else: # Has exponent, need to reduce significant digits\n            # Calculate how many digits we can keep before the exponent\n            max_sig_digits = 20 - len(value_str) + idx\n            value_str = value_str[:max_sig_digits] + value_str[idx:]\n\n    return value_str\n```\n\nAlso need to account for lowercase 'e' that Python might produce in scientific notation format.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9128,
+    "completion_tokens": 966,
+    "total_tokens": 10094,
+    "cost": 0.0487125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9118,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0487125,
+      "upstream_inference_prompt_cost": 0.0342225,
+      "upstream_inference_completions_cost": 0.01449
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 751,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

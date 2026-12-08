@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433893-fhBMcqzUxIcAdPpLT5W9",
+  "object": "chat.completion",
+  "created": 1780433893,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. Let me create a reproduction script to demonstrate the problem:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. Let me analyze the problematic code:\n\nLines 51-52 in `construct_instance`:\n```python\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThe problem is that this code checks if:\n1. The field has a default value (`f.has_default()`)\n2. The value was omitted from the form data (`value_omitted_from_data`)\n\nIf both are true, it skips setting the field value, leaving the default. This means even if you set a value in `cleaned_data` (in clean() methods), it will be ignored if the field wasn't in the original POST data and has a default value.\n\nThe PR description states:\n> Currently, when submitting a form, if 'some_field' isn't in the data payload (e.g. it wasn't included in the form, perhaps because its value is derived from another field), and 'some_field' has a default value on the model, it cannot be overwritten with 'self.cleaned_data'.\n\nThe fix should be to check if the field is in `cleaned_data`. If it's in `cleaned_data`, we should respect that value, even if it wasn't in the original POST data and the field has a default.\n\nSo the logic should be:\n1. If the field is in cleaned_data, use it (regardless of whether it was in POST data or has a default)\n2. If the field is not in cleaned_data, then leave the default alone\n\nLet me write a test script to reproduce the issue first.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018uL5gJ1VGXUcqAwHxxcMZX",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport os\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        USE_TZ=False,\\n    )\\n    django.setup()\\n\\nfrom django.db import models\\nfrom django.forms import ModelForm\\n\\n# Create a test model with a field that has a default value\\nclass TestModel(models.Model):\\n    name = models.CharField(max_length=100)\\n    status = models.CharField(max_length=50, default='pending')\\n    \\n    class Meta:\\n        app_label = 'test'\\n\\n# Create a ModelForm that derives status from another field\\nclass TestModelForm(ModelForm):\\n    class Meta:\\n        model = TestModel\\n        fields = ['name']  # Note: status is not included in the form\\n    \\n    def clean(self):\\n        cleaned_data = super().clean()\\n        # Derive status from the name field\\n        if cleaned_data.get('name') == 'urgent':\\n            cleaned_data['status'] = 'high_priority'\\n        else:\\n            cleaned_data['status'] = 'normal'\\n        return cleaned_data\\n\\n# Test the issue\\nprint(\\\"Testing the issue...\\\")\\nprint(\\\"-\\\" * 50)\\n\\n# Create the form with data\\nform = TestModelForm(data={'name': 'urgent'})\\n\\nif form.is_valid():\\n    print(f\\\"Form is valid\\\")\\n    print(f\\\"cleaned_data: {form.cleaned_data}\\\")\\n    \\n    # Create an instance\\n    instance = form.save(commit=False)\\n    print(f\\\"Instance status: {instance.status}\\\")\\n    print(f\\\"Expected status: high_priority\\\")\\n    \\n    if instance.status == 'high_priority':\\n        print(\\\"✓ SUCCESS: cleaned_data properly overwrote the default value\\\")\\n    else:\\n        print(\\\"✗ FAILURE: cleaned_data did NOT overwrite the default value\\\")\\n        print(f\\\"  Got '{instance.status}' instead of 'high_priority'\\\")\\nelse:\\n    print(\\\"Form is invalid\\\")\\n    print(form.errors)\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. Let me analyze the problematic code:\n\nLines 51-52 in `construct_instance`:\n```python\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThe problem is that this code checks if:\n1. The field has a default value (`f.has_default()`)\n2. The value was omitted from the form data (`value_omitted_from_data`)\n\nIf both are true, it skips setting the field value, leaving the default. This means even if you set a value in `cleaned_data` (in clean() methods), it will be ignored if the field wasn't in the original POST data and has a default value.\n\nThe PR description states:\n> Currently, when submitting a form, if 'some_field' isn't in the data payload (e.g. it wasn't included in the form, perhaps because its value is derived from another field), and 'some_field' has a default value on the model, it cannot be overwritten with 'self.cleaned_data'.\n\nThe fix should be to check if the field is in `cleaned_data`. If it's in `cleaned_data`, we should respect that value, even if it wasn't in the original POST data and the field has a default.\n\nSo the logic should be:\n1. If the field is in cleaned_data, use it (regardless of whether it was in POST data or has a default)\n2. If the field is not in cleaned_data, then leave the default alone\n\nLet me write a test script to reproduce the issue first.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5252,
+    "completion_tokens": 1058,
+    "total_tokens": 6310,
+    "cost": 0.0355575,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5242,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0355575,
+      "upstream_inference_prompt_cost": 0.0196875,
+      "upstream_inference_completions_cost": 0.01587
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 374,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

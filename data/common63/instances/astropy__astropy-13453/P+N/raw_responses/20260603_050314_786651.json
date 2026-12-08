@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430596-m72VE3Ts9rR1maYX6V9O",
+  "object": "chat.completion",
+  "created": 1780430596,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check how the `data` class variable is set up in other writers:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue clearly. The HTML writer directly uses `col.info.iter_str_vals()` when getting string values from columns, but it should first apply the formats from `self.data.formats` dictionary by setting `col.info.format` for each column before calling `iter_str_vals()`.\n\nLooking at the core module:\n1. The `formats` parameter is passed to `writer.data.formats` (line 1727 in core.py)\n2. The BaseData class has a `_set_col_formats()` method (line 934-938) that applies formats to columns by setting `col.info.format` for each column\n3. Other writers use the `str_vals()` method which calls `_set_col_formats()` before calling `iter_str_vals()`\n\nThe HTML writer (html.py) directly calls `col.info.iter_str_vals()` at line ~440 without applying the formats first.\n\nThe fix is to call `self.data._set_col_formats()` in the HTML writer's `write()` method before using `iter_str_vals()`.\n\nLet me now write the fix:\n\nIn the HTML writer's `write()` method, after `self.data._set_fill_values(cols)`, we need to add:\n```python\nself.data._set_col_formats()\n```\n\nLet me trace through the code more carefully to ensure I have the right solution.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_014yn1Px6RgLbTVZ6e68SEKN",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"data_class = \\\" /testbed/astropy/io/ascii/html.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue clearly. The HTML writer directly uses `col.info.iter_str_vals()` when getting string values from columns, but it should first apply the formats from `self.data.formats` dictionary by setting `col.info.format` for each column before calling `iter_str_vals()`.\n\nLooking at the core module:\n1. The `formats` parameter is passed to `writer.data.formats` (line 1727 in core.py)\n2. The BaseData class has a `_set_col_formats()` method (line 934-938) that applies formats to columns by setting `col.info.format` for each column\n3. Other writers use the `str_vals()` method which calls `_set_col_formats()` before calling `iter_str_vals()`\n\nThe HTML writer (html.py) directly calls `col.info.iter_str_vals()` at line ~440 without applying the formats first.\n\nThe fix is to call `self.data._set_col_formats()` in the HTML writer's `write()` method before using `iter_str_vals()`.\n\nLet me now write the fix:\n\nIn the HTML writer's `write()` method, after `self.data._set_fill_values(cols)`, we need to add:\n```python\nself.data._set_col_formats()\n```\n\nLet me trace through the code more carefully to ensure I have the right solution.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ep8KCkgIDhABGAIqQKschoMn2BkxNEBBAHxQcwPFGu/N+hC1rpvRHsQt/Uhu9+wuHrmbFmxqTavvedBjCAXNmUP8lbM4nrHVfsonARgSDDE1d0zs1oDMg5afVhoMAXNq5L8e27mHPOR8IjDSjXEWKAfPUAPHmbii/CA4ZDmDc9ahLnXOEowKRFJDU5H7OlvK6j0xHKLf62QnOAEqhAlqO1MPOKunzAKvwLe7FcH8iLebONv+K0IfyoL2QT6FwJ9sg8DFAJcT3WevC3BDWvvDCd+JTRZhjLbplWTXoX0TyFVkJPU/EGbW8rp/tVPkM2uJNGZeUxCQK7KckCO+eNPr1Mzc+KqhpmOEzdRLZYQEs6xKM9uMUSndcMG7o7FMb8WQ2p26ylBgfkj+8VyeokKpVw0M3dNrU0eiYPDA0TQCeRSZ3vHv2yLX52QBwA54WD6eK0nbjvQ3wM4As9fm/O2YdJ93Nn1aornFWYuRdSr+eSUuL44HhigvOLP0S7UVj32p4E2F0Yug/x/8EndK8c9vLlES+CFkCpeJVwACDLivj09xqBmWSTculBr+zYcxSSMdGwnQe0ergaWtWYGa0U7MrmRpCR4l7Xwfbmy3e0TpuHIp7MezjIZHQMbM1boLip7GqgBV1fWg8qe4No4YPkBhoYtqoQYtVkuX0Hdnyg6HK1XaK9Tu/D6+MCd8BpOFDXsH8no2AkcOkn3WDhD26fPf7dTcNZuUlVdQ2xESDVgK2yQ1naB5mQY8dz98gmMBr11FSoeHlQKeOC+tOCE8tZyM+54GSnGrx4+c7Kn+hpPnU3MldqCT2P/9Q8IrErg09QOGv79cvfM4Baw4Szi6PDvga/6Gnml2IhR12E5lzVThWdgXKGK+BNtUS9Mkg6v3YgODSDpNn2TP0XrWTtn/Z73Hn/awhXkil4wUJOfFApu5zV5xGCiwevHjW9DG2xL88BBHkb+/IagtYg7ATCTayeipCYhNLYqeJh49fRMX0hzLDWp77Vv3A+6fmQ3+LtLXOAn+XH6ODh8OP7LAQZNuy5hAHsS5gyT3PkyoZGPw0J0jMs2aKznX4Q7VzRvHrKQdM0kkJQM/BHR3IvqU03rGGL5bWbbLTkSJFYJnM7wrUNB6izYCQQxmjc58OyYF1EY8wgZBDhLXyUSHrq2WqUwXnCvGU42Qi6glrKQ940BAy/zfEe/+n2/vIXUP04tQzxzfSaXY2g8TVXqs2bngr6ImvC+Yxm0B88d1S2M4WFeBDMyobdqVgsc7tBqZoUKXu/0/OZ2tvZ+7wfj7P6Q+retwkAXeCHtPkQXwOi4GnlFQSCFI3god00b9g1YSS/G54/Azb27k4r6t2Ba0giVGRfOGiLwgKrfWtLadMBhH1kmkivSC3/SFjfbjtHS4HEnxTQNrwQu0bGgS3azYUyh8frbSQiAPTmpbH9yQNDrDUa0MykpQusOVGp234VFD2IR1DUUufLZoiiQD9H8GU9TZpt1YQKpvFa6OMfDsCBoZVbaGVunFfsO23kypZVbpZslFWt+HiCFAmdRyFeuz2ZwpYBqTbIV6hW1ubBUYqLUdJdi26HxK6m22g5FmXxgKmgfR9K03NN2NFCrTkpAXN1FJ2rDhx2DjRp9fxd5leNUOeLHT7PMlo8/R4olsKhoko/jg+GewnW8CkZ412ysO2IicnUzQyvOVtcQBvQuhqe47BVUV+e4ZxOiTiY/7D+i/eDJsIg3TduTGrYVnay/7fsXW01KoXdEImG04GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20809,
+    "completion_tokens": 429,
+    "total_tokens": 21238,
+    "cost": 0.08446125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20799,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08446125,
+      "upstream_inference_prompt_cost": 0.07802625,
+      "upstream_inference_completions_cost": 0.006435
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 300,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

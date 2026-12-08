@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433196-codwNqDAmHNYYbVrMM6b",
+  "object": "chat.completion",
+  "created": 1780433196,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The patch has been successfully submitted. Here's a summary of the changes made:\n\n## Summary of Changes\n\n### Issue\nThe `TIME_ZONE` value in `DATABASES` settings was not being used when making dates timezone-aware on MySQL and Oracle. Instead, these backends were hardcoding 'UTC' as the source timezone, causing incorrect behavior with legacy databases that store datetimes in non-UTC timezones.\n\n### Solution\n\n**1. MySQL (`django/db/backends/mysql/operations.py`)**\n- Modified `_convert_field_to_tz()` method to use `self.connection.timezone_name` instead of hardcoded `'UTC'`\n- Now generates: `CONVERT_TZ(field, 'database_tz', 'target_tz')` instead of `CONVERT_TZ(field, 'UTC', 'target_tz')`\n\n**2. Oracle (`django/db/backends/oracle/operations.py`)**\n- Modified `_convert_field_to_tz()` method to use `self.connection.timezone_name` instead of hardcoded `'0:00'` (UTC offset)\n- Now generates: `FROM_TZ(field, 'database_tz')` instead of `FROM_TZ(field, '0:00')`\n\n### Impact\n- Fixes `__date` lookups when using legacy databases with non-UTC timezones\n- When database and application timezones match, no timezone conversion is needed (important for MySQL without timezone tables loaded)\n- Properly respects the per-database `TIME_ZONE` setting in multi-database configurations",
+        "refusal": null,
+        "reasoning": "The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the task has been submitted successfully.\n\nLet me summarize what was fixed:\n\n1. **MySQL operations (`django/db/backends/mysql/operations.py`)**: \n   - Changed `_convert_field_to_tz` method to use `self.connection.timezone_name` instead of hardcoded `'UTC'` as the source timezone\n   - This fixes the issue where `CONVERT_TZ` was always converting from UTC, ignoring the database's TIME_ZONE setting\n\n2. **Oracle operations (`django/db/backends/oracle/operations.py`)**: \n   - Changed `_convert_field_to_tz` method to use `self.connection.timezone_name` instead of hardcoded `'0:00'` (UTC offset) as the source timezone\n   - Updated the comment to reflect that it converts from database time zone (not just UTC)\n   - This fixes the issue where `FROM_TZ` was always assuming UTC as the source timezone\n\nThe fix addresses the main issue described in the PR:\n- When a legacy database stores datetimes in a non-UTC timezone (e.g., 'Europe/Paris')\n- And the database is configured with `TIME_ZONE = 'Europe/Paris'` in DATABASES settings\n- The timezone conversion operations now properly convert FROM the database timezone TO the application timezone\n- This makes `__date` lookups work correctly without requiring MySQL timezone tables when source and target timezones are the same\n\nThe patch was successfully submitted!",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The output shows \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" followed by the patch content, which means the task has been submitted successfully.\n\nLet me summarize what was fixed:\n\n1. **MySQL operations (`django/db/backends/mysql/operations.py`)**: \n   - Changed `_convert_field_to_tz` method to use `self.connection.timezone_name` instead of hardcoded `'UTC'` as the source timezone\n   - This fixes the issue where `CONVERT_TZ` was always converting from UTC, ignoring the database's TIME_ZONE setting\n\n2. **Oracle operations (`django/db/backends/oracle/operations.py`)**: \n   - Changed `_convert_field_to_tz` method to use `self.connection.timezone_name` instead of hardcoded `'0:00'` (UTC offset) as the source timezone\n   - Updated the comment to reflect that it converts from database time zone (not just UTC)\n   - This fixes the issue where `FROM_TZ` was always assuming UTC as the source timezone\n\nThe fix addresses the main issue described in the PR:\n- When a legacy database stores datetimes in a non-UTC timezone (e.g., 'Europe/Paris')\n- And the database is configured with `TIME_ZONE = 'Europe/Paris'` in DATABASES settings\n- The timezone conversion operations now properly convert FROM the database timezone TO the application timezone\n- This makes `__date` lookups work correctly without requiring MySQL timezone tables when source and target timezones are the same\n\nThe patch was successfully submitted!",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 42832,
+    "completion_tokens": 746,
+    "total_tokens": 43578,
+    "cost": 0.1718025,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 42822,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1718025,
+      "upstream_inference_prompt_cost": 0.1606125,
+      "upstream_inference_completions_cost": 0.01119
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 368,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

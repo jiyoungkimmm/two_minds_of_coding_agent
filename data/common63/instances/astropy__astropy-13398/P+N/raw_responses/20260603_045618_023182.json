@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430178-AHWQ7hBWgdKV6JMKfwHu",
+  "object": "chat.completion",
+  "created": 1780430178,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check what's in the cirs_observed_transforms file and see how it handles things:",
+        "refusal": null,
+        "reasoning": "Now I understand the structure. The PR description proposes:\n\n1. Adding direct transformations between ITRS ↔ AltAz and ITRS ↔ HADec that stay within the ITRS frame (i.e., no conversion to GCRS/CIRS/etc.)\n2. These transformations would treat ITRS positions as time invariant\n3. The transformations are purely geometric rotations based on the observer's location\n4. This avoids aberration issues that come up when going through ICRS or other frame transformations\n\nThe current implementation transforms:\n- ITRS ↔ CIRS/TETE (in intermediate_rotation_transforms.py)\n- ICRS ↔ AltAz/HADec (in icrs_observed_transforms.py)\n- AltAz/HADec self-transforms through ICRS\n\nThe new approach would add direct ITRS↔AltAz and ITRS↔HADec transforms.\n\nLooking at the PR description code:\n1. It defines `itrs_to_observed_mat()` that creates rotation matrices based on longitude and latitude\n2. For AltAz: it's a left-handed system with specific rotations\n3. For HADec: also left-handed with different rotations  \n4. The transforms subtract the observer location to get topocentric coordinates, then apply the rotation matrix\n\nLet me:\n1. Create a test script to understand current behavior\n2. Create the new transformation file\n3. Update the __init__.py if needed\n\nThe new transforms should be added to the builtin_frames directory. Let me check what needs to be imported and where.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FCbey7hL82zfgmLHttemzZ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/astropy/coordinates/builtin_frames/cirs_observed_transforms.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the structure. The PR description proposes:\n\n1. Adding direct transformations between ITRS ↔ AltAz and ITRS ↔ HADec that stay within the ITRS frame (i.e., no conversion to GCRS/CIRS/etc.)\n2. These transformations would treat ITRS positions as time invariant\n3. The transformations are purely geometric rotations based on the observer's location\n4. This avoids aberration issues that come up when going through ICRS or other frame transformations\n\nThe current implementation transforms:\n- ITRS ↔ CIRS/TETE (in intermediate_rotation_transforms.py)\n- ICRS ↔ AltAz/HADec (in icrs_observed_transforms.py)\n- AltAz/HADec self-transforms through ICRS\n\nThe new approach would add direct ITRS↔AltAz and ITRS↔HADec transforms.\n\nLooking at the PR description code:\n1. It defines `itrs_to_observed_mat()` that creates rotation matrices based on longitude and latitude\n2. For AltAz: it's a left-handed system with specific rotations\n3. For HADec: also left-handed with different rotations  \n4. The transforms subtract the observer location to get topocentric coordinates, then apply the rotation matrix\n\nLet me:\n1. Create a test script to understand current behavior\n2. Create the new transformation file\n3. Update the __init__.py if needed\n\nThe new transforms should be added to the builtin_frames directory. Let me check what needs to be imported and where.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18412,
+    "completion_tokens": 483,
+    "total_tokens": 18895,
+    "cost": 0.0762825,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 18402,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0762825,
+      "upstream_inference_prompt_cost": 0.0690375,
+      "upstream_inference_completions_cost": 0.007245
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 364,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

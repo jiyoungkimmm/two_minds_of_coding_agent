@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433518-PJADksyQcOF6vB15XtFq",
+  "object": "chat.completion",
+  "created": 1780433518,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "I need to fix the syntax error in my test script. The problem is with the backslashes in f-strings. Let me rewrite it:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013AYv4qnmeLQYsaP1bZSSRT",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_html_escape.py << 'EOF'\\n#!/usr/bin/env python\\nimport html\\n\\n# Test basic escaping with stdlib html.escape()\\ntest_cases = [\\n    \\\"Hello & World\\\",\\n    \\\"<script>alert('XSS')</script>\\\",\\n    'Test \\\"quotes\\\" and \\\\'apostrophes\\\\'',\\n    \\\"Normal text\\\",\\n    \\\"\\\",\\n    \\\"&lt;already escaped&gt;\\\",\\n]\\n\\nprint(\\\"Testing Python stdlib html.escape function:\\\")\\nfor test in test_cases:\\n    # html.escape() has a 'quote' parameter, default is True\\n    result = html.escape(test, quote=True)\\n    print(f\\\"Input: {repr(test)}\\\")\\n    print(f\\\"Output: {result}\\\")\\n    print()\\n\\n# Check what character code is used for apostrophe\\nprint(\\\"Apostrophe encoding:\\\")\\napostrophe_escaped = html.escape(\\\"'\\\", quote=True)\\nquote_escaped = html.escape('\\\"', quote=True)\\nprint(f\\\"html.escape(\\\\\\\"'\\\\\\\", quote=True) = {apostrophe_escaped}\\\")\\nprint(f\\\"html.escape('\\\\\\\"', quote=True) = {quote_escaped}\\\")\\nEOF\\npython /tmp/test_html_escape.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to fix the syntax error in my test script. The problem is with the backslashes in f-strings. Let me rewrite it:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqECCkgIDhABGAIqQGVUoCPfc20UYNd3A1AfeOxZbEkYuKJ/aQBi57UzP6L6ecv09S633RG4O8xFC3fTX/dKZbyOyFWD8Z7zh/wd/scSDDTNLYg0xqBbYcyEQhoMjuBJfvrMPg5TccLJIjBvusHJFd1U5UbBuT87f+ExK5lB23LHh9OjIDUfrdmUNwbTZsmw+BbB4mllEev3dkcqhgEkcKLueUuEu90h8BwuQ202193D+hc/47Te4MRmawyb+fdDeY6cQSFZiUGqKQObuABzps0EfXregv8KpbeR+gGA0gwjzFsuGtKH/buzR0d9eOdcRQ7LMJAXjYSd/HPUsbvjRqWH6BBCLYbY8rFvQWAz9oRpKfGmuMY/wZMF06B3ayPKXzbEOhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6916,
+    "completion_tokens": 386,
+    "total_tokens": 7302,
+    "cost": 0.0317175,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6906,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0317175,
+      "upstream_inference_prompt_cost": 0.0259275,
+      "upstream_inference_completions_cost": 0.00579
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 30,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

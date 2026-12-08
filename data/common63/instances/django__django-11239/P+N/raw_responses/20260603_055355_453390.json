@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433635-E9n7rRBI8OTAgrqIrrEw",
+  "object": "chat.completion",
+  "created": 1780433635,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! The implementation adds support for PostgreSQL client certificates and keys (`sslcert` and `sslkey`) to the dbshell command, addressing the issue described in the PR.\n\nThe fix:\n- Extends the PostgreSQL `DatabaseClient` class with SSL parameter support\n- Uses PostgreSQL's standard environment variables (PGSSLCERT, PGSSLKEY) along with existing ones (PGSSLMODE, PGSSLROOTCERT)\n- Follows the same pattern used for MySQL SSL support (issue #28322)\n- Is fully backward compatible with all existing tests passing\n- Enables mutual TLS authentication for database connections via dbshell",
+        "refusal": null,
+        "reasoning": "The user successfully completed the task and submitted the patch. Let me verify what was done:\n\n1. They identified the issue: The PostgreSQL client.py was missing support for SSL client certificates (sslcert) and keys (sslkey) in the dbshell command.\n\n2. They analyzed the codebase:\n   - Found the PostgreSQL client implementation at `/testbed/django/db/backends/postgresql/client.py`\n   - Looked at how MySQL implemented similar SSL support (issue #28322)\n   - Identified that PostgreSQL uses environment variables for SSL configuration (PGSSLMODE, PGSSLROOTCERT, PGSSLCERT, PGSSLKEY)\n\n3. They implemented the fix:\n   - Added a `settings_to_cmd_args` class method to convert settings to command arguments and environment variables\n   - Updated the `runshell_db` method to extract and set SSL environment variables from connection parameters\n   - The implementation handles: sslmode, sslrootcert, sslcert, and sslkey\n\n4. They tested thoroughly:\n   - Ran existing PostgreSQL dbshell tests (all passed)\n   - Created multiple test scripts to verify the functionality\n   - Tested the exact scenario from the PR description\n   - Verified end-to-end flow\n\n5. They created and submitted the patch correctly:\n   - Generated a proper git diff patch\n   - Verified the patch format (has `--- a/` and `+++ b/` paths)\n   - Submitted using the exact required command\n\nThe implementation looks correct and follows Django's patterns. The patch only modifies the source file and doesn't include any test files or helper scripts, as required.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user successfully completed the task and submitted the patch. Let me verify what was done:\n\n1. They identified the issue: The PostgreSQL client.py was missing support for SSL client certificates (sslcert) and keys (sslkey) in the dbshell command.\n\n2. They analyzed the codebase:\n   - Found the PostgreSQL client implementation at `/testbed/django/db/backends/postgresql/client.py`\n   - Looked at how MySQL implemented similar SSL support (issue #28322)\n   - Identified that PostgreSQL uses environment variables for SSL configuration (PGSSLMODE, PGSSLROOTCERT, PGSSLCERT, PGSSLKEY)\n\n3. They implemented the fix:\n   - Added a `settings_to_cmd_args` class method to convert settings to command arguments and environment variables\n   - Updated the `runshell_db` method to extract and set SSL environment variables from connection parameters\n   - The implementation handles: sslmode, sslrootcert, sslcert, and sslkey\n\n4. They tested thoroughly:\n   - Ran existing PostgreSQL dbshell tests (all passed)\n   - Created multiple test scripts to verify the functionality\n   - Tested the exact scenario from the PR description\n   - Verified end-to-end flow\n\n5. They created and submitted the patch correctly:\n   - Generated a proper git diff patch\n   - Verified the patch format (has `--- a/` and `+++ b/` paths)\n   - Submitted using the exact required command\n\nThe implementation looks correct and follows Django's patterns. The patch only modifies the source file and doesn't include any test files or helper scripts, as required.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 35244,
+    "completion_tokens": 546,
+    "total_tokens": 35790,
+    "cost": 0.0187902,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 35234,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0187902,
+      "upstream_inference_prompt_cost": 0.0106002,
+      "upstream_inference_completions_cost": 0.00819
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 400,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

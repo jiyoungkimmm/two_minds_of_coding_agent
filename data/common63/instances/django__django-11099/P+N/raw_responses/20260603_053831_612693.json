@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432711-18DpgmpDcd0uomHThI1v",
+  "object": "chat.completion",
+  "created": 1780432711,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed and the patch has been successfully submitted!\n\n**Summary of the fix:**\n\nThe issue was that `ASCIIUsernameValidator` and `UnicodeUsernameValidator` used the regex pattern `r'^[\\w.@+-]+$'`, which due to a quirk in Python's regex engine, would match strings with trailing newlines (since `$` matches before a trailing newline).\n\nThe fix was straightforward - I replaced:\n- `^` with `\\A` (matches only at the absolute start of the string)\n- `$` with `\\Z` (matches only at the absolute end of the string, without allowing trailing newlines)\n\nThis change was applied to both validators in `/testbed/django/contrib/auth/validators.py`.\n\n**Testing confirmed:**\n- ✓ Valid usernames without newlines are still accepted\n- ✓ Usernames with trailing newlines are now correctly rejected  \n- ✓ Usernames with newlines in the middle or at the start are rejected\n- ✓ Unicode characters continue to work properly with UnicodeUsernameValidator\n- ✓ All allowed special characters (@, ., +, -, _) continue to work\n\nThe patch only contains the minimal necessary changes to fix the security issue described in the PR.",
+        "refusal": null,
+        "reasoning": "The user has submitted the patch successfully. The task is complete. Let me review what was accomplished:\n\n1. **Identified the issue**: The username validators in Django's `contrib.auth.validators` were using the regex `r'^[\\w.@+-]+$'` which incorrectly allows trailing newlines because Python's `$` matches before a trailing newline.\n\n2. **Found the file**: Located `/testbed/django/contrib/auth/validators.py` containing both `ASCIIUsernameValidator` and `UnicodeUsernameValidator`.\n\n3. **Reproduced the issue**: Created test scripts that demonstrated usernames with trailing newlines were incorrectly accepted.\n\n4. **Applied the fix**: Changed the regex pattern from `r'^[\\w.@+-]+$'` to `r'\\A[\\w.@+-]+\\Z'` in both validator classes.\n\n5. **Verified the fix**: Created comprehensive tests showing:\n   - Valid usernames are still accepted\n   - Usernames with trailing newlines are now rejected\n   - Unicode characters work correctly\n   - All special characters continue to work\n\n6. **Created and submitted the patch**: Generated a clean git diff showing only the necessary changes to the validators.py file.\n\nThe fix is minimal, focused, and addresses exactly what was described in the PR. The use of `\\A` and `\\Z` instead of `^` and `$` is the standard solution for this type of issue in Python regexes.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user has submitted the patch successfully. The task is complete. Let me review what was accomplished:\n\n1. **Identified the issue**: The username validators in Django's `contrib.auth.validators` were using the regex `r'^[\\w.@+-]+$'` which incorrectly allows trailing newlines because Python's `$` matches before a trailing newline.\n\n2. **Found the file**: Located `/testbed/django/contrib/auth/validators.py` containing both `ASCIIUsernameValidator` and `UnicodeUsernameValidator`.\n\n3. **Reproduced the issue**: Created test scripts that demonstrated usernames with trailing newlines were incorrectly accepted.\n\n4. **Applied the fix**: Changed the regex pattern from `r'^[\\w.@+-]+$'` to `r'\\A[\\w.@+-]+\\Z'` in both validator classes.\n\n5. **Verified the fix**: Created comprehensive tests showing:\n   - Valid usernames are still accepted\n   - Usernames with trailing newlines are now rejected\n   - Unicode characters work correctly\n   - All special characters continue to work\n\n6. **Created and submitted the patch**: Generated a clean git diff showing only the necessary changes to the validators.py file.\n\nThe fix is minimal, focused, and addresses exactly what was described in the PR. The use of `\\A` and `\\Z` instead of `^` and `$` is the standard solution for this type of issue in Python regexes.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsELCkgIDhABGAIqQLw5G+0KRJJDfBix/MaObsi0GnH0vcPdSYXhe2zdyxaOBh9fnlPJ9R4F/zIWnFBUU6lzVAvwFET98yQumEYcujUSDBJQJNG1JIVN0HXcAhoMYhsdrcaItmxD1ingIjDLTHdOLbEuaSm4SzV9aYPnvytUkDnJQC1XaL9dPcyakANMvaTrnO5WbaLkUid0pmUqpgqbszZ4DOSn8RJ1HhQR5TPWdDSea/1412tXIU6oIcLoYuHaEVQIQTKY0JEq8XalEmTEiq8yq3vPHitdcZhvVJh7iV5rcn3AfeDxljCi5Pu0XQgo35kJFP89IuTwUGTOv4KauFqPjF3fVAhxAmx8sNoHU6Cbe72ZO1wDaaTQDojyJksJT6Z7nx07lBq7agbGlsTo6YXG3hXVtETsvLBOn8v2ExBcRjZKpCuYFR8irbrwi/D3+eun6mMjM26qeQfTQ92L8UuK9WMzV6dF9Hjr2Za9Qlf3g9H3QjS26Bwq18jChYJslGHssmsJDKk2IM54u/13EL/BYIcqe2L7TlsctX+uCXIurIR4L3tWtMrULvpzefzIY0WAvBy2YwYndc/HZTvi6AdT89rA+ZwrqQmGpF7VoOdVX+4r7Kpvc1CsfGA2zEyk+3yv6Jprm0zKBECWx6I4vN5mtYEl+8C0g49WG/Ke/xvNbaAJUfDQbXqg4WNeRsytSxHvrN3/ti4ACxFINwYQ/DT/vwDwxoes4PehBHD3AKCKea/vJMGate5mcahBDKDh/XI9flAfOlDYMbZFEIIV+J3g3QMbBIDDWVtwomyiOwnr0FCMhXLcel+8S49k9gWE6XJWo7YrFjLPlLPxiJrjtwEfiO6TrfzPmWOkHE/1N0meTTKrz5DNU0y5+P8+r5GLUq30oOO3SUIES6yR+6a8jzbVd8yaV1Eb5XRaIyLMuM80bTJaolbUwtEd4csjZoRECTxK0LzHAEFZjoWjh0hYN2EM5NZRIbbvOlRuz1AQB/XRzY3sm23IQ9kaHN9Y+qHXLDR01+zOT49AH9pQuZohwd/QHZjN4LYmwuykrLTm5Hhm+eC5zoyl8pKVROIWyiBFu1+uI4kRMryVRZllW6TURjo0wJdx2jId8iBqpLvpkVS3Wa16ugq2wHb80sjIGKQDwHO84w7aiTdQJNxHcnXf9GR13GZgbVUwNvDwITNGPbi60dEmIFrF1X21EYLEZxOFl/jNQx0HCw6QB8ojhGd0M4/hX52pmMKU3SScKPRcU2CrGZaKpB022/vu2S7WJ0IF/HZkARlOkC9UAGguoLZaXkksEMmpiBF0BnRvXVQ3hBRnf6CakvMx/laPUx+Wb45/5Fyo1TRxxFBXEc4CbiotcueNLxs2b4qwdTYOO41LDgi2K9Ys7Wk9twEK49F+oP9y6D4kx4m0mbwcWEBvpp3oh0gpluRThcyGd1DSBFw4SuYrqGLknK+rugO9iyTQjh14Erpi02gHbgdPEhX1BFiAwYQJwzN7uY+3jpRD/8agWrXUMHAZxtyWjL432A0foOTftXwqF3RscksbEPclfFABFAgwyxr1F2jL5DTftWvTKxwq/+W3ggQsnQAH+IZhoD679sd6oCsof9s1knAycfO3jE4yL8ATwFhyA0LnRIRPKzoI4+KhhF+Q/vbMX6IKj2gqNsmJ6umAMzfkGlfXcV/wNOwaViAx2kObIbmqNh3+Lmb7ryhDCO7GKIRD4KjPAbn9VGlaOGI753INY+fVd3s2FIqU70zaqFaUtWQulCfxiEEni7oNHSVgdKwdIWW1DVAEfLeF071S6a+JSyNatqCWC8xZaWRZjXUeJ2xzVqfMd7LNuV5eoxOF2/hHLRvRQEZZpWVBU7KqvcXPfSLp9m5qn/w9S3ky4cMJW1PBGkgKS915WZ6AXaUd6yEd8+LS5S5kPqnt2s0nbxJ7IalnQ34yaZZlvXE8WPitmAVS+6UU4kMBd1t5GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9783,
+    "completion_tokens": 634,
+    "total_tokens": 10417,
+    "cost": 0.04618875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9773,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04618875,
+      "upstream_inference_prompt_cost": 0.03667875,
+      "upstream_inference_completions_cost": 0.00951
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 340,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

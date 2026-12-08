@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430566-jHHN0pj0iYRHpb2yA3As",
+  "object": "chat.completion",
+  "created": 1780430566,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at how the HTML data class is defined:",
+        "refusal": null,
+        "reasoning": "Now I see the issue! The HTML writer is using `col.info.iter_str_vals()` directly to convert column values to strings. This bypasses the `formats` parameter that should be applied to columns.\n\nLooking at the code flow:\n1. In most writers, the `str_vals()` method of the data class is called (core.py line ~898)\n2. This method calls `_set_col_formats()` which applies the formats from `self.formats` to column formats (core.py line ~934-938)\n3. Then it calls `col.info.iter_str_vals()` which respects the column format\n4. But in the HTML writer, it directly calls `col.info.iter_str_vals()` in the write() method without first setting the column formats\n\nThe fix is to ensure that the HTML writer applies the formats parameter before calling `col.info.iter_str_vals()`. This can be done by:\n1. Calling `self.data._set_col_formats()` before using the columns\n2. Or manually setting the column formats in the write() method\n\nLet me check how the data class is set up in the HTML writer:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01VnYSNbWPWrgGvtUmwGCmKr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '215,253p' /testbed/astropy/io/ascii/html.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I see the issue! The HTML writer is using `col.info.iter_str_vals()` directly to convert column values to strings. This bypasses the `formats` parameter that should be applied to columns.\n\nLooking at the code flow:\n1. In most writers, the `str_vals()` method of the data class is called (core.py line ~898)\n2. This method calls `_set_col_formats()` which applies the formats from `self.formats` to column formats (core.py line ~934-938)\n3. Then it calls `col.info.iter_str_vals()` which respects the column format\n4. But in the HTML writer, it directly calls `col.info.iter_str_vals()` in the write() method without first setting the column formats\n\nThe fix is to ensure that the HTML writer applies the formats parameter before calling `col.info.iter_str_vals()`. This can be done by:\n1. Calling `self.data._set_col_formats()` before using the columns\n2. Or manually setting the column formats in the write() method\n\nLet me check how the data class is set up in the HTML writer:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev4ICkgIDhABGAIqQKi1lkQTsCHsTvH1UspMheo/xFu7xyb3P03OoaPr5yxRfINiMAj7JYKO1KXqqGQ4VG+ZZ1iR3lUmCoP2XAi/1hUSDLpQwluOzI9v9vRJ1RoMmLL+1KXgLRyJb6hBIjB9x9AWlQZvXQVVSHMlQTk42c/YBwNM6+PDOayRysz/3epl46GQDcipsHun8Te/XNsq4wcfsDOnq8muEd5AUM1N29q8zSI2bwAWvkDYGz3DWClTSPPRkbuuY3liveuEH4IvGNUPMdXTlb20hGqm/XETP/1OrS1ozJ47DXE9+JrDSNJ8t+MCpqn4c6hYUbigQ8mGTj9ANCZBPL0pwd4xj4D4Bf8qfnCO1CcF4c6M6KyshuLXXQ220MjDe2i3TI8Mg2b7IC0yvtrtQq8uXRZnI1JvIPyieWqfKdrSsw2iLF3P5Ul1EKX2lvK+W094+2iPr7i0nbIkg7vVLGRfacwNGJNrnd03OnicKdpSDq+Z8uFU9WF3rvOWaRZOsXv+RcM222pG7dUitCyslzqV/6ocRFtj3M0zkDu9Xhv9s0dX6kSxyFx6gD8bwwH96k/f5l6F6qu36tvuA0v7f5CvShwt41uHTYJ//g4DtswQ8bdJ745WhbCkwHDC01+Pcfh0/nnX2abpwlFcffWN+OAs4Y7x+cPhIdGVsZ24sNb+U9at8KEn6fdrKqdSA2EwAoxZAdGSd+p9AcUC/LzdY29DWEirrlWcEwxoFeQAjFNHIoHF4N8hfXhRW2nNxLe5Y3QDc4ctSjLx9gNGHQJ/JITknOIB35hi/8wvjPndT0mEFMHfBS/v2t8CltefdceYoyc4gTUi2Sgf0kDJQ41nPmNeHdS9y0c/JRpmbpczxObEe9oBsMhvmhIovYW4+527kps2vKww/KSbE/Gswu7/zScWYZqmNscJi8Ciua7G8piB+7UAK9rfqQKwDftTlih5Ry3ehhEobZ4S3lBPxh0QKcRs1mcy8l/EQGoWuR9vIAniDzHw15ztkMVfvrkCiMbEmCL/59u28TUKHzxbNsJB7ZVrX6yDebWItV71ZfXrijX1nggt2aDOPJmfL5Bvi1zNsZ5cuCzcWp2fgXUUgJS4dXvQeTcSs7790SXD1GVuXhF57H6aLo4btQ6rbwKgE+uLLwWcjGyZtjQ4y9ixzJaVe8A/uBZGk5qHD0+gldypSaGh2jLQiPQVQFd7iFysi97pVnJevF02aosLGI91thc5gTG04vePXIZmOprVeAyhdvGPTBRhY2PSRR9LbLvVJPbOQ9tGb7PphpN6zN0DkcL2M1qFNu+uJXjoOWD1vn3MVhcDiZ7iPK/9Tgb9onQPu8I+W1pncsj880QTQo2B/ZTrxNDVv+6gIMnIfufYtd7C6M6FB168PXEjRGoo8QlAFCLFdtUb4Y9BV5Ubp7XNOHHvbryvZ9unfTmwr9Nt6x9qTVlhj9oy52IoNNv76xODhEz3RSx6kaWVh3eSttZu9vfYbK5ce8Dl9HJG7ovCkKm793wboKNWiHeIsge5hU+NjBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19641,
+    "completion_tokens": 358,
+    "total_tokens": 19999,
+    "cost": 0.07901625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19631,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07901625,
+      "upstream_inference_prompt_cost": 0.07364625,
+      "upstream_inference_completions_cost": 0.00537
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 255,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

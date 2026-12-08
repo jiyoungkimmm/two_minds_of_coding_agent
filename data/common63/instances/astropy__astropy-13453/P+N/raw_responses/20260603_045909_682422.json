@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430350-9w35GLlBunGzvbo1K9Re",
+  "object": "chat.completion",
+  "created": 1780430350,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at how the core module and other writers handle the `formats` parameter:",
+        "refusal": null,
+        "reasoning": "Let me understand the issue better. The HTML writer is not using the custom formatting specified in the `formats` parameter. Let me look at how other formats (like CSV) handle the `formats` parameter.\n\nFirst, let me look at the HTML writer class more carefully. I can see in the output that the `HTMLOutputter` class has a `__call__` method, and there's an `HTML` class that inherits from `core.BaseReader`. \n\nI need to understand how the `formats` parameter is supposed to be applied. Let me check how the CSV writer or other writers handle it.\n\nThe key issue is in this section of code:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n```\n\nThe `col.info.iter_str_vals()` is being called to get string values, but it seems like the custom formatters from the `formats` parameter are not being applied here.\n\nLet me look at the core module to understand how the formats are typically applied.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Qx8huwJA7xHSDxiiYEwGCU",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"head -100 /testbed/astropy/io/ascii/html.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue better. The HTML writer is not using the custom formatting specified in the `formats` parameter. Let me look at how other formats (like CSV) handle the `formats` parameter.\n\nFirst, let me look at the HTML writer class more carefully. I can see in the output that the `HTMLOutputter` class has a `__call__` method, and there's an `HTML` class that inherits from `core.BaseReader`. \n\nI need to understand how the `formats` parameter is supposed to be applied. Let me check how the CSV writer or other writers handle it.\n\nThe key issue is in this section of code:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n```\n\nThe `col.info.iter_str_vals()` is being called to get string values, but it seems like the custom formatters from the `formats` parameter are not being applied here.\n\nLet me look at the core module to understand how the formats are typically applied.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsMICkgIDhABGAIqQJ5g+dVuBAjQrcthuDTQKT8w6vuRvhPOLkbEoOU+iAilKDsnyzetMHD0tg/onT8sZHG5tWaGMKNgaHiaMA15OEMSDFgAiXxpKSqCw0a2fBoMBtxRSsxdGJeYg5jRIjDiFhyROr5wDKgHsqCuHDcZgAT9yVrfi4YWXCfwybDzl8zAQ28C+pUWH7yoAYOSiogqqAdelCdzgeObX7Wr6PpxqLl/zFMm1S598Dzh+u9D5YJYli/v30XbQiLE5gGc7myU9duWYyZR/XOU0hiffwoW009TcL08hRbx1fU/LiM7JJzSkiVNpQEFLcWdTxIJ/rPEnZCv+MxNHHXoV6FOYSEiHXgRlt/dw6dOpyKa6/JJ4tzJLlGv4PLf+H7IAN1U2Z1DKcuobIFuxmaRfrvEuN2FoYQWFafPTvI+G0vflZIGV9YqVQS8eNoFB3gBB3hsjHvoads1MsexEYBxicNnH9SrUMno/1fVRBed8K/CSdafd8pyuvfrO06wWqoxWki386TDukUQbx+MDKyFNwBc7/YBoaY/7SmEDFCJE5rDYgW4ZgDu3TdKyOLLNw/zZ5B7VBaFl/7uYU9QEnlu0CuQFNOp8N2cSPuK7yZ6PGxe1Fbc7vc1Vkixh+UGHc60ySkKer2nurrHnsFNhmhRg8WGvU7ocCnXl0AVO5QbgAnky2f+D2+oupAfYf7Ww8gvgyKb5FRrHbMfuOBsiAnqpTAN3N72at2mH6ng38suUOmKoiAbRpP6l3EqiqdBBxDUueskqyB/Fcb208akUNd5zFD0WBbKaJT1IASqG6JtTd9tq+Xp4BiP4mhjW6Nd3aR7oE66ED96QObZZprKPFWfZI710f24whXS5vsZx3ozg3xwazRoO/nriZQ/4c42IrfBUa549Ws9GkqDa7HIULHA2/JXJ/YLJid5ZZk8/wUDw8d3v3xWQPfxM89Unsq61s3q/dpi5NeOqbxAmm3i5ct2AwfiACiXqWTQJUAEYa/+zELT6RCOfD4S+boJWhJrJW484bBfAVezTKESzhZIxKgE5hIxeKEnQFVjCnq7ji7+L0pPDZHi2O/A/f6YpbzVz6xKDTv41HEV5rajXFHJc5oGX4Gl7rbsu4IICyDPusSVhtH0pB0ty1vztQDZH8eUPcqv+n/MzLDxRuzwtrv4mGfWZbbP8YEItvy6J0x9gpfMhbz8Z35v/ebEQD4ZysR0yBlXJhcZ8Guke7mEFLv2Uptryxu1OAogpB0toMMEd5/hGAjPxLaJSSslPr7Qjjv0jhFCO8DRdmrXQb4XsLgC2GtdjmVpp/1WhNvMTApGDDlKdU+jKFpNmWPth/YowaH9zCDmQHPuX7GKBCQCwdHBXpm/8v21nfi254SJRhIwl5eL/7Ngbt0UTMtFn9QUJDNnl/Ky9uY8N0ZyeS2OsAeg774V4qlYKZCMZxqxIF7QOLem8BIYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9890,
+    "completion_tokens": 325,
+    "total_tokens": 10215,
+    "cost": 0.041955,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9880,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.041955,
+      "upstream_inference_prompt_cost": 0.03708,
+      "upstream_inference_completions_cost": 0.004875
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 241,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

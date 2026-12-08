@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432209-uvsPhwS1SANzOM1Qf7ka",
+  "object": "chat.completion",
+  "created": 1780432209,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at where combined_queries is set and how it needs to be cloned:",
+        "refusal": null,
+        "reasoning": "Let me look at the _combinator_query method again and understand the issue:\n\nWhen `_combinator_query` is called:\n1. It clones the current query\n2. It stores references to the original query objects in `combined_queries`\n3. When a derived queryset is created and executed, the SQL compiler calls `set_values` on these shared query objects\n4. This mutates the combined queries, affecting the original queryset\n\nThe fix should be to deep copy the combined queries when cloning. Let me check the clone method again and see if combined_queries is being handled properly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01N1RvGWkEhbNA7yGz9zaQ88",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && sed -n '908,918p' django/db/models/query.py\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_018w3kpbrJ6ZGYiDPa2MSaTX",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -B 5 -A 15 \\\"def _combinator_query\\\" django/db/models/query.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me look at the _combinator_query method again and understand the issue:\n\nWhen `_combinator_query` is called:\n1. It clones the current query\n2. It stores references to the original query objects in `combined_queries`\n3. When a derived queryset is created and executed, the SQL compiler calls `set_values` on these shared query objects\n4. This mutates the combined queries, affecting the original queryset\n\nThe fix should be to deep copy the combined queries when cloning. Let me check the clone method again and see if combined_queries is being handled properly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Et8FCkgIDhABGAIqQB2YUTqIEW/SvZnYmLVT3fKIUPJvQtbTOs7J/6oT5eYVBOaPGLM2FQBMBK/ef+UrTs/wjNTyocZsB5H/DaT0FU0SDGk72Seor3FOT5YZRxoMdF+E3Sri2vRX4uGUIjCxfRH4WnYxVII8q9Vu9DH1zXYdYMuygAIbz0a3kB2fnRU6Ndw3WqkrLc3MbN1SelkqxASSPZqodNXNXMuMqREqiBbPrKMtwEVdEs89MpuRgPb6xHUPqhouR4ijotyLdxkFTWB7na7vNE4ePKrU4Ee+hqkMjqg7m8xQg7q75nOX5N+h1fUnPezzD+WAT7lclF1XlG0fS3/WbEhipCTa4NNOCzCcj/IVaVtxIBBE0IEwPyfutgT7LzJV875wWV7QKzyYaYotLQltBKZ/sSFVlIeBnsbp6lhkupfl8lZr/xorJ4nEnyR64y7n5wcmflzq9hyKkV5R+CLmi9d/dzofQRfe5UltsL1NktqAfxskMopoBj5PxdU/r2t9KB1X+LhLEhokCsqShYYBnuWDYc5LJ19ROHCYvLrFfJXUakq8J+Z+inPmGqwyodD0UEasvJaxH1O/lrTA2SjyDv4DTJzwo8JmbbgGvcvpkvWXkJ2w1y8nHPC+W7gupVOBJXIk2/46J/JA5vaLMTMjsvrPI78A3U6/6PHA1bIKqvztxydtqlBTLEQsmN+qdDaXgCk9rrUefHYyqA9Gw5Wo5haYrH1ab8UvMcfEx5xEBERaSYzmcpANp3LNadWjHjL+IAEBBnWaKaBcNoFy93TBUYxWPMnZQBPZPOq92oKoOLEPu+iZs40mdIWLYKqHGm+EmSgMSKKiwj6Fuy9FAs12Y+nlQDRuknuQXylFy2V+1jy43grwukjQD2new/cQpsoRNR9ryPJAakoVpUsEmbM8ApZZ9Kw7HkjrFk/vaflkInLiL3BHcI5iEM3V8zrQhlBJghRnfl/Zji5VU+dN2aBvGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20811,
+    "completion_tokens": 297,
+    "total_tokens": 21108,
+    "cost": 0.08248875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20801,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08248875,
+      "upstream_inference_prompt_cost": 0.07803375,
+      "upstream_inference_completions_cost": 0.004455
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 148,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

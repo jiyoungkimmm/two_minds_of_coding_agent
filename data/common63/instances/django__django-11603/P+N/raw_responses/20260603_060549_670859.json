@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434349-vWmVlxPJQf1hqt0GjN0Y",
+  "object": "chat.completion",
+  "created": 1780434349,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. The classes Avg, Sum, Min, and Max need to have `allow_distinct = True` to prevent the TypeError when using `distinct=True`. Let me create a reproduction script first:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The PR description says:\n1. As an extension of #28658, aggregates should support DISTINCT for other general aggregates such as Avg and Sum\n2. Before 2.2, these aggregations just ignored the parameter, but now throw an exception\n3. This change would just involve setting these classes as allowing DISTINCT, and could also be applied to Min and Max (although pointless)\n\nLooking at the code:\n- The base `Aggregate` class has `allow_distinct = False`\n- Only `Count` currently has `allow_distinct = True`\n- When `distinct=True` is passed but `allow_distinct` is False, it raises a TypeError\n\nThe fix is straightforward - I need to set `allow_distinct = True` for:\n- `Avg` class\n- `Sum` class\n- Optionally `Min` and `Max` (though the PR says it's pointless, but SQL does support it)\n\nLet me first create a test script to reproduce the issue, then implement the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RwFegMAcuVcwCTM2p1cWgH",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_distinct_repro.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to reproduce the DISTINCT support issue for Avg, Sum, Min, and Max aggregates.\\n\\\"\\\"\\\"\\nfrom django.db.models import Avg, Sum, Min, Max, Count\\n\\n# Test that Count currently works with distinct\\ntry:\\n    count_agg = Count('field', distinct=True)\\n    print(\\\"✓ Count(distinct=True) works\\\")\\nexcept TypeError as e:\\n    print(f\\\"✗ Count(distinct=True) failed: {e}\\\")\\n\\n# Test Avg with distinct - should fail before fix\\ntry:\\n    avg_agg = Avg('field', distinct=True)\\n    print(\\\"✓ Avg(distinct=True) works\\\")\\nexcept TypeError as e:\\n    print(f\\\"✗ Avg(distinct=True) failed: {e}\\\")\\n\\n# Test Sum with distinct - should fail before fix\\ntry:\\n    sum_agg = Sum('field', distinct=True)\\n    print(\\\"✓ Sum(distinct=True) works\\\")\\nexcept TypeError as e:\\n    print(f\\\"✗ Sum(distinct=True) failed: {e}\\\")\\n\\n# Test Min with distinct - should fail before fix\\ntry:\\n    min_agg = Min('field', distinct=True)\\n    print(\\\"✓ Min(distinct=True) works\\\")\\nexcept TypeError as e:\\n    print(f\\\"✗ Min(distinct=True) failed: {e}\\\")\\n\\n# Test Max with distinct - should fail before fix\\ntry:\\n    max_agg = Max('field', distinct=True)\\n    print(\\\"✓ Max(distinct=True) works\\\")\\nexcept TypeError as e:\\n    print(f\\\"✗ Max(distinct=True) failed: {e}\\\")\\nEOF\\npython /testbed/test_distinct_repro.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The PR description says:\n1. As an extension of #28658, aggregates should support DISTINCT for other general aggregates such as Avg and Sum\n2. Before 2.2, these aggregations just ignored the parameter, but now throw an exception\n3. This change would just involve setting these classes as allowing DISTINCT, and could also be applied to Min and Max (although pointless)\n\nLooking at the code:\n- The base `Aggregate` class has `allow_distinct = False`\n- Only `Count` currently has `allow_distinct = True`\n- When `distinct=True` is passed but `allow_distinct` is False, it raises a TypeError\n\nThe fix is straightforward - I need to set `allow_distinct = True` for:\n- `Avg` class\n- `Sum` class\n- Optionally `Min` and `Max` (though the PR says it's pointless, but SQL does support it)\n\nLet me first create a test script to reproduce the issue, then implement the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpoICkgIDhABGAIqQFehQZ4TkkEvsHhDe8fensMhr55edGlLg644j6EmCuLfz0Wovj9+TPo8D475g80lk0R6796rbtMOwcwltRHTO28SDDDSHA4LcfGdsBousBoMMoIXCH9hxLTrA/kbIjBPHWxdeTG8iMWf2dGCgnDkGFXTkAD0bJGkYOdpj7PTtAcBU/uvhgTvTvO3TrDYS3sq/waF6QHSOm/yjTPU44VNCCtImJ6S8xrVZ2eLtQLsJHRtQ2VJcXkmX6/czCAfKVjIZzPrLXDI7G/EwVmb4TvjiPPW2KzkAkxsofBLmGJeH2LzDCzjFNEMJ9weZVYBPoSDKoOEvTIlcQ0xpKw4a/U8TEhtC5P3LuCOZIhiVSHCdjOL9GoK4J7vl+ETB9JTvvB9vbc2EjqGuaJ0iRZ/PJlOW+ivA7m3pajdhT0rC4kak6jKvnsA9vJtYkfEChgF4uoFzwrsVWCSOvZ1hPDerPULZSrTZ0Jljp5pp4GTOXPq8d9gqU6DzOh9vCol8tSoibf1edImdSyBuEdy2nsqB6z8jDqFr+uUh8cDWbGUOf/a+EARHsC3zmB0cGzQyDYzvYteFB9q+6yyWxedFAsaMnjnM0gVAjruTfmPp6G9JJS2qzWYsYHk6oVd2twSJK+wvvrKxXPokGFv/JadzESUJ6XaNoqLSyP3OIlGkBL4N3cchlKcd4FZo6aK+9p1w5gm9oS7Ok/FVwYYvFG4iQllM4TcB5yEKqH1QXWyLtmlJjp2xg3ivrTJA3fDXlL1wfEMkSI3BqL5Kgvz2ewzP79JkX8vK0kQuQLvjS7vjsCtdk7C01GyNcXlxJgX7nFf6MgZhbhAoYVVY4e5UTjUbRMUpPhIP2X3TSA0KpjtjPZ21Sm4yXWpkKIx86aEqYUgY+Yz+X+nyzh7QIrMFOmIrWs/9XVlGAbsYHkwEyPBSQ/yq/f6YItdegL52rdkLhcieFNyLfMOndDsI3XcfU6Yd3nKgYM74e5aNXdqu63MfykqDWwNQ3BwrM0/qiWBzK7bY8ef+tcOgnntOHNpt+0xCmEzsOrAxd7Fy7hl0dRk/Xg5Po+Gb8uIheYHzatd9F6W7Z9ie1Ki1qo7vYzZgGRpjDR9uo9yambzzGmVcPWQflv5esUq3yrytPUcjJd4NkkKd5masnfvUGuyxO7JqytvXRcI/bd2IblVKZ1+KUOBN0WGQ6xT9Yh76xjxuu+MWSAqjsJx0XmgoSqJg9f1pFxnCjXK23X4r7stcVoynAmpl51/5B2HIDqjOOABr85JnAISeEKdjwMERDDdnaQU+5dU78tiJT1IPh3mlIhk6gkM0Sh6SpTjZyvpWzZAjfOcXtrcnevchUt9aCCjouGGmdLFBPwNHhLx5kOcoPGOwN+1s+1f1/jlJ9L4GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5667,
+    "completion_tokens": 769,
+    "total_tokens": 6436,
+    "cost": 0.03277875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5657,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03277875,
+      "upstream_inference_prompt_cost": 0.02124375,
+      "upstream_inference_completions_cost": 0.011535
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 234,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

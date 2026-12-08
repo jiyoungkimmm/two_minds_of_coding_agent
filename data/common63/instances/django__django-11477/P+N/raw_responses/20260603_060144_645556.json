@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780434104-YeGY3dVpLfb2jALMhY9a",
+  "object": "chat.completion",
+  "created": 1780434104,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me apply this fix to the actual source file:",
+        "refusal": null,
+        "reasoning": "Good, now let me apply this patch to the actual file and test it:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016xSw9LGe5FkkHt3N6UhxhQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cp /testbed/django/urls/base.py /testbed/django/urls/base.py.backup\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01T5SM3c1fQtzykoux5FpHUk",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/apply_fix.py << 'EOF'\\nimport re\\n\\n# Read the file\\nwith open('/testbed/django/urls/base.py', 'r') as f:\\n    content = f.read()\\n\\n# Find and replace the specific line\\nold_pattern = r'(\\\\s+)url = reverse\\\\(to_be_reversed, args=match\\\\.args, kwargs=match\\\\.kwargs\\\\)'\\nnew_code = r'''\\\\1# Filter out kwargs with None values for optional named groups.\\n\\\\1kwargs = {k: v for k, v in match.kwargs.items() if v is not None}\\n\\\\1url = reverse(to_be_reversed, args=match.args, kwargs=kwargs)'''\\n\\ncontent = re.sub(old_pattern, new_code, content)\\n\\n# Write back\\nwith open('/testbed/django/urls/base.py', 'w') as f:\\n    f.write(content)\\n\\nprint(\\\"Fix applied successfully!\\\")\\nEOF\\npython /tmp/apply_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good, now let me apply this patch to the actual file and test it:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EusBCkgIDhABGAIqQBZ11Gy5jNp0Lj+lgYHVTTkM15ua2QpEXLAB38tvQrGwfPTTPcQ6Gqvy5WSQGNdN/zYA0aj5y4cFoTYPZQSNIkISDGjjrnB3l6jpKyXcxRoMhtFWN1dcTm5AHr7BIjCSDhKGGr5nl0luhXhJd9MHxZW7V1Rqr+tQMzJtmel00zev2WHsqEGLNmB9ANr2ijQqURTPJBot1ggIj44gCktGibTH6hn0m7TscYgBPwGnN4TNqdjMwTabf7OLfqkwQiREss0fMJDSOGfRG1od9V38+gcBysNupnHQZ6SubRQCn6R+mRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17624,
+    "completion_tokens": 387,
+    "total_tokens": 18011,
+    "cost": 0.0718875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17614,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0718875,
+      "upstream_inference_prompt_cost": 0.0660825,
+      "upstream_inference_completions_cost": 0.005805
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 17,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

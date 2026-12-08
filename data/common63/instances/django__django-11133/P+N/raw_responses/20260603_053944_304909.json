@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432784-Nx0zHWFC3tlkj7BUocC1",
+  "object": "chat.completion",
+  "created": 1780432784,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me set up Django properly:",
+        "refusal": null,
+        "reasoning": "The Django setup needs some configuration. Let me adjust the test script to handle this better. I'll set up minimal Django settings first.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01MooN8cf6i8ta3fpCFMS5Ai",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_memoryview_issue.py << 'EOF'\\nimport sys\\nimport os\\nsys.path.insert(0, '/testbed')\\n\\n# Minimal Django settings\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\n\\nfrom django.conf import settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        SECRET_KEY='test-secret-key',\\n        INSTALLED_APPS=[],\\n        USE_TZ=True,\\n    )\\n\\nfrom django.http import HttpResponse\\n\\n# Test 1: String content\\nprint(\\\"Test 1: String content\\\")\\nresponse = HttpResponse(\\\"My Content\\\")\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 2: Bytes content\\nprint(\\\"Test 2: Bytes content\\\")\\nresponse = HttpResponse(b\\\"My Content\\\")\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 3: Memoryview content\\nprint(\\\"Test 3: Memoryview content\\\")\\nresponse = HttpResponse(memoryview(b\\\"My Content\\\"))\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 4: Bytearray content (another buffer type)\\nprint(\\\"Test 4: Bytearray content\\\")\\nresponse = HttpResponse(bytearray(b\\\"My Content\\\"))\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\")\\nEOF\\npython /testbed/test_memoryview_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The Django setup needs some configuration. Let me adjust the test script to handle this better. I'll set up minimal Django settings first.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErUCCkgIDhABGAIqQPj3+zDW+d3jNwT8VT8WA4FoZn50MrfRKz+9IjYqzyf/sZRECC+8LLTruy5fdRNitFR5fYglxxX3/yEAmzB6DmoSDJA1eZS6x5KxOG7uuBoMWx07/ewxX/O6Nz8/IjCN3gZlIqU9AYMKqZPuefzPBBw4jOvKe02DaERuwsos2TOFKyzjyYZOX9nuBvKe0n8qmgFHigLSpK1kxDRK7Sc1kAfCmAxMfDaoRIiPg2gmb6VHbFB7XbZHz+T3mx669p9r+mlp4Ud5FgkPS3RCm3Zhs4hX9Cm1FXcw0MxslY7GuQq7oL87CHCfFxApXacelQB0kr0SdoHCQSA063co6BIDt8iLWisAg+9AQWkPi71lgldGSBY5C90Hof78zDh1ggun5lndRGhw+xlGrMD0GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9085,
+    "completion_tokens": 562,
+    "total_tokens": 9647,
+    "cost": 0.04249125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9075,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04249125,
+      "upstream_inference_prompt_cost": 0.03406125,
+      "upstream_inference_completions_cost": 0.00843
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 35,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

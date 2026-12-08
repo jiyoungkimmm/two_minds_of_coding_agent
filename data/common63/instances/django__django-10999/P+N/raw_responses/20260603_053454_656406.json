@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432494-TMKoajGAtjVlSKzMcRGx",
+  "object": "chat.completion",
+  "created": 1780432494,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The patch has been submitted successfully. \n\n## Summary\n\nI've successfully fixed the `parse_duration()` function for negative durations by modifying the `standard_duration_re` regex pattern in `/testbed/django/utils/dateparse.py`.\n\n### The Change\nThe fix updates the lookahead pattern in the hours group from:\n- **Old**: `(?=\\d+:\\d+)` \n- **New**: `(?=-?\\d+:-?\\d+)`\n\nThis allows the regex to properly match negative durations where hours, minutes, and seconds are all negative (e.g., `-1:-2:-3`, `-5:0:0`).\n\n### Verification\n- All existing Django tests pass (including `test_dateparse.py`, `test_duration.py`, and `test_durationfield.py`)\n- The fix correctly handles:\n  - Positive durations (unchanged behavior)\n  - Negative durations with negative hours (previously broken, now fixed)\n  - All edge cases with mixed positive/negative components\n\nThe patch has been submitted and contains only the minimal necessary change to fix the issue as described in the PR description.",
+        "refusal": null,
+        "reasoning": "The task has been completed successfully! Let me summarize what was done:\n\n1. **Identified the issue**: The `standard_duration_re` regex in `/testbed/django/utils/dateparse.py` had a lookahead pattern `(?=\\d+:\\d+)` that didn't allow for negative signs in the minutes and seconds portions when matching durations with negative hours.\n\n2. **Applied the fix**: Changed the lookahead pattern from `(?=\\d+:\\d+)` to `(?=-?\\d+:-?\\d+)` to allow negative signs in both the minutes and seconds parts of the lookahead.\n\n3. **Verified the fix**: \n   - Created test scripts to confirm the bug existed\n   - Applied the fix\n   - Ran all existing Django tests related to duration parsing - all passed\n   - Created comprehensive test cases demonstrating the fix works for various negative duration formats\n\n4. **Created and submitted the patch**: Generated a git diff patch containing only the necessary change to the source file.\n\nThe fix is minimal, targeted, and exactly as described in the PR description. It allows the regex to correctly match negative durations like `-1:-2:-3`, `-5:0:0`, etc., while maintaining backward compatibility with all existing test cases.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The task has been completed successfully! Let me summarize what was done:\n\n1. **Identified the issue**: The `standard_duration_re` regex in `/testbed/django/utils/dateparse.py` had a lookahead pattern `(?=\\d+:\\d+)` that didn't allow for negative signs in the minutes and seconds portions when matching durations with negative hours.\n\n2. **Applied the fix**: Changed the lookahead pattern from `(?=\\d+:\\d+)` to `(?=-?\\d+:-?\\d+)` to allow negative signs in both the minutes and seconds parts of the lookahead.\n\n3. **Verified the fix**: \n   - Created test scripts to confirm the bug existed\n   - Applied the fix\n   - Ran all existing Django tests related to duration parsing - all passed\n   - Created comprehensive test cases demonstrating the fix works for various negative duration formats\n\n4. **Created and submitted the patch**: Generated a git diff patch containing only the necessary change to the source file.\n\nThe fix is minimal, targeted, and exactly as described in the PR description. It allows the regex to correctly match negative durations like `-1:-2:-3`, `-5:0:0`, etc., while maintaining backward compatibility with all existing test cases.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqQKCkgIDhABGAIqQDhCGRPLUIY0FWWFubneGHIE737IQhwc9oYOQ1T04Z0P3UzjCKiAKR6YF8UUEZ2TM1k2zWLUjbAaPiVkUkvvEAYSDE4+w0s0kL6wmDKlwxoMphfbdTgdP2/gSAhUIjBwPP3b9uK1FRvDOlBF3C8wV8wk0kfnTlk2kSYSash3dbeh/NBu00wZD7DZyhCcCGIqiQkUcshK4RtdHFbgOiPrVNgyKhDcIoQ/pKBn+Tgv7ZI7ZZGLCo2uuM20812V5QOFXWh9ogSA6cUntWWbyEcltNnXNbYLcG2ewwWM5CJhUlQBhn3logquvZX+dsShK0tCwrOBKCabkfGj+iachJDqBeHlOabsQH+7/48ABNZeKaoIAGU21moSJNCsQpXMnSlCLPfPXBQBk37J57gzOd2valA+nqOIAiv5gdC1EZ0HsfA5oGpg5DOIxtSne+qh+Gl/ISfpq8J2Frius0gQlq21kD8n6er44l9HZ9+kpeR7EWxWIfdDzhevF3D0Ho39hUNUWKudl913Uf4FI7VqJS9y4PMjjMWsdn+kgKeoPMZ4CSguW7EBwRlRRfApxSBHh/bw3ijsGDcN3q0Q+H+zq6BJxRsff+kvmPYc0o372Wl3iVNDgFWD0WK3ucB5OL5V0qYqR5Xf/6vbLcqvVUVOJPaQ3W8Zdh7UUdm8c9a3/EgPeuaTuJRVdxC0vFlf12SyaZvXO5DO2vrnfNDyToa9bV4veT8qTq183/1NHjrvmK/w4Fo9ZSoVl3RFJbHJN/TEwiLzLLZ7i3jSvVlvNe+GjyKX4Al2S+v66YEuzzAUX0o2f4RaDfVZqiVRwPTVdfivdvKExpSkmHGdI33nYGc3NUCY+YB+FIaDdhfFS20BFtTmDn4D4tpDvzmt5sRlZb9eUCDumbqiZ7k9YxdA6Q9EM6cFOSGZgdH8ZUj3kuNbib1qSgdmDG6gZSEimmxmc85/Ukj/IXrYM4Zge1ceHa1O//45god/7Xrs2RHGL/9JR1hmb+19tesatUv31FgoI4FLfxwIOZIAHEUoLJHKhuXEfcFCbig0wD60q3/dixww+kebUohpJN4L/sqiXhC3X4W179QZcBZUAwGY3a0BYaaNZQDs360lJ5AniJy3Bd/4E0STa8LTDmoCzuhn7GPaK59KnxFAHZcNLiOxKgMqapp8dWoYWVILOoBYPvY7YXUX1kvzg66nXFHb+gP2X9Oalu8jNJS1nlFiD5zXu9Bp4CVJXLXoBTIxsclLVsdebJfsf3qCT5uY2//QclTN13M5JVr+Zzl9eeRt3rtpanUrB8Sq6WYzVvrhpXWGxXg/etblO7HE1WxtRpt0s7yciBN7O9+l9qPltAAXe2/QwAXulMghnu0ev44GHN0uk4sBKPTvVCzS+jMlap+0yL7VPy9Jam+hM01lFddCUAo3Tv1rO6IXOBYo6n+kiiUNCdUt5Tv8j5WCUckMGUKeBQfdhfSvNrhl+zkv7LTFkV190HksNk3PiBxVR9NuZ7V5h5FrILNcVNUGdV1b1CGwcPcskSjVucnUgOGoVtKHxHlvpiNKJY+cOXIhm96864QnKzhC3CHSwD+/C68xX0z9wzaKEvTYrMn4m/T99Q30RXIg/u8nNWTUyR4gWmY8SFxuQV72j8I+d410V/PEGnQbM80Z6G0aY+XdxhayD+bGIm7XkxlNv/Bvevh9YAiB784pOmXrhJMR/Wd5eidkR6DYCuvAj42S7wwhxj8xkKiYafj29ddBE8QYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12945,
+    "completion_tokens": 550,
+    "total_tokens": 13495,
+    "cost": 0.05678625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12935,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05678625,
+      "upstream_inference_prompt_cost": 0.04853625,
+      "upstream_inference_completions_cost": 0.00825
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 299,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

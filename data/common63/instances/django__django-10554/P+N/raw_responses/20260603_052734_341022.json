@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432054-2VZxrWDjy0p25zhdOvXC",
+  "object": "chat.completion",
+  "created": 1780432054,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a script to reproduce the issue first:",
+        "refusal": null,
+        "reasoning": "Now I need to understand the issue better. The PR description states that:\n\n1. A union queryset with ordering is created: `qs = Dimension.objects.filter(pk__in=[10, 11]).union(Dimension.objects.filter(pk__in=[16, 17])).order_by('order')`\n2. This works fine initially\n3. But when a derived queryset is created with `.order_by().values_list('pk', flat=True)`, it returns the correct results\n4. However, when trying to evaluate the original `qs` again, it breaks with `ProgrammingError: ORDER BY position 4 is not in select list`\n\nThe issue seems to be that when creating a derived queryset from a union queryset, it's somehow corrupting or sharing state with the original queryset.\n\nLet me look at the SQL compiler to understand how ordering works with combinators:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01W4XkBVkcnLJQYSxvPDzApj",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nimport os\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        USE_TZ=True,\\n    )\\n    django.setup()\\n\\nfrom django.db import models\\n\\n# Create a test model\\nclass Dimension(models.Model):\\n    order = models.IntegerField(default=0)\\n    name = models.CharField(max_length=100)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create tables\\nfrom django.db import connection\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(Dimension)\\n\\n# Create test data\\nfor i in range(10, 19):\\n    Dimension.objects.create(id=i, order=i-10, name=f'dim_{i}')\\n\\nprint(\\\"All dimensions:\\\", list(Dimension.objects.values_list('id', flat=True)))\\n\\n# Test the issue\\nqs = (\\n    Dimension.objects.filter(pk__in=[10, 11])\\n    .union(Dimension.objects.filter(pk__in=[16, 17]))\\n    .order_by('order')\\n)\\n\\nprint(\\\"\\\\n1. Initial qs evaluation:\\\")\\nprint(\\\"qs:\\\", list(qs))\\n\\nprint(\\\"\\\\n2. Creating derived queryset and evaluating:\\\")\\nderived = qs.order_by().values_list('pk', flat=True)\\nprint(\\\"derived:\\\", list(derived))\\n\\nprint(\\\"\\\\n3. Re-evaluating original qs (this should fail):\\\")\\ntry:\\n    # Clear the result cache to force re-evaluation\\n    qs._result_cache = None\\n    print(\\\"qs:\\\", list(qs))\\n    print(\\\"SUCCESS: No error occurred!\\\")\\nexcept Exception as e:\\n    print(f\\\"ERROR: {type(e).__name__}: {e}\\\")\\n\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I need to understand the issue better. The PR description states that:\n\n1. A union queryset with ordering is created: `qs = Dimension.objects.filter(pk__in=[10, 11]).union(Dimension.objects.filter(pk__in=[16, 17])).order_by('order')`\n2. This works fine initially\n3. But when a derived queryset is created with `.order_by().values_list('pk', flat=True)`, it returns the correct results\n4. However, when trying to evaluate the original `qs` again, it breaks with `ProgrammingError: ORDER BY position 4 is not in select list`\n\nThe issue seems to be that when creating a derived queryset from a union queryset, it's somehow corrupting or sharing state with the original queryset.\n\nLet me look at the SQL compiler to understand how ordering works with combinators:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqIHCkgIDhABGAIqQDG+Im4yDNQnkK+rq/ZvsEsrd4ISZVVjNZUzincD6rh6tilBg7yvp/y5CJJfR73RZrnDWJUbVKryTmLXkNhxCZcSDI4ob6+E4vaPNa4d7xoMXQmYlgAohO7h5fO9IjCHxbPypW0oEO+mb2m4TXZNDFvmIMBrFb9bwk3/CUGLnCYbflc2xpmSCPhRXufX8R8qhwa9opMreAYivJd0hzIPTQzvyjKT0sXiHxPozZSJFk7+ZCGetyh2b2P3TGBExbpVl+io5CUY8xWgdIMX21l551g7BKT+48tLjyK1hnFplmEdqjIJ312eydqe0tDdpdVvAJUzPqHnw8uDOJcHpzZU41b0pmO3VqfKJduSXmVQY9cpXFbLk+P3x4Y++ApcslV8XH+6vhUphEH6YhKND3i2E6QAlwTrr9VoMy6EUq502z84qqlbQMEkmvX9W5UWW8I54+iq2IH7MITDaEK2DD/LFCDCnWSWkAQYHarmteYAD1NSVIV/hNXt2DPrUaCReZXCp+E1c4utkGHluQotL3VAo0adFkNCx8xHE8eml3EHkFIOjIOwzkHIWOdFkpzxOBDPk6/720sgdDKY9y3xCvN6vEZCkyqodcsWAOhn5Csx/TCxdoqIbDYa4lYyDFtzmGMVtyvdH3xTVoPN4c3bZKLYnd3hHyEP1nR3uHJC71o964BN/suHmENH6mDCNI4uZUOua8iO0NRAh0gudo53P+5nmtnJ9oyOFabf0atajppo8d4AjFSdbYThlBiK6A8UFkmUrk86WfpxckJMknmEbyfcUKSeWogwjwisQyDjGLx89/wc6IdraU2djanPMSqMO+SCre08hrf27RMZlLcLf4wJQ4Fv37/G+qixQ0PKdUaN17BGUK6IPf3MmVx5lF4oDClbtB/0QQkB5GbyH09LxMEJhQlOHJ+sjnxu3SGWLaVN3dvbuTb4dbm4aY5dx5P3NlUyw6IkdbT77NJvT0ykCJCjtzM5LSzroXScjw4wnvUf9peeffkLlbpmajKuEHL8fA+5trxKnwMlDecA05Vv6uQaPOrsT8dTJbDAGEJJiTFaktlyVg7oSxqzUMkAcyMYDn0DHMrARx4rhztYiUDSKkYNyJ9IkNY7M/1hwliz67AofGmZM9FGp5PoGJGaVTL70b/BMF9cPln18yta6LpxljPFKv3CMcYvaQZFO0NwlgjvVglQALoCOSbqK/SpZAvHdiPPIzvL1IPT/BEZGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10471,
+    "completion_tokens": 816,
+    "total_tokens": 11287,
+    "cost": 0.05149875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10461,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05149875,
+      "upstream_inference_prompt_cost": 0.03925875,
+      "upstream_inference_completions_cost": 0.01224
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 198,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

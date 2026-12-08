@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780434615-zOn0aIWwSHvwgtYNefgX",
+  "object": "chat.completion",
+  "created": 1780434615,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The patch has been successfully submitted. Let me provide a summary of what was fixed:\n\n## Summary\n\n**Issue**: The `replace_named_groups()` and `replace_unnamed_groups()` functions in Django's `django/contrib/admindocs/utils.py` failed to replace capture groups when they appeared at the end of a URL pattern without any trailing characters (like a `/` or `$`).\n\n**Root Cause**: Both functions iterate through characters after a capture group to find the matching closing parenthesis. When the closing parenthesis is the last character in the pattern, the loop decrements `unmatched_open_brackets` to 0 but then immediately ends, so the check `if unmatched_open_brackets == 0:` never executes to capture that group.\n\n**Solution**: Added `else` clauses to the inner `for` loops in both functions. Python's `for...else` construct executes the `else` block when the loop completes without hitting a `break` statement. This allows us to check if brackets are balanced at the end of the pattern and properly capture trailing groups.\n\n**Changes**:\n1. **`replace_named_groups()`**: Added 4 lines to handle named groups at pattern end\n2. **`replace_unnamed_groups()`**: Added 5 lines to handle unnamed groups at pattern end\n\n**Testing**: All 76 existing admin_docs tests pass, and the specific issue from the PR (`r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\\w+)'`) now correctly resolves to `entries/<pk>/relationships/<related_field>`.",
+        "refusal": null,
+        "reasoning": "Great! The patch has been successfully submitted. Let me summarize what was done:\n\n## Summary\n\nThe issue was that `replace_named_groups()` and `replace_unnamed_groups()` functions in `django/contrib/admindocs/utils.py` failed to replace capture groups when they appeared at the end of a pattern (without any trailing characters).\n\n### Root Cause\nThe functions used a `for...else` pattern where they would iterate through characters after a capture group to find the matching closing parenthesis. When the closing parenthesis was the last character in the pattern, the loop would decrement `unmatched_open_brackets` to 0, but then the loop would end before the `if unmatched_open_brackets == 0:` check could execute.\n\n### Solution\nAdded an `else` clause to both functions' inner loops that executes when the loop completes without breaking. This clause checks if the brackets are balanced (`unmatched_open_brackets == 0`) at the end of the pattern and, if so, adds the appropriate group pattern.\n\n### Changes Made\n1. **`replace_named_groups()`**: Added an `else` clause that appends `(pattern[start:], group_name)` when brackets are balanced at the end.\n2. **`replace_unnamed_groups()`**: Added an `else` clause that appends `(start, len(pattern))` when brackets are balanced at the end.\n\n### Testing\n- Original PR issue: `r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\\w+)'` now correctly becomes `entries/<pk>/relationships/<related_field>`\n- All existing unit tests pass (76 tests in admin_docs)\n- Edge cases tested and verified\n- Both named and unnamed groups at the end of patterns now work correctly\n\nThe fix is minimal, focused, and consistent with the existing code structure.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been successfully submitted. Let me summarize what was done:\n\n## Summary\n\nThe issue was that `replace_named_groups()` and `replace_unnamed_groups()` functions in `django/contrib/admindocs/utils.py` failed to replace capture groups when they appeared at the end of a pattern (without any trailing characters).\n\n### Root Cause\nThe functions used a `for...else` pattern where they would iterate through characters after a capture group to find the matching closing parenthesis. When the closing parenthesis was the last character in the pattern, the loop would decrement `unmatched_open_brackets` to 0, but then the loop would end before the `if unmatched_open_brackets == 0:` check could execute.\n\n### Solution\nAdded an `else` clause to both functions' inner loops that executes when the loop completes without breaking. This clause checks if the brackets are balanced (`unmatched_open_brackets == 0`) at the end of the pattern and, if so, adds the appropriate group pattern.\n\n### Changes Made\n1. **`replace_named_groups()`**: Added an `else` clause that appends `(pattern[start:], group_name)` when brackets are balanced at the end.\n2. **`replace_unnamed_groups()`**: Added an `else` clause that appends `(start, len(pattern))` when brackets are balanced at the end.\n\n### Testing\n- Original PR issue: `r'entries/(?P<pk>[^/.]+)/relationships/(?P<related_field>\\w+)'` now correctly becomes `entries/<pk>/relationships/<related_field>`\n- All existing unit tests pass (76 tests in admin_docs)\n- Edge cases tested and verified\n- Both named and unnamed groups at the end of patterns now work correctly\n\nThe fix is minimal, focused, and consistent with the existing code structure.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 27620,
+    "completion_tokens": 800,
+    "total_tokens": 28420,
+    "cost": 0.1155675,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 27610,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1155675,
+      "upstream_inference_prompt_cost": 0.1035675,
+      "upstream_inference_completions_cost": 0.012
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 440,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

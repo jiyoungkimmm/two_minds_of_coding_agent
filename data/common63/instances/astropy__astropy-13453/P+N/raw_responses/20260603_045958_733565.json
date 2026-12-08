@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430398-OehB65T35l2ghxoxd6Si",
+  "object": "chat.completion",
+  "created": 1780430398,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a reproduction script first to confirm the issue:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The `formats` parameter is being set on `writer.data.formats` when it's provided via kwargs. Looking at the `_set_col_formats()` method in `core.py`, it sets `col.info.format` based on `self.formats`.\n\nThe issue is that in the HTML writer, the code is using `col.info.iter_str_vals()` to get the string values, which should respect the format, but it seems this is happening before `_set_col_formats()` is called.\n\nLet me check what the HTML writer does:\n1. In the HTML write method (line 343 onwards), it directly calls `col.info.iter_str_vals()`\n2. It doesn't call `_set_col_formats()` before doing this\n\nLooking at the core.py, the `BaseData.write()` method calls:\n1. `self._set_col_formats()` \n2. Then gets `col.str_vals = list(col.info.iter_str_vals())`\n\nBut the HTML writer doesn't use the `BaseData.write()` method - it has its own write method that directly accesses the columns and calls `iter_str_vals()` without first setting the formats.\n\nThe fix should be to call `_set_col_formats()` in the HTML write method before iterating over the column values.\n\nLet me trace through the code more carefully. Let me look at the rest of the HTML write method to see if it extends BaseData or what base class it uses.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Gf42hRpMeuvafWRapDSX1N",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nfrom astropy.table import Table\\nfrom io import StringIO\\n\\n# generate table\\nt = Table([(1.23875234858e-24, 3.2348748432e-15), (2, 4)], names=('a', 'b'))\\ntc = t.copy()  # copy table\\n\\nprint(\\\"=\\\" * 60)\\nprint(\\\"HTML output (should show 2 decimal places but doesn't):\\\")\\nprint(\\\"=\\\" * 60)\\nwith StringIO() as sp:\\n    tc.write(sp, format=\\\"html\\\", formats={\\\"a\\\": lambda x: f\\\"{x:.2e}\\\"})\\n    print(sp.getvalue())\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"CSV output (correctly shows 2 decimal places):\\\")\\nprint(\\\"=\\\" * 60)\\nwith StringIO() as sp:\\n    tc.write(sp, format=\\\"csv\\\", formats={\\\"a\\\": lambda x: f\\\"{x:.2e}\\\"})\\n    print(sp.getvalue())\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"RST output (correctly shows 2 decimal places):\\\")\\nprint(\\\"=\\\" * 60)\\nwith StringIO() as sp:\\n    tc.write(sp, format=\\\"ascii.rst\\\", formats={\\\"a\\\": lambda x: f\\\"{x:.2e}\\\"})\\n    print(sp.getvalue())\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The `formats` parameter is being set on `writer.data.formats` when it's provided via kwargs. Looking at the `_set_col_formats()` method in `core.py`, it sets `col.info.format` based on `self.formats`.\n\nThe issue is that in the HTML writer, the code is using `col.info.iter_str_vals()` to get the string values, which should respect the format, but it seems this is happening before `_set_col_formats()` is called.\n\nLet me check what the HTML writer does:\n1. In the HTML write method (line 343 onwards), it directly calls `col.info.iter_str_vals()`\n2. It doesn't call `_set_col_formats()` before doing this\n\nLooking at the core.py, the `BaseData.write()` method calls:\n1. `self._set_col_formats()` \n2. Then gets `col.str_vals = list(col.info.iter_str_vals())`\n\nBut the HTML writer doesn't use the `BaseData.write()` method - it has its own write method that directly accesses the columns and calls `iter_str_vals()` without first setting the formats.\n\nThe fix should be to call `_set_col_formats()` in the HTML write method before iterating over the column values.\n\nLet me trace through the code more carefully. Let me look at the rest of the HTML write method to see if it extends BaseData or what base class it uses.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoMLCkgIDhABGAIqQIydFUIDoJaYJyd/bbC68a9E3F24B4kNnkRGw9N+rQ3C6nWJ+sgEueB95zerjGC01QA/Rpkk12sURM67FCmnxI4SDHILlYJLp9jvuG9WFBoM2qIH5sanbmKbxrfRIjC2M7me+Su9JfUvMvOmP5n40chaF4PCYB9zns/8lv2AmqJN5G75zxqKuEa5rdUZJngq6AkrzubJYieuJvQMTV3i8P9TJzDecZVLuDgw1we9km35YF6Eu4w+Yn2zOn1lVRFv9jnl8YBmCwGYGZww3WvKVdktE+DrmvaHSyWaiBdd2nFkQxD7fhcpJogSXhp/6RHCcfIU38hFUSQKA7eetavlNAdiNKiOwvZqmHyCb8GT4Yz6b/zNmmqZc2OWsgE8k2ne6ihpSowPIowaeKbzccdCWzKlqODlH9D7lIWnDqIp922r7u0jtVNWst9R21WYTW2egYWVxzCOVFBsnELU0rREtwIUJn5BL0IyOcJU/WKytNj9Bhe8Ve25ec0bvlpOl67AaPHieJ9Q6yMf1FgITX14wHq4UAPraxeBtZnJueTi83BS1bUDtvXcjpTldtFJSu9UAizqsF/OcHu6xFZJm91kXl7rzstLbsAgIZeHQYU27eVTtbRhAxuvPX2kZEhsfD/TkXpKfZTa+DOIEIf2EcQgzXfw2OXZ9Rii2dx/Nj3sKFtAXaCUlr9hMNYvH4e6Tv3fUr+t6OrLDoga4eTC7uL4i5oFV8oCczouOAY3yHk+Ee1IVTTKfADOaOkoTht3tLgBpn4LLtSOmSICh0faNaOueHg6f0r6aR1BETtXINYPaYlNs/mCIr2BorDqPGv2+099rNQIm9sYnxtwRaKqagpS+LvsDi6HgK1xPdpb9aoms5GqALoeR0HYXPBNiLeZ3ZSU6A4SGPwRGC0Ud/f/aXc5/O2ox3j/SwxKA2D20uZK+B25bP5bJiwgpMtwW5Yc+5VKu3tlp/FVv9wxUZPzAFDa4k7NC2jJ1ChO2+9juQQv+cPG6SwNkysW4bjUDqiNc/n0cPrl1fp79JkYN88KB99OuSSzmqEwVh2iakixmG9UUuNVjkCMe0TG13gY2bPUctNj4HmK/TjZmF+zwQ39ZZ0JP8ccXoVZrnm8japLDSwoEdvleiNpjfA789BIkzd96Gx0pKT+1oVLG7S7b0byOmR2FtrAomfrMyZHLvToCN6A6IxCqxibUkIAMMWOe+EJNCQL7qY17OaUqd0tIScZeVQTa/JY5a6Jl3Mz5EkLvHsqG1/Zo6Gio/6uirdFAZlPDq00XvsHrn9rGUVK3N93vhScfXYXl+vlLefKHKpnApdKk0MAs6ZuY3FAZnov58/06CJZLzzU6sc5UsbApxyNLPyr6GOvL+ZWd2wMPk300+e7I6iO9+tS0aA1rGRFU8uhsu6S1rd838XDrpkdaEw5aqXG8BZ7fp8sDyiACseYZkoobKTY/RnUb/FJnyvN0N/pudEO4gVvxf/w5ahuLgTUYAdRcS5Wt3uRWAYrvxpx7NMS+p1fbN6+OhZjUTNRVozANoArNP0dc1MDwafch4Op5T5EybWm9lbUpp6rGUrHvju4oMVwtNOrGUBesO1+KgMTclFOUSEcAuF+dIQey41z2E6rnj/TM9fuOvEk7ENjTmHvt7GEEPBxDb4c3sjobU4rCyBG4+CIZpgD5RhYeAB/u3HlE6FTJPyznCBCDT/hyCsUIJf7x6n4wOOR87ZieIzg27N4As7ytr27wO8QjfEaWLu7KRK6MB1l/cNisOl3udQcmIrLkkisz0KR33AAs1yEl7U6YaNZGK5tdw3YOwyA+5Jh2y+2MFZvw5MgwCZzzmNpd7Jbe69mF0XM6JqQYLIFiHxQ/pXgI1kVFCSQrBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15125,
+    "completion_tokens": 763,
+    "total_tokens": 15888,
+    "cost": 0.06815625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15115,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06815625,
+      "upstream_inference_prompt_cost": 0.05671125,
+      "upstream_inference_completions_cost": 0.011445
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 324,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

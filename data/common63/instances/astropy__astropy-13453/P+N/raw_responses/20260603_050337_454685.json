@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430617-pljC3E7NOFlM54S0EVhd",
+  "object": "chat.completion",
+  "created": 1780430617,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue! The HTML writer directly calls `col.info.iter_str_vals()` without first applying the formats from `self.data.formats`. Other writers use methods where `_set_col_formats()` is called before getting string values. Let me verify by looking at a working writer:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue clearly. Let me trace through the problem:\n\n1. When writing tables to formats like CSV or RST, the writer calls `self.data.str_vals()` which internally:\n   - Calls `_set_col_formats()` which applies `self.formats` to each column's `col.info.format`\n   - Then calls `col.info.iter_str_vals()` which uses the now-set format\n\n2. However, in the HTML writer's `write()` method, it directly calls `col.info.iter_str_vals()` without first calling `_set_col_formats()` or even `self.data._set_fill_values(cols)` for the formats.\n\nThe fix should be to add a call to `self.data._set_col_formats()` in the HTML writer, just after the `_set_fill_values` call, similar to what is done in other writers.\n\nLet me look at the HTML write method again at the appropriate lines:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01JjYmwS1TNspQY2cR8DCToa",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 30 \\\"def write\\\" /testbed/astropy/io/ascii/csv.py | head -40\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue clearly. Let me trace through the problem:\n\n1. When writing tables to formats like CSV or RST, the writer calls `self.data.str_vals()` which internally:\n   - Calls `_set_col_formats()` which applies `self.formats` to each column's `col.info.format`\n   - Then calls `col.info.iter_str_vals()` which uses the now-set format\n\n2. However, in the HTML writer's `write()` method, it directly calls `col.info.iter_str_vals()` without first calling `_set_col_formats()` or even `self.data._set_fill_values(cols)` for the formats.\n\nThe fix should be to add a call to `self.data._set_col_formats()` in the HTML writer, just after the `_set_fill_values` call, similar to what is done in other writers.\n\nLet me look at the HTML write method again at the appropriate lines:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErsHCkgIDhABGAIqQKwVY3ahnMrhN0Lo9lyoo6rbdZlI9qaX6TyhDC/SbD6kvSH7zgMrGl09IKIAEdJ++4WkhKm0WdDBbQEyratDsGQSDIvRRdoPFjuUWSNphBoMqyAroKFUENJYbybrIjDYnRrPZFhxD6v5ZHdxUfHTpX8By3bkJjXJeHNbAcr3OJhtwLqxqP4G8RIaU6ayW/4qoAad4qC/1YXd25qrXXuZSFArCaRaK+o8Gl/ZNq3bkYTo/nF5pxrEVNXp/SEbT1MhcHejm8uWFqhgHnMjt1Lq7CgO6/noAh2v2kZpBm33eCwfhd1Ekdw7b1sZ6G7UUZf2axPMhCefsW5ybfH5/B5EBS8ZHqRQKoVpuAXtfydxlQlMZQ5UvHIkn0/nWACYnSJZEa+G8TeXHTuJ8lrHZBOzCb673hsn4w8tyMGSYkP+WOEFPFDM2h7e5Mo4rz4AaQbWF4CEqxfMmU5bvoOv67mzlgKuKoWaM5/EGw2JKN6AnXa3ghInqGAnoa1PoEz/wXi4BtkTqgb80h5UJFnlwz0f+pbaeHQ2il8TxnJSZCZe0hrHeOu7KCG8yLCFYxsriKqK6NE/sTv0GL3o40xQnDbs/vW768QbZPoRGcg0YmOfHPuD9LQHprjn9qWWzY9rNjGSDTwWRul6+dv/qecLpER7yLst3rjE4b03CdSRsdmPlwXaM+fcTGnFMA+8vqRhCYDpZCCkFmkEUGt3KGQcI5vny0QoeloHO0mD5dzJJjKi/QZiE8irq8pD8N9Au3AI2UFFJP/rHosaNOyQMA/jg69lS7cOdcukYcYXgvKM4aIcJdCNX1Z5tieHDOWivLLpZWITCzEjk2q80vOXLJuaw9aqWb+uF2anTgdGxAQTCX9ghNSDSndtnps79rOhg1lPs59hfQv8o4+6BfHqL0HsvIWURxGrICmU0SjP6Y9X/vbiFNAH8qO2BV4ZNssxTcEbyy2asTAdxdF0QoAcGBvEo9ryxrPeYaxcczMRwGUtuDin3SM2phmc/KwdrCKbCJ8aMmBOiJUs/PACmC/CoaKReERsiAG/pfVtaGvRCFUXjTGXG0O6el8S1x2XL/KGDaA7Ih6mYTXG6+pDZ+KDhkuX1kN5Cd4Xf4Aun3r4mvPyjmaD6trlfu1PtTEAHl/D5nB4JTpD3FzaiDxr4aLa3LT8wVGOYdi9TqEvfH0Kth7d/pMIOad6dmWAke7X8GORbzMtB5vdh/abdaPDBMbCahLjiRVptQPNRaaI0OitZea6DqUKwcgOMBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 21077,
+    "completion_tokens": 381,
+    "total_tokens": 21458,
+    "cost": 0.08474625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 21067,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08474625,
+      "upstream_inference_prompt_cost": 0.07903125,
+      "upstream_inference_completions_cost": 0.005715
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 205,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433627-w2Wj0YcTLctvq5lQKMKS",
+  "object": "chat.completion",
+  "created": 1780433627,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test that doesn't require full Django setup:",
+        "refusal": null,
+        "reasoning": "Let me create a simpler test that doesn't need full Django setup:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01GDtN7368A9RKNxXbrhnAE6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_skip_checks_simple.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"\\nSimple test script to verify --skip-checks option functionality\\n\\\"\\\"\\\"\\nimport sys\\nimport os\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\n# Test without full Django setup\\nfrom django.core.management.base import BaseCommand\\n\\nprint(\\\"=\\\" * 70)\\nprint(\\\"Test 1: Check current stealth options\\\")\\nprint(\\\"=\\\" * 70)\\nprint(f\\\"base_stealth_options: {BaseCommand.base_stealth_options}\\\")\\nif 'skip_checks' in BaseCommand.base_stealth_options:\\n    print(\\\"✓ skip_checks is currently a stealth option\\\")\\nelse:\\n    print(\\\"✗ skip_checks is NOT a stealth option\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test 2: Check if --skip-checks is in parser\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Create a simple test command\\nclass TestCommand(BaseCommand):\\n    help = 'Test command'\\n\\ncmd = TestCommand()\\nparser = cmd.create_parser('manage.py', 'test')\\n\\n# Get all arguments\\nall_options = []\\nfor action in parser._actions:\\n    all_options.extend(action.option_strings)\\n\\nprint(f\\\"Available options: {sorted([opt for opt in all_options if opt.startswith('--')])}\\\")\\n\\nif '--skip-checks' in all_options:\\n    print(\\\"✓ --skip-checks is available as a command-line option\\\")\\nelse:\\n    print(\\\"✗ --skip-checks is NOT available as a command-line option (expected before fix)\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Test completed\\\")\\nprint(\\\"=\\\" * 70)\\nEOF\\npython /testbed/test_skip_checks_simple.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me create a simpler test that doesn't need full Django setup:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EusBCkgIDhABGAIqQGeeYuGId9yk5cZPOfZ0+uqRLQbJT65XG/EBzim9lJdaVPZqDsV23rnwV6beEScAXPL1EowFIdqEcl5qxkl80CsSDGFS5Jx4tiplHTLgDxoMBEU8yinzolLtvI51IjDmpnlMfG5r2M4iSNuo8I0lwKEoVWMjbpzj4QwzFiagYtDXPuKEgs7Glmnow8poATkqUSerkvZiLOvIXfL6cJn1twwgXsY2mqnHqYENGfGeygHf5Lnb5V4BYaIhwRkuKol1ufAUdOP52HcbmVgeRLXr5U2vVX4sOnPtV7lljNgqwN6MvBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11619,
+    "completion_tokens": 534,
+    "total_tokens": 12153,
+    "cost": 0.05157375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11609,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05157375,
+      "upstream_inference_prompt_cost": 0.04356375,
+      "upstream_inference_completions_cost": 0.00801
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 17,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

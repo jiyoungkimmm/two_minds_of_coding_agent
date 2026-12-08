@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432170-kHHmeIqkMfHMCJ0jv8L4",
+  "object": "chat.completion",
+  "created": 1780432170,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the issue! In the `Aggregate` class, the template is:\n```python\ntemplate = '%(function)s(%(distinct)s%(expressions)s)'\n```\n\nWhen `distinct=True`, the `as_sql` method sets `extra_context['distinct'] = 'DISTINCT'`, which results in no space between `DISTINCT` and the expression. This causes `COUNT(DISTINCTCASE WHEN ...)` instead of `COUNT(DISTINCT CASE WHEN ...)`.\n\nLet me create a reproduction script to verify this:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue! Let me analyze the code:\n\n1. In the `Aggregate` class, line 16:\n   ```python\n   template = '%(function)s(%(distinct)s%(expressions)s)'\n   ```\n\n2. In the `as_sql` method, line 75:\n   ```python\n   extra_context['distinct'] = 'DISTINCT' if self.distinct else ''\n   ```\n\nThe problem is that when `distinct=True`, the template becomes:\n`COUNT(DISTINCT<expression>)` \n\nBut it should be:\n`COUNT(DISTINCT <expression>)` (with a space)\n\nThe issue is that there's no space between `%(distinct)s` and `%(expressions)s` in the template. When `distinct` is 'DISTINCT', it gets concatenated directly with the expression, causing `DISTINCTCASE WHEN ...` instead of `DISTINCT CASE WHEN ...`.\n\nLet me first create a reproduction script to confirm this issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01KrWRn3wpFiKsHheqM95izt",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/reproduce_issue.py << 'EOF'\\nimport os\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nsettings.configure(\\n    DEBUG=True,\\n    DATABASES={\\n        'default': {\\n            'ENGINE': 'django.db.backends.sqlite3',\\n            'NAME': ':memory:',\\n        }\\n    },\\n    INSTALLED_APPS=[\\n        'django.contrib.contenttypes',\\n        'django.contrib.auth',\\n    ],\\n)\\n\\ndjango.setup()\\n\\nfrom django.db import models\\nfrom django.db.models import Count, Case, When, Q, IntegerField\\n\\n# Create a simple model\\nclass Article(models.Model):\\n    title = models.CharField(max_length=100)\\n    status = models.CharField(max_length=20)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Test the Count with Case and distinct combination\\nfrom django.db import connection\\nfrom django.db.models.sql import Query\\n\\n# Create aggregation with Case and distinct=True\\ncount_aggregation = Count(\\n    Case(\\n        When(status='published', then=1),\\n        output_field=IntegerField()\\n    ),\\n    distinct=True\\n)\\n\\n# Create a simple query to generate SQL\\nquery = Query(Article)\\ncompiler = query.get_compiler(using='default')\\n\\n# Resolve the aggregate expression\\nresolved = count_aggregation.resolve_expression(query, allow_joins=True)\\n\\n# Generate SQL\\ntry:\\n    sql, params = resolved.as_sql(compiler, connection)\\n    print(\\\"Generated SQL:\\\", sql)\\n    print(\\\"Parameters:\\\", params)\\n    \\n    # Check if the problem exists\\n    if 'DISTINCTCASE' in sql:\\n        print(\\\"\\\\n❌ BUG CONFIRMED: Missing space between DISTINCT and CASE\\\")\\n    else:\\n        print(\\\"\\\\n✓ SQL looks correct\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\nEOF\\npython /tmp/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue! Let me analyze the code:\n\n1. In the `Aggregate` class, line 16:\n   ```python\n   template = '%(function)s(%(distinct)s%(expressions)s)'\n   ```\n\n2. In the `as_sql` method, line 75:\n   ```python\n   extra_context['distinct'] = 'DISTINCT' if self.distinct else ''\n   ```\n\nThe problem is that when `distinct=True`, the template becomes:\n`COUNT(DISTINCT<expression>)` \n\nBut it should be:\n`COUNT(DISTINCT <expression>)` (with a space)\n\nThe issue is that there's no space between `%(distinct)s` and `%(expressions)s` in the template. When `distinct` is 'DISTINCT', it gets concatenated directly with the expression, causing `DISTINCTCASE WHEN ...` instead of `DISTINCT CASE WHEN ...`.\n\nLet me first create a reproduction script to confirm this issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ep8HCkgIDhABGAIqQGJreIYtLa0tlmD1N811LYWhql+4pos49geo7aa4gipocT/h8wVJWVYAokPpxWiT1e88PNIuk9i+2JY8ZSl0IGQSDBhd+oafBhknbVXTMRoMKyIuoaX/yb4BTSkEIjAB0DtxSSBo+w4jRA/dgVFTUffWGa5q0T2C7gNYRjOmhTd7R2cLYXldcemDifRujdEqhAbCoWhZBEYQ3siuVtRvhM9G4MpCS3iURWLrRq7dv8JY7fRIfAMY9WUmqjHicrEJJ7Kks/3utwtVDIWXSCRobDYkM7bnne7mddRjFqhR1dND6shFltclfSkZ9S/FFsrSo5KHD09cwWdPHsI71NoYXVBH1r6qH9YBfkLdY1myUuULL9DLeQxGeGvvDUd7yvtaLYCmAYZ+eOpOR9S2tcvTr1QH4zn7djFwqw3Sueamy0P2Qbe5k8S0uZ4uoFqDlmWyfrHV9Stk82eBfo1VQQjFF1s9STJJKu6cUa85KLcXjcyyTvD9B7egZVSM9zk8e9F3EjKrFmjJA+oXi8IrN5jZ3T6e7l3rt1PjAnwsMGj1IDEw6ylj8y2fQz1QGW17+GGAEEPjDAD8uFGiL9DZ69w4z23rfl+BEFdmXqoJi9fr2x533wgW9POf190k+4NYa0qd5vbfKxXG41/44SKdmRVzg7dkyPSArckmCCN4600Eo99mga2sJRCD7JjVEmTCP9trvol2KXi1WCqaBzlxzQO9omgXdkXkRvwzQUIWBwyKGgNFoRplaf18preh0Fq6c4gDLeWWJ9OEU8xcAeYId5bLgwFNLu0p2pcX+Q5gVDcQEhWsI6D9kzDr2PgxcOLyJk+xR0/lL+yISGWvU07v7mrl/OWmbmk0bPu3Wb6mp5i6chcjdukvhJ5FX6DQH/jaHhcUCxiZHfz41ss6ydKcAhjK/9Qgb8CLZxGmAyBec5TViLFFF9ACtyB+7PqVSntEWzhrutVSEzqAyxFAVB2K2L/6By9sHRFJFh3Gt3frzn4k+fkeKZcaGT4WnojBRwqbdwSdnocS+fMFGHzJ5X53n+wFAHPgsH0CNxHHsTrG5i6Me1N14EQLHZgET9lixsyHT/+5mVSiTBni3Vf4LumfPMz6xm36xMvW8tqn+kPP5qR4f3thuG4CJO+5evyyfT5OjbcPK+ryVPkFGFNNKY1pa3kv/uL2rCO/vCvZx8wCC2nOvBh214JWqbqBrsOwNLi5owexlbXfqe6WGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4650,
+    "completion_tokens": 902,
+    "total_tokens": 5552,
+    "cost": 0.03096,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4640,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03096,
+      "upstream_inference_prompt_cost": 0.01743,
+      "upstream_inference_completions_cost": 0.01353
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 207,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

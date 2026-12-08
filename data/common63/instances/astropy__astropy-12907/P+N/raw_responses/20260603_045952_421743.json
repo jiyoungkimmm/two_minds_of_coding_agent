@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430392-FbkNKt2SLSY6a6Kuv8Hz",
+  "object": "chat.completion",
+  "created": 1780430392,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check those lines to see if there are any similar issues:",
+        "refusal": null,
+        "reasoning": "Let me check those lines:\n- Line 193: axis[i] = 1 - this is creating a mapping axis, looks fine\n- Line 206: mat[:model.n_outputs, : model.n_inputs] = 1 - this is for non-separable models in the left position\n- Line 208: mat[-model.n_outputs:, -model.n_inputs:] = 1 - this is for non-separable models in the right position\n- Line 213: mat[i, i] = 1 - this is creating a diagonal matrix for separable models\n\nThese all look fine. They're setting elements to 1 in a matrix for models, not for already-computed coord_matrices.\n\nLet me look at the context around those lines to be sure:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Nk28cxYXfNAPF6QcLihBiE",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '190,220p' /testbed/astropy/modeling/separable.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me check those lines:\n- Line 193: axis[i] = 1 - this is creating a mapping axis, looks fine\n- Line 206: mat[:model.n_outputs, : model.n_inputs] = 1 - this is for non-separable models in the left position\n- Line 208: mat[-model.n_outputs:, -model.n_inputs:] = 1 - this is for non-separable models in the right position\n- Line 213: mat[i, i] = 1 - this is creating a diagonal matrix for separable models\n\nThese all look fine. They're setting elements to 1 in a matrix for models, not for already-computed coord_matrices.\n\nLet me look at the context around those lines to be sure:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuoFCkgIDhABGAIqQNRM8unLwSNWMwi7GlXGylIeIcXZMwBSt2NMfjq7WGhR4GVAmRyjIhfts7kb02gh1KVKzzWFtrEVXrEWEJNJBV0SDPkq9/1MA5vRb8V/vhoM794X+0T9xRXhqWZLIjDiqdm+XiMUIQnvQhVp+b4AxdoVn9WcuTaZaD3gEg1hs5JBiXW4JOslR/YiXHzaoWAqzwSBg0wQwsFbmb9SxMk7HQ7D2NCf3klMUkqOx4IMZ75uV6uuNrsbGcGuptjJTqSr4TRk263Qyx2wZ63Bma6tuHcbwCqYe2Q8pfnQ7+Gyg+VVQdcX8FNed6hdctMy3s7Q0i2Gxmf3JxXjpp38NVargpXnMwr1P7y5EIZwtgRdJ//f7pcYBrPVpkIof6QPF9Sn9S6LDV6MA0vhW/hcgZ1UjX4U7dnW3XGRF2En/16af/w5d0DuE9ALyZ0TUrpKfldQDBsHIpTsykzGEBRGa9jp/gqSE1Qbv0s6LIHmPPw0M4fY7/BmU50Lt1zLoSdpLqKhjEOksXEUfuTu6HCB9tXHPp7yo0QubYwLRdW0yHTpsxeytiCAolPab73aXaiqIfyFzvKwmG7t42yj4rBIH2zvAjTqrI4UMuOW/Am7YVtNqiacW6MnVpFCqyNbQYUARcepRYvGmmxBIPnCbHoUtg7s5GXKgrC3hQzlOscXzGo4zaX70IDc4GYjOF3QOON792S5M/aB6nxfbGCQ2wUEJZYi/evq9EIk7EwVAhlEa7t49b/rxq0Qp8i5ZWw0jcFJfdXr5CTqaiZTq5BdNxKxDn7J2YQ/md+2uvIWqZQz2odxOmeb38FXYnXvJQxZtrCS9bCg3wWAHv9XVdHtXr39XnpnAsXnSr/2StyN7ZSSEZynYmNyd9oYDBvjRLt7M9xvjWu1QBf5jTeJ0lj/z2pwdwrSZ2tW1TbEPMvMiTfBYlyypzH/7G9ruE4tPCoag4UuAC1A//ycMrKNUjFagQegEYm723wYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12750,
+    "completion_tokens": 273,
+    "total_tokens": 13023,
+    "cost": 0.0519,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12740,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0519,
+      "upstream_inference_prompt_cost": 0.047805,
+      "upstream_inference_completions_cost": 0.004095
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 152,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431139-XEU1qNSrvLy0NbJVhYJv",
+  "object": "chat.completion",
+  "created": 1780431139,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The fix has been successfully submitted! \n\n## Summary\n\nI fixed the `IndexError: tuple index out of range` bug in the `is_fits` function in `astropy/io/fits/connect.py`.\n\n### Root Cause\nCommit 2a0c5c6f5 refactored the function to follow the SIM103 rule but inadvertently changed the control flow logic. The check for `args[0]` was moved from an `elif` block (which only executed when both `fileobj` and `filepath` were None) to an unconditional return statement, causing it to be executed even when `filepath` was not None but didn't have a FITS extension.\n\n### Solution\nI restored the proper `elif` logic structure and added a safety check `len(args) > 0` before accessing `args[0]` to prevent the IndexError. The fix:\n\n1. Changed the `filepath` check to directly return the boolean result\n2. Added `elif len(args) > 0:` before checking `args[0]`\n3. Added a final `else: return False` to handle all other cases\n\nThis maintains the original intended logic while still adhering to clean code principles.",
+        "refusal": null,
+        "reasoning": "Great! I've successfully fixed the issue. Let me summarize what was done:\n\n## Problem\nThe commit 2a0c5c6f5 refactored the `is_fits` function in `astropy/io/fits/connect.py` to follow the SIM103 rule (ReturnBoolConditionDirectly). However, the refactoring introduced a bug:\n\n**Before (correct):**\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    if filepath.lower().endswith(...):\n        return True\nelif isinstance(args[0], ...):  # Only checked if both fileobj and filepath are None\n    return True\nelse:\n    return False\n```\n\n**After (buggy):**\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    if filepath.lower().endswith(...):\n        return True\nreturn isinstance(args[0], ...)  # Always checked, even when filepath is not None\n```\n\nThe bug: When `filepath` is not None but doesn't have a FITS extension, the code would fall through to `return isinstance(args[0], ...)`, which raises an `IndexError` when `args` is empty.\n\n## Solution\nI fixed the issue by:\n1. Restoring the `elif` logic structure from the original code\n2. Adding a check `len(args) > 0` before accessing `args[0]` to prevent IndexError\n3. Simplifying the `filepath` check to directly return the boolean result\n\nThe fixed code:\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    return filepath.lower().endswith(...)\nelif len(args) > 0:\n    return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n\n\nelse:\n    return False\n```\n\nThis maintains the original logic while still following the SIM103 rule appropriately.\n\n## Testing\nI verified the fix works correctly with:\n1. Empty args with non-FITS filepath → Returns False (no IndexError)\n2. Empty args with FITS filepath → Returns True\n3. Args with HDUList → Returns True\n4. Empty args with no filepath/fileobj → Returns False\n5. Args with non-FITS object → Returns False\n\nThe patch has been successfully submitted.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I've successfully fixed the issue. Let me summarize what was done:\n\n## Problem\nThe commit 2a0c5c6f5 refactored the `is_fits` function in `astropy/io/fits/connect.py` to follow the SIM103 rule (ReturnBoolConditionDirectly). However, the refactoring introduced a bug:\n\n**Before (correct):**\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    if filepath.lower().endswith(...):\n        return True\nelif isinstance(args[0], ...):  # Only checked if both fileobj and filepath are None\n    return True\nelse:\n    return False\n```\n\n**After (buggy):**\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    if filepath.lower().endswith(...):\n        return True\nreturn isinstance(args[0], ...)  # Always checked, even when filepath is not None\n```\n\nThe bug: When `filepath` is not None but doesn't have a FITS extension, the code would fall through to `return isinstance(args[0], ...)`, which raises an `IndexError` when `args` is empty.\n\n## Solution\nI fixed the issue by:\n1. Restoring the `elif` logic structure from the original code\n2. Adding a check `len(args) > 0` before accessing `args[0]` to prevent IndexError\n3. Simplifying the `filepath` check to directly return the boolean result\n\nThe fixed code:\n```python\nif fileobj is not None:\n    ...\n    return sig == FITS_SIGNATURE\nelif filepath is not None:\n    return filepath.lower().endswith(...)\nelif len(args) > 0:\n    return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n\n\nelse:\n    return False\n```\n\nThis maintains the original logic while still following the SIM103 rule appropriately.\n\n## Testing\nI verified the fix works correctly with:\n1. Empty args with non-FITS filepath → Returns False (no IndexError)\n2. Empty args with FITS filepath → Returns True\n3. Args with HDUList → Returns True\n4. Empty args with no filepath/fileobj → Returns False\n5. Args with non-FITS object → Returns False\n\nThe patch has been successfully submitted.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14448,
+    "completion_tokens": 855,
+    "total_tokens": 15303,
+    "cost": 0.0669975,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14438,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0669975,
+      "upstream_inference_prompt_cost": 0.0541725,
+      "upstream_inference_completions_cost": 0.012825
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 556,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

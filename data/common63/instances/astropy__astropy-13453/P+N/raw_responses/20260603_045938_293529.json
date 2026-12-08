@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430378-Ib7i6qoujGodkMOIgp0h",
+  "object": "chat.completion",
+  "created": 1780430378,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me see how the formats are typically used in other writers:",
+        "refusal": null,
+        "reasoning": "Now I see the issue! Let me trace through the code:\n\n1. In `/testbed/astropy/io/ascii/core.py`, there's handling for the `formats` parameter in line 1726-1727:\n   ```python\n   if 'formats' in kwargs:\n       writer.data.formats = kwargs['formats']\n   ```\n\n2. The `_set_col_formats()` method is called at line 908, which sets column formats from `self.formats`:\n   ```python\n   def _set_col_formats(self):\n       \"\"\"WRITE: set column formats.\"\"\"\n       for col in self.cols:\n           if col.info.name in self.formats:\n               col.info.format = self.formats[col.info.name]\n   ```\n\n3. The issue is that in the HTML writer's `write()` method, it uses `col.info.iter_str_vals()` to get string values, but the HTML class doesn't call the proper initialization that would trigger `_set_col_formats()`.\n\nLooking at the HTML writer code around line 429-436:\n```python\nnew_col_iter_str_vals = self.fill_values(\n    col, new_col.info.iter_str_vals())\ncol_str_iters.append(new_col_iter_str_vals)\n```\n\nand around line 439:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\ncol_str_iters.append(col_iter_str_vals)\n```\n\nThe HTML writer is calling `col.info.iter_str_vals()` directly, which should respect the formats if they've been set. The issue is that the HTML writer doesn't call the data class methods that would trigger `_set_col_formats()`.\n\nLet me check how other writers handle this. Looking at the base class structure more carefully.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01P1X4EvVNXp5e67H8Q9EXwP",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 10 \\\"_set_col_formats\\\" /testbed/astropy/io/ascii/core.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I see the issue! Let me trace through the code:\n\n1. In `/testbed/astropy/io/ascii/core.py`, there's handling for the `formats` parameter in line 1726-1727:\n   ```python\n   if 'formats' in kwargs:\n       writer.data.formats = kwargs['formats']\n   ```\n\n2. The `_set_col_formats()` method is called at line 908, which sets column formats from `self.formats`:\n   ```python\n   def _set_col_formats(self):\n       \"\"\"WRITE: set column formats.\"\"\"\n       for col in self.cols:\n           if col.info.name in self.formats:\n               col.info.format = self.formats[col.info.name]\n   ```\n\n3. The issue is that in the HTML writer's `write()` method, it uses `col.info.iter_str_vals()` to get string values, but the HTML class doesn't call the proper initialization that would trigger `_set_col_formats()`.\n\nLooking at the HTML writer code around line 429-436:\n```python\nnew_col_iter_str_vals = self.fill_values(\n    col, new_col.info.iter_str_vals())\ncol_str_iters.append(new_col_iter_str_vals)\n```\n\nand around line 439:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\ncol_str_iters.append(col_iter_str_vals)\n```\n\nThe HTML writer is calling `col.info.iter_str_vals()` directly, which should respect the formats if they've been set. The issue is that the HTML writer doesn't call the data class methods that would trigger `_set_col_formats()`.\n\nLet me check how other writers handle this. Looking at the base class structure more carefully.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14466,
+    "completion_tokens": 542,
+    "total_tokens": 15008,
+    "cost": 0.06237,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14456,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06237,
+      "upstream_inference_prompt_cost": 0.05424,
+      "upstream_inference_completions_cost": 0.00813
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 392,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

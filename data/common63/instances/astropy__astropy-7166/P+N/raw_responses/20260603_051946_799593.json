@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431586-K9msAgu2fsIWGUPoQJYD",
+  "object": "chat.completion",
+  "created": 1780431586,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test that imports only what we need:",
+        "refusal": null,
+        "reasoning": "Let me try to import just the class directly without initializing astropy:\n\n```python\nimport sys\nsys.path.insert(0, '/testbed')\n```\n\nOr I can try to use a simpler approach and test it directly. Let me create a more isolated test that doesn't import the entire astropy module.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_012AyZ83axNV6Jq38KFhmLcv",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_property_issue_simple.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to reproduce the InheritDocstrings issue with properties.\\n\\\"\\\"\\\"\\nimport inspect\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Import just the InheritDocstrings class code directly\\nclass InheritDocstrings(type):\\n    \\\"\\\"\\\"\\n    This metaclass makes methods of a class automatically have their\\n    docstrings filled in from the methods they override in the base\\n    class.\\n    \\\"\\\"\\\"\\n\\n    def __init__(cls, name, bases, dct):\\n        def is_public_member(key):\\n            return (\\n                (key.startswith('__') and key.endswith('__')\\n                 and len(key) > 4) or\\n                not key.startswith('_'))\\n\\n        for key, val in dct.items():\\n            if (inspect.isfunction(val) and\\n                is_public_member(key) and\\n                val.__doc__ is None):\\n                for base in cls.__mro__[1:]:\\n                    super_method = getattr(base, key, None)\\n                    if super_method is not None:\\n                        val.__doc__ = super_method.__doc__\\n                        break\\n\\n        super().__init__(name, bases, dct)\\n\\n\\nclass A(metaclass=InheritDocstrings):\\n    def regular_method(self):\\n        \\\"\\\"\\\"This is a regular method docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        \\\"\\\"\\\"This is a property docstring.\\\"\\\"\\\"\\n        return self._value\\n\\n\\nclass B(A):\\n    def regular_method(self):\\n        # No docstring - should inherit from A\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        # No docstring - should inherit from A\\n        return self._value * 2\\n\\n\\n# Test regular method inheritance (should work)\\nprint(\\\"Regular method inheritance:\\\")\\nprint(f\\\"A.regular_method.__doc__ = {A.regular_method.__doc__!r}\\\")\\nprint(f\\\"B.regular_method.__doc__ = {B.regular_method.__doc__!r}\\\")\\nprint(f\\\"Works: {B.regular_method.__doc__ == A.regular_method.__doc__}\\\")\\nprint()\\n\\n# Test property inheritance (currently broken)\\nprint(\\\"Property inheritance:\\\")\\nprint(f\\\"A.my_property.__doc__ = {A.my_property.__doc__!r}\\\")\\nprint(f\\\"B.my_property.__doc__ = {B.my_property.__doc__!r}\\\")\\nprint(f\\\"Works: {B.my_property.__doc__ == A.my_property.__doc__}\\\")\\n\\n# Debug: check what type the property is\\nprint()\\nprint(\\\"Debug info:\\\")\\nprint(f\\\"type(B.__dict__['my_property']) = {type(B.__dict__['my_property'])}\\\")\\nprint(f\\\"inspect.isfunction(B.__dict__['my_property']) = {inspect.isfunction(B.__dict__['my_property'])}\\\")\\nprint(f\\\"isinstance(B.__dict__['my_property'], property) = {isinstance(B.__dict__['my_property'], property)}\\\")\\nEOF\\npython /testbed/test_property_issue_simple.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me try to import just the class directly without initializing astropy:\n\n```python\nimport sys\nsys.path.insert(0, '/testbed')\n```\n\nOr I can try to use a simpler approach and test it directly. Let me create a more isolated test that doesn't import the entire astropy module.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EroDCkgIDhABGAIqQGHjWH8sMm87qBzftCJ8Q795MjfjvDUF++hzFkrGJrFC//F/a3mH0uUjo6Ib9xUWW/lqttHrcOxReJlT1e2yXSoSDEgPwmYm/LU56R08vhoMhFoYcwkD0QUJImMtIjDNOwUv5E+/wGyQFrncWkq8vdhhK/jcsIU4h/K5DPKWYnR+FCiCCvAw1sRXU5kIPW8qnwK0hC5K6GAdbNp6ZsYqKgLBZJW33uspSkDLD0IOj9WQoH0gIC3Au06nNhAWhpFMrQzPnmP62cVwmGteouwthWLcV6uFBraNfq8faCUMklaQ+kpg1mQfEjQ0DKlQWa2wiR63+/upvT9e7C0rXmFUTQlbDWB//n5+aPXs2AvPOxy5OpYfssrBxMQwz1qRBEd4+r/iBwzYEg+TKWuW6/dhvoQegmMw549/Tyt4us7BPqMEZJDZgS+oYfvJGKhcXVMC0z+XMbWBPS3f5Hr3Q00i6NWjBVgAnGFJxSqAVxF8jYlAWzm3EC3LY1M/f+dOROs517ufwoPNHVkz14FhaA7HzUhAx+EmXpbt570Dm1yvob1wcq/kwx7VAoc3PzlQx70gEBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8815,
+    "completion_tokens": 912,
+    "total_tokens": 9727,
+    "cost": 0.04672875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8805,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04672875,
+      "upstream_inference_prompt_cost": 0.03304875,
+      "upstream_inference_completions_cost": 0.01368
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 74,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

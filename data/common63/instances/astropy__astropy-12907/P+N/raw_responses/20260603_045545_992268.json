@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430146-cBmYnrc5Zo4nb4JLsjsW",
+  "object": "chat.completion",
+  "created": 1780430146,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me explore the problem by first creating a reproduction script and reading the separable.py file.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the structure. I found that the relevant file is at `/testbed/astropy/modeling/separable.py`. Let me first create a reproduction script to understand the issue, then look at the separable.py file to understand the implementation.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01E5J6QRWtVQ597kGCbUtqRi",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nfrom astropy.modeling import models as m\\nfrom astropy.modeling.separable import separability_matrix\\n\\nprint(\\\"Test 1: Simple compound model\\\")\\ncm = m.Linear1D(10) & m.Linear1D(5)\\nprint(f\\\"cm = m.Linear1D(10) & m.Linear1D(5)\\\")\\nprint(separability_matrix(cm))\\nprint()\\n\\nprint(\\\"Test 2: Non-nested compound model\\\")\\nresult = separability_matrix(m.Pix2Sky_TAN() & m.Linear1D(10) & m.Linear1D(5))\\nprint(f\\\"m.Pix2Sky_TAN() & m.Linear1D(10) & m.Linear1D(5)\\\")\\nprint(result)\\nprint()\\n\\nprint(\\\"Test 3: Nested compound model (BUG)\\\")\\nresult = separability_matrix(m.Pix2Sky_TAN() & cm)\\nprint(f\\\"m.Pix2Sky_TAN() & cm (where cm = m.Linear1D(10) & m.Linear1D(5))\\\")\\nprint(result)\\nprint()\\n\\nprint(\\\"Expected for Test 3:\\\")\\nprint(\\\"[[ True,  True, False, False],\\\")\\nprint(\\\" [ True,  True, False, False],\\\")\\nprint(\\\" [False, False,  True, False],\\\")\\nprint(\\\" [False, False, False,  True]]\\\")\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the structure. I found that the relevant file is at `/testbed/astropy/modeling/separable.py`. Let me first create a reproduction script to understand the issue, then look at the separable.py file to understand the implementation.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eq4DCkgIDhABGAIqQEwOP4Zr/mBWjMez/6TYDafvuHYqNtsrZzyEfSc59Muhl48EwRjQ7Q4+94/vq/Dc9/gg7yrvv301NEmxcdeiIL0SDO0Tm1fqzVyhyznSNRoM+3ImF6FBnGIs89ekIjABCBl0JT5B2oHgGOJrMHcQ3UjnfEXJpmdZOWT+sJqtlXBfr6i7H0G/OdyS6Ww/xjsqkwLkYBakthsAB5aUv2sCLHpHQGzyTWSThPz4eTDF85cEKLpd5cg5zo+AXfWk90I9UjBqBOesZmzK+GcjatChjxXD3qrnYYgNvlfRFTbfxO9OLu9+jSlxoLV7Lt9/cycv1l6KalMiTRBbNreFtGPK/yAixLwRM4vAygiTI0aKyRKVoHVMxegdZwX0OtpWFGvjPN+Hu5fS+CRe9MRlwjZNYVkbCfuqKfrNG9hCxPBjEmZcd4PT15BloTYiFu9IgaOgtyVK9bXGCWWcrwa9w7rvnJNPCRiDUcUUiAQsZdQ902XfnkYg5O6n4PWNsN++h1rtw3Ad9uFscMYQYLcR4yi+IQBMi6cnowlLAkGpz0WgrgeI3aDkmRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3253,
+    "completion_tokens": 500,
+    "total_tokens": 3753,
+    "cost": 0.01969125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3243,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01969125,
+      "upstream_inference_prompt_cost": 0.01219125,
+      "upstream_inference_completions_cost": 0.0075
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 65,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

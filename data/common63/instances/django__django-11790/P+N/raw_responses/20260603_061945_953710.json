@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780435186-f8idGlji0x3ZsNDQUYwC",
+  "object": "chat.completion",
+  "created": 1780435186,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The fix has been successfully submitted! \n\n## Summary\n\nI fixed the regression in AuthenticationForm where the username field's `maxlength` HTML attribute was not being rendered.\n\n### Root Cause\nThe bug was in `/testbed/django/forms/fields.py` in the `Field.widget` cached property. This property was calling `self.widget_attrs(widget)` and permanently updating the widget's attrs dict during field initialization. The problem occurred because:\n\n1. During form initialization, fields are deep copied\n2. This triggered the `widget` property which called `widget_attrs()` \n3. At that time, `max_length` was still `None` (not yet set by AuthenticationForm.__init__)\n4. So the widget attrs were \"baked\" without maxlength\n5. Later when max_length was set to 150, it was too late - the widget already had its attrs cached\n\n### Solution  \nRemoved the code that permanently updates `widget.attrs` with field-level attributes. Field-specific attributes from `widget_attrs()` should only be applied at render time via `BoundField.build_widget_attrs()`, not baked into the widget instance.\n\n### Verification\n- ✅ AuthenticationForm now renders with `maxlength=\"150\"`\n- ✅ All 71 auth form tests pass\n- ✅ CharField and widget tests pass\n- ✅ All required attributes (maxlength, autocapitalize, autocomplete, autofocus) are present",
+        "refusal": null,
+        "reasoning": "Great! The patch has been submitted successfully. Let me summarize what I did:\n\n## Summary of the Fix\n\n### Problem\nAuthenticationForm's username field was not rendering with the `maxlength` HTML attribute after commit 47b19c6e9f (which fixed #27515). This was a regression where the maxlength attribute that should have been present based on the User model's username field max_length was missing from the rendered HTML.\n\n### Root Cause\nThe issue was in the `Field.widget` cached property in `/testbed/django/forms/fields.py`. This property was calling `self.widget_attrs(widget)` and then permanently updating the widget's attrs dictionary with those attributes using `widget.attrs.update(widget_attrs)`.\n\nThe problem occurred during form initialization when fields are deep copied:\n1. During deepcopy, the `widget` property was accessed\n2. This triggered a call to `self.widget_attrs(widget)` \n3. For `UsernameField`, this method returns attrs based on `max_length`\n4. But at this point (during deepcopy, before AuthenticationForm.__init__ completes), `max_length` was still `None`\n5. So the widget's attrs were updated with `{'autocapitalize': 'none', 'autocomplete': 'username'}` - without `maxlength`\n6. Later, in AuthenticationForm.__init__, `max_length` was set to 150\n7. But by then, the widget's attrs were already \"baked\" without maxlength\n8. At render time, even though `widget_attrs()` correctly returned maxlength, the widget already had its attrs set\n\n### Solution\nRemoved the lines in `Field.widget` property that call `widget_attrs()` and update the widget's attrs dictionary. Field-specific attributes from `widget_attrs()` should only be applied at render time via `BoundField.build_widget_attrs()`, not permanently baked into the widget instance.\n\nThe fix removes 4 lines (174-175 and 179-180) that were:\n\n\n- Invoking `self.widget_attrs(widget)` to compute field-level attributes\n- Merging those attributes directly into `widget.attrs`\n\nThis ensures widget attrs only contain explicitly set values like `autofocus`, while field-level attrs such as `maxlength` and `autocapitalize` get applied during rendering when the field's current state is known. The attributes now correctly reflect any changes made after field initialization.\n\n### Testing\nAuthenticationForm now renders with `maxlength=\"150\"` as expected. All 71 tests in `tests/auth_tests/test_forms.py` pass, along with CharField and widget-related tests.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been submitted successfully. Let me summarize what I did:\n\n## Summary of the Fix\n\n### Problem\nAuthenticationForm's username field was not rendering with the `maxlength` HTML attribute after commit 47b19c6e9f (which fixed #27515). This was a regression where the maxlength attribute that should have been present based on the User model's username field max_length was missing from the rendered HTML.\n\n### Root Cause\nThe issue was in the `Field.widget` cached property in `/testbed/django/forms/fields.py`. This property was calling `self.widget_attrs(widget)` and then permanently updating the widget's attrs dictionary with those attributes using `widget.attrs.update(widget_attrs)`.\n\nThe problem occurred during form initialization when fields are deep copied:\n1. During deepcopy, the `widget` property was accessed\n2. This triggered a call to `self.widget_attrs(widget)` \n3. For `UsernameField`, this method returns attrs based on `max_length`\n4. But at this point (during deepcopy, before AuthenticationForm.__init__ completes), `max_length` was still `None`\n5. So the widget's attrs were updated with `{'autocapitalize': 'none', 'autocomplete': 'username'}` - without `maxlength`\n6. Later, in AuthenticationForm.__init__, `max_length` was set to 150\n7. But by then, the widget's attrs were already \"baked\" without maxlength\n8. At render time, even though `widget_attrs()` correctly returned maxlength, the widget already had its attrs set\n\n### Solution\nRemoved the lines in `Field.widget` property that call `widget_attrs()` and update the widget's attrs dictionary. Field-specific attributes from `widget_attrs()` should only be applied at render time via `BoundField.build_widget_attrs()`, not permanently baked into the widget instance.\n\nThe fix removes 4 lines (174-175 and 179-180) that were:\n\n\n- Invoking `self.widget_attrs(widget)` to compute field-level attributes\n- Merging those attributes directly into `widget.attrs`\n\nThis ensures widget attrs only contain explicitly set values like `autofocus`, while field-level attrs such as `maxlength` and `autocapitalize` get applied during rendering when the field's current state is known. The attributes now correctly reflect any changes made after field initialization.\n\n### Testing\nAuthenticationForm now renders with `maxlength=\"150\"` as expected. All 71 tests in `tests/auth_tests/test_forms.py` pass, along with CharField and widget-related tests.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 47506,
+    "completion_tokens": 991,
+    "total_tokens": 48497,
+    "cost": 0.193005,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 47496,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.193005,
+      "upstream_inference_prompt_cost": 0.17814,
+      "upstream_inference_completions_cost": 0.014865
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 633,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430724-4ur2zqrmSIq3CNdwOQVM",
+  "object": "chat.completion",
+  "created": 1780430724,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me look at how the formats parameter flows from the UI to the writer:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The HTML writer is calling `col.info.iter_str_vals()` directly, which uses the format parameter stored in `col.info.format`. The issue is that `col.info.format` is not being set from the `self.data.formats` dictionary because `_set_col_formats()` is not being called.\n\nLooking at the code in core.py line 910:\n```python\ncol.str_vals = list(col.info.iter_str_vals())\n```\n\nThis comes after `_set_col_formats()` is called (line 908). This is the proper flow for other writers.\n\nMy fix should work! I added:\n1. `self.data.cols = cols` - to ensure the data object has access to the columns\n2. `self.data._set_col_formats()` - to apply the formats from self.data.formats to col.info.format\n\nNow when `col.info.iter_str_vals()` is called later in the HTML writer, it will use the format that was set from self.data.formats.\n\nLet me now verify this is the correct approach by examining how other table formats do this. Let me see if there are any other places where formats are set or used. Let me look more carefully at how the write function is called in the UI layer.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01T2X3FZXc34jNn8RxesYoTd",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 10 \\\"def write(\\\" /testbed/astropy/io/ascii/ui.py | head -30\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The HTML writer is calling `col.info.iter_str_vals()` directly, which uses the format parameter stored in `col.info.format`. The issue is that `col.info.format` is not being set from the `self.data.formats` dictionary because `_set_col_formats()` is not being called.\n\nLooking at the code in core.py line 910:\n```python\ncol.str_vals = list(col.info.iter_str_vals())\n```\n\nThis comes after `_set_col_formats()` is called (line 908). This is the proper flow for other writers.\n\nMy fix should work! I added:\n1. `self.data.cols = cols` - to ensure the data object has access to the columns\n2. `self.data._set_col_formats()` - to apply the formats from self.data.formats to col.info.format\n\nNow when `col.info.iter_str_vals()` is called later in the HTML writer, it will use the format that was set from self.data.formats.\n\nLet me now verify this is the correct approach by examining how other table formats do this. Let me see if there are any other places where formats are set or used. Let me look more carefully at how the write function is called in the UI layer.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EukJCkgIDhABGAIqQPLkCMTfrqiQgEiIu3uAcKGokiS+r1n7dLihq5unm5ht+PZJYzvpWSPjBVvxMMdaHBXRYoS1h6LdgG9jRaX8lQASDB5qbIhNds5z/NX1jBoMdhhF/feC2FS6/KUOIjC6RbwlR73DNxKbxCrtIWt4zx7Se3lVa31c2KJYCzMNFWOi8WJ9XBEkZFiWnHUxJiwqzggFy3gWQj/d8g/eNDApu5G4UMzycDg5cLJsnBqNihI/sfLYwqBSSA5iVS62ruIJOu+6ZL3Xbb9iDA0JXExHbrJ5VbLXPfh/Lpo50Q/RiidAQ8W4pLXBqoz45egb6fA6wZ56+n2kYpKzYVKs7auFFlXfdvantJdoDlhjal+b0Qd9zebdnKCj+Avg5gofCKmdrCKQY4cRaQGIRdJWbqMXUBRlL4oiRdbeKEB3+jWFTbVsnG0H7OY9c00Oknm8uEHwL7RH1ute3ZaI+ZMkl+E7WRiKMZHbvodIuvAPk3+8ziXfFnDUO8AUOFteqng4xvdfMw6+3jBwUejKyoJLxma8yAzaTO1+ysmrp7V+jReZHNH5ZXyMTO+xQOWLbHsewj9eX/eLHnD2YLvYQxPRBygAyA4BFcbtZrWjcIvY5blwZnLWU0veG6naXx8YaOt5VeNUR7/h+EZwF69W5W7kktOeiqO20h2fqyrEHRzpDo2VTmmXIWQmghGiuGy3J8VNIdSiY1lNhjbVx++Q2Qrso2y28bMv1blc7kmML2+uxUVq1xOEy05sbQGAdZEuhOAi7vzTsJvCbLRjfQb2G+n/TehpKDLZ0xytmJZRhtImwjFUENr+5h6z7hS/OMauYF5Re11wZKAn3X1y7Q/GDdSo/0LRSUC+g9fV/TLQBCbzcOPAf0m6f14D7jkqjZnNAr5FQt3nyQ45z1BJUULeRLrU1WbByrO65zjKIFr1bxmW8foqbkaPT0C36yMggqW8cK23/w0OhdFAK9J1tS7xTCL3z/B1orP5VlcCQMEt9/jlnQ0VJ3KRKxPQWZG0qv0nGr+iPYz/Qw8yVxc5jHbyGgeEI3pV3RjOLi92E8TQlb48T/pk59DzU+pbKu0nowft1Slz6T44vR/Str48kPC67eG5YsTNlOAzFpVcKnw3iJihvgY1+ClGLxu0HL2NHgkmWZmGo8v/8OSbOsbJGk+NBu+MeZ8ldsb0QtZ/+gGo3J6rXbevdp1eMjC8McB4fjrBy7kUIFdHE/itItM+qWWYZDeq3YnNulDRiO5C8oK20htIvX+kYokuck1r8/GHO63XOwxjO96viJbH9QYXEEdbEYtK1TUtYZUuAMSzebOu03yo0ePzhhVWR8qnVp+9fpYUvHjsf4JmA7Q69RG9ynjSwBWVd6Td9u9rKnmyT6lw5CxlTrb0wTMw6tcJa9nxiZIi88HnayaMAq+FIqrzTAOZdXPzDWU8uCuMa+1AIqpJZMU2NDCxbLQEo9PR81DoSpUYfIuRCcK73HaO2lr/J6SqYi68tQIIaHsdZA7og7rmC3brjpgSF/Wanpxhh2KVPBRlc68y3rjCztWDWSzKY5qFwWMJd4UbnRIT7PPEHNpdJa9jFHjnZ/Vuf5OxKRzajKElzD++C9aNfMO02HTL3KhQOHxCtU1NRayEx82cC/FgZ+4N8wkzevxP58SDPj1kOo0hrIDWckeRGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26031,
+    "completion_tokens": 403,
+    "total_tokens": 26434,
+    "cost": 0.10365375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26021,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10365375,
+      "upstream_inference_prompt_cost": 0.09760875,
+      "upstream_inference_completions_cost": 0.006045
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 284,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

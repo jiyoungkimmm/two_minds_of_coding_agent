@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433771-6GUVHACL62FVllxCUWW7",
+  "object": "chat.completion",
+  "created": 1780433771,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The fix is working. The generated SQL now shows:\n`(((\"flag\" = 1 AND \"field_1\" IS NOT NULL) OR \"flag\" = 0))`\n\nInstead of the previous incorrect version with table names. Let me create a more comprehensive test to verify the fix works in various scenarios:",
+        "refusal": null,
+        "reasoning": "Great! The fix is working. The generated SQL now shows:\n`(((\"flag\" = 1 AND \"field_1\" IS NOT NULL) OR \"flag\" = 0))`\n\nInstead of the previous incorrect:\n`(((\"test_app_testconstraint\".\"field_1\" IS NOT NULL AND \"test_app_testconstraint\".\"flag\" = 1) OR \"flag\" = 0))`\n\nThe table name is now removed from all columns in the constraint, which is what we want.\n\nLet me create a more comprehensive test to verify the fix works in various scenarios:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Hob3aGSuHXZ7hbFaidW3sb",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > test_comprehensive.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nsettings.configure(\\n    DEBUG=True,\\n    DATABASES={\\n        'default': {\\n            'ENGINE': 'django.db.backends.sqlite3',\\n            'NAME': ':memory:',\\n        }\\n    },\\n    INSTALLED_APPS=[\\n        'django.contrib.contenttypes',\\n        'django.contrib.auth',\\n    ]\\n)\\n\\ndjango.setup()\\n\\nfrom django.db import models, connection\\nfrom django.db.models import Q\\nfrom django.db.backends.sqlite3.schema import DatabaseSchemaEditor\\n\\nclass TestConstraint(models.Model):\\n    field_1 = models.IntegerField(blank=True, null=True)\\n    field_2 = models.IntegerField(blank=True, null=True)\\n    flag = models.BooleanField(blank=False, null=False)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Test case 1: OR with nested AND (from the PR description)\\nprint(\\\"Test 1: OR with nested AND\\\")\\nconstraint1 = models.CheckConstraint(\\n    check=Q(flag__exact=True, field_1__isnull=False) | Q(flag__exact=False),\\n    name='test1'\\n)\\nschema_editor = connection.schema_editor()\\nsql1 = constraint1._get_check_sql(TestConstraint, schema_editor)\\nprint(f\\\"SQL: {sql1}\\\")\\nassert 'test_app_testconstraint' not in sql1, \\\"Table name should not be in constraint SQL\\\"\\nassert 'flag' in sql1 and 'field_1' in sql1, \\\"Column names should be present\\\"\\nprint(\\\"✓ Pass\\\\n\\\")\\n\\n# Test case 2: Simple AND\\nprint(\\\"Test 2: Simple AND\\\")\\nconstraint2 = models.CheckConstraint(\\n    check=Q(flag__exact=True, field_1__isnull=False),\\n    name='test2'\\n)\\nsql2 = constraint2._get_check_sql(TestConstraint, schema_editor)\\nprint(f\\\"SQL: {sql2}\\\")\\nassert 'test_app_testconstraint' not in sql2, \\\"Table name should not be in constraint SQL\\\"\\nprint(\\\"✓ Pass\\\\n\\\")\\n\\n# Test case 3: Simple OR\\nprint(\\\"Test 3: Simple OR\\\")\\nconstraint3 = models.CheckConstraint(\\n    check=Q(flag__exact=True) | Q(field_1__isnull=False),\\n    name='test3'\\n)\\nsql3 = constraint3._get_check_sql(TestConstraint, schema_editor)\\nprint(f\\\"SQL: {sql3}\\\")\\nassert 'test_app_testconstraint' not in sql3, \\\"Table name should not be in constraint SQL\\\"\\nprint(\\\"✓ Pass\\\\n\\\")\\n\\n# Test case 4: Complex nested structure\\nprint(\\\"Test 4: Complex nested (AND OR AND)\\\")\\nconstraint4 = models.CheckConstraint(\\n    check=(Q(flag__exact=True) & Q(field_1__isnull=False)) | (Q(field_2__gte=0) & Q(flag__exact=False)),\\n    name='test4'\\n)\\nsql4 = constraint4._get_check_sql(TestConstraint, schema_editor)\\nprint(f\\\"SQL: {sql4}\\\")\\nassert 'test_app_testconstraint' not in sql4, \\\"Table name should not be in constraint SQL\\\"\\nassert all(field in sql4 for field in ['flag', 'field_1', 'field_2']), \\\"All column names should be present\\\"\\nprint(\\\"✓ Pass\\\\n\\\")\\n\\n# Test case 5: Three-level nesting\\nprint(\\\"Test 5: Three-level nesting\\\")\\nconstraint5 = models.CheckConstraint(\\n    check=Q(Q(flag__exact=True) | Q(field_1__isnull=False)) & Q(field_2__gte=0),\\n    name='test5'\\n)\\nsql5 = constraint5._get_check_sql(TestConstraint, schema_editor)\\nprint(f\\\"SQL: {sql5}\\\")\\nassert 'test_app_testconstraint' not in sql5, \\\"Table name should not be in constraint SQL\\\"\\nprint(\\\"✓ Pass\\\\n\\\")\\n\\nprint(\\\"All tests passed! ✓\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix is working. The generated SQL now shows:\n`(((\"flag\" = 1 AND \"field_1\" IS NOT NULL) OR \"flag\" = 0))`\n\nInstead of the previous incorrect:\n`(((\"test_app_testconstraint\".\"field_1\" IS NOT NULL AND \"test_app_testconstraint\".\"flag\" = 1) OR \"flag\" = 0))`\n\nThe table name is now removed from all columns in the constraint, which is what we want.\n\nLet me create a more comprehensive test to verify the fix works in various scenarios:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Et0ECkgIDhABGAIqQNRO+42vV/GTY56u9At2E4lLlebg+npziV3cZIEW5pnfJpJ8D+BdWGF61zgPFZBZw9knqKE+9sdOiQs416yvSyQSDFlCGP7SeLY6duPmaRoMezSo5dJGTWcFh61GIjBUNoAFLo7vBWC2C9g+2UyMQESqgt9+qAOflgQs5DK9sUJAnbmWrrG/uqQ0i0NAOhoqwgOl3lIchHZwL9Bgm11oSXok0IRqk7tgcuLyfJiz8/9I7iQG9JXBcjfPWHQTjCzJObDvh+RWv0u/+YfmeG6DlApPCiO0hDpNgTzCm+GIZobGCIQJtf4IZqCVO5vw9GGjkE8FninrsvUGZwWP3oYIzap2sjIZC9kxYP+ss2DbY6Iuui1SXDzwQHX7m9/Lfies2YvnPOQ5Xk1+7dOlKlsXdWXtTh/G6atmKGMWQEZEKST9Dlj2ier0Yn/MrLHW+26+GKY5treGj9hT25A8Il58deR6JadoQyowoluDkJBGMMOCvt6CoJoBjA/B5c3ITQ/8nBqC39IsZxA2SFiq2+nwDXNMRyfVzVWtBIv2IKWU7ISjrxww5hv/oz9w/kEjIy/rd4uZfNdF0itY9ysenipEoNuw/48l1mRmTX+hgGdWrPhT/hWEqU8QQ651GWZKzMOttq50WBRy3jZ2auPw/XobqqmsyQo0v8IrL1mgZGiaRAgzqP+ziIFkNHLvNKXaxMkFH/pRzlV27tBl2OJjtmlHGUQDL2dFg221OHtYHASY9SKDT/HtcCFEdzc77+i3bMN/zFxIc/Q1383bTJZlohmFJNTipD0YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15765,
+    "completion_tokens": 1334,
+    "total_tokens": 17099,
+    "cost": 0.07912125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15755,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07912125,
+      "upstream_inference_prompt_cost": 0.05911125,
+      "upstream_inference_completions_cost": 0.02001
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 116,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

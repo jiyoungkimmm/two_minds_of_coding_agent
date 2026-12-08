@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431063-jrAGZdHrkmyzE47XREPt",
+  "object": "chat.completion",
+  "created": 1780431063,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the issue! In the `_line_type` function, the command regex pattern `_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"` only matches uppercase commands. The regex is compiled without the `re.IGNORECASE` flag, so it won't match lowercase commands.\n\nLet me first create a test script to reproduce the issue:",
+        "refusal": null,
+        "reasoning": "Great! I found the issue. In the `_line_type` function, line 66 has:\n\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nThis regular expression only matches uppercase \"READ\", \"SERR\", and \"TERR\". According to the PR description, QDP itself is case-insensitive, so we need to make this regex case-insensitive.\n\nThe fix is simple: we need to add the `re.IGNORECASE` flag when compiling the regex, or use the `(?i)` flag in the pattern itself.\n\nLooking further at line 73:\n```python\n_line_type_re = re.compile(_type_re)\n```\n\nWe need to add the `re.IGNORECASE` flag here. Let me first create a test case to reproduce the issue, then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_017R7VMjPQ8JhDd71HQhxUZn",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_qdp_case.py << 'EOF'\\n\\\"\\\"\\\"Test script to reproduce the QDP lowercase command issue\\\"\\\"\\\"\\nimport tempfile\\nimport os\\nfrom astropy.table import Table\\n\\n# Create a test QDP file with lowercase commands\\ntest_content = \\\"\\\"\\\"read serr 1 2 \\n1 0.5 1 0.5\\n\\\"\\\"\\\"\\n\\nwith tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n    f.write(test_content)\\n    test_file = f.name\\n\\ntry:\\n    print(\\\"Testing lowercase 'read serr' command...\\\")\\n    t = Table.read(test_file, format='ascii.qdp')\\n    print(\\\"SUCCESS: Table read successfully!\\\")\\n    print(f\\\"Table: {t}\\\")\\n    print(f\\\"Column names: {t.colnames}\\\")\\nexcept Exception as e:\\n    print(f\\\"FAILED: {type(e).__name__}: {e}\\\")\\nfinally:\\n    os.unlink(test_file)\\n\\n# Also test with uppercase to make sure we don't break existing functionality\\ntest_content_upper = \\\"\\\"\\\"READ SERR 1 2 \\n1 0.5 1 0.5\\n\\\"\\\"\\\"\\n\\nwith tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n    f.write(test_content_upper)\\n    test_file = f.name\\n\\ntry:\\n    print(\\\"\\\\nTesting uppercase 'READ SERR' command...\\\")\\n    t = Table.read(test_file, format='ascii.qdp')\\n    print(\\\"SUCCESS: Table read successfully!\\\")\\n    print(f\\\"Table: {t}\\\")\\n    print(f\\\"Column names: {t.colnames}\\\")\\nexcept Exception as e:\\n    print(f\\\"FAILED: {type(e).__name__}: {e}\\\")\\nfinally:\\n    os.unlink(test_file)\\n\\n# Test mixed case\\ntest_content_mixed = \\\"\\\"\\\"Read Serr 1 2 \\n1 0.5 1 0.5\\n\\\"\\\"\\\"\\n\\nwith tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n    f.write(test_content_mixed)\\n    test_file = f.name\\n\\ntry:\\n    print(\\\"\\\\nTesting mixed case 'Read Serr' command...\\\")\\n    t = Table.read(test_file, format='ascii.qdp')\\n    print(\\\"SUCCESS: Table read successfully!\\\")\\n    print(f\\\"Table: {t}\\\")\\n    print(f\\\"Column names: {t.colnames}\\\")\\nexcept Exception as e:\\n    print(f\\\"FAILED: {type(e).__name__}: {e}\\\")\\nfinally:\\n    os.unlink(test_file)\\nEOF\\npython /testbed/test_qdp_case.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I found the issue. In the `_line_type` function, line 66 has:\n\n```python\n_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"\n```\n\nThis regular expression only matches uppercase \"READ\", \"SERR\", and \"TERR\". According to the PR description, QDP itself is case-insensitive, so we need to make this regex case-insensitive.\n\nThe fix is simple: we need to add the `re.IGNORECASE` flag when compiling the regex, or use the `(?i)` flag in the pattern itself.\n\nLooking further at line 73:\n```python\n_line_type_re = re.compile(_type_re)\n```\n\nWe need to add the `re.IGNORECASE` flag here. Let me first create a test case to reproduce the issue, then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqcGCkgIDhABGAIqQOe7gkx+Al5Udft+XTa5GCOvwZK4ff5vFFN07t0QIjoOsyLtAVmtLjQTjCNaOr4FkvyNAoMeluqVpbY3NJ+/MGcSDBOql1ZhpiV+6U+0OhoMuLSVUiYFmfznVWveIjB7kmhom5cRRQAQkaaWX0/57eYsr5sVT2qyzxinX0JZJY4avnxbJhhWfhuhf1iyveMqjAVdBsJqMsNp7iObS3Ynp5jwPSuRClAsJoWOZbBqtUgy9acEvjzYYGS2AGdIGWxFYCvYDBNXnYc4voh/XtVMnNFB2S+aStROTUySw5+bGdvZJEtC7/b7NmUK8nYTRiilUi3eFty54kseGMm5QekZghHN2XKeUtaf4uUUBmebcKk7M5zUK4LcWOnma5ebkaVR+eXjryB+4PcQ0XzmKAVIYa6lLvOhgyvsoQFSaQmqAxkJDa03yw6wI9k4ydkwX4Dd1ZkE6OkEn0xZaOs2GvQdMxs7HEmzSgQrQr7H1AOkt45zcGe/LV3zF0iBSqm4wWOOfgnrn1BF1pj2oRLn+9ust6+S+/nZqI09ouk805D9McTwxcFC4FP7F+8oBwr8YmlXafwqu2+WCvbKf8QR6iBDT09Sp7DddBSyRtChObjRrwKXpDPDvyQO0eINR3Yq1FkpfVpbvUZJDB1OIJrcRXvRp1vCyW9aWOgPu916UtocCQ9UHtbInlqA3mpOwERiJr0mPNhgyHGcc/+Cs9dVNNEz4+9uxuzrkj6iedOxpqsYw0qNSzxKxyGnFWmdLg7fwiRb6uIfQYuGPWWbjgok8/0/dF2skt1U8UrKhLONvW0iUcTiN7Z7Gpnr9e0qFY7ao0HGD3m4dPbQMZtLaghjCjq5EQOekge4O7f72LLmG2wk9s21GCLZe+WbuVEpISUl6wp1LYxXjCctyyDvHYkx/5tO8tLl1+PJ6vzSJpL2oGNbeie8obM97N5ahruRolhjvxmZN6wo0qKpQyWulwRi+vbV/Xt7uUdpxmwgl9LRLSDIZwOD6Bh98IjxwOYoYWEU501MRxXOHiwqJdJQ9mQWUDlZqHF/Y7aPzjVKE2UGYA5OGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6297,
+    "completion_tokens": 1040,
+    "total_tokens": 7337,
+    "cost": 0.03920625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6287,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03920625,
+      "upstream_inference_prompt_cost": 0.02360625,
+      "upstream_inference_completions_cost": 0.0156
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 172,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

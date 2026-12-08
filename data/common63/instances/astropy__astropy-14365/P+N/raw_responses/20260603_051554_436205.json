@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431354-8CrCSINWRbVWiCf0CYuH",
+  "object": "chat.completion",
+  "created": 1780431354,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check if making the entire pattern case-insensitive might affect how \"NO\" values are handled:",
+        "refusal": null,
+        "reasoning": "Looking at the usage of \"NO\" in the QDP format, it appears that:\n\n1. \"NO\" is used to indicate missing values in data (lines 309, 480)\n2. \"NO NO NO...\" is used to indicate a new table separator (line 68)\n3. \"NO\" can appear in data lines (line 69)\n\nWith `re.IGNORECASE`, the regex will now match \"no\", \"No\", \"nO\" as well as \"NO\". Let me check if this is problematic.\n\nLooking at line 309: `if v == \"NO\":` - this is case-sensitive string comparison after splitting the line\nLooking at line 480: `rep = \"NO\"` - this is writing \"NO\"\nLooking at the regex definitions:\n- `_new_re = rf\"NO({sep}NO)+\"` - matches a line with multiple NOs separated by delimiter\n- `_data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"` - matches data values which can be numbers, NO, or nan\n\nThe question is: is QDP case-sensitive for \"NO\"? Let me look at the PR description more carefully...\n\nThe PR says:\n\"ascii.qdp assumes that commands in a QDP file are upper case, for example, for errors they must be \"READ SERR 1 2\" whereas QDP itself is not case sensitive and case use \"read serr 1 2\".\"\n\nSo QDP is not case sensitive for commands. The PR doesn't mention anything about \"NO\" being case-insensitive. However, it says \"QDP itself is not case sensitive\" which might imply that it's generally case-insensitive for keywords.\n\nLooking at the test cases in the docstring, I see:\n- Line 49: `>>> _line_type(\"NO NO NO NO NO\")`  returns 'new'\n\n\n- Line 51: `>>> _line_type(\"NO,NO,NO,NO,NO\", delimiter=',')` returns 'new'\n\nBut I don't see any examples of lowercase \"no\". The PR description says \"QDP itself is not case sensitive\" which suggests that all keywords should be case-insensitive. Since the PR specifically mentions only the READ SERR/TERR commands and doesn't mention \"NO\", I should be careful about making the entire pattern case-insensitive. When applying `re.IGNORECASE` to the whole regex, it would affect the \"NO\" matching as well, which could have unintended consequences if the format actually requires uppercase \"NO\" for missing values.\n\nLooking at line 309 where `if v == \"NO\":` checks the parsed value, this comparison happens after the regex has already matched. The variable `v` comes from `line.split(delimiter)`, so it's the raw string. If I make the regex case-insensitive, \"no\" would match the pattern, but then the strict equality check would fail and the code would attempt to convert \"no\" to a float or int, causing an error. I need to make that string comparison case-insensitive as well to handle both uppercase and lowercase variants properly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01SEx9QVSAB7JJMNKiFXNFZU",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '300,320p' /testbed/astropy/io/ascii/qdp.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Looking at the usage of \"NO\" in the QDP format, it appears that:\n\n1. \"NO\" is used to indicate missing values in data (lines 309, 480)\n2. \"NO NO NO...\" is used to indicate a new table separator (line 68)\n3. \"NO\" can appear in data lines (line 69)\n\nWith `re.IGNORECASE`, the regex will now match \"no\", \"No\", \"nO\" as well as \"NO\". Let me check if this is problematic.\n\nLooking at line 309: `if v == \"NO\":` - this is case-sensitive string comparison after splitting the line\nLooking at line 480: `rep = \"NO\"` - this is writing \"NO\"\nLooking at the regex definitions:\n- `_new_re = rf\"NO({sep}NO)+\"` - matches a line with multiple NOs separated by delimiter\n- `_data_re = rf\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\"` - matches data values which can be numbers, NO, or nan\n\nThe question is: is QDP case-sensitive for \"NO\"? Let me look at the PR description more carefully...\n\nThe PR says:\n\"ascii.qdp assumes that commands in a QDP file are upper case, for example, for errors they must be \"READ SERR 1 2\" whereas QDP itself is not case sensitive and case use \"read serr 1 2\".\"\n\nSo QDP is not case sensitive for commands. The PR doesn't mention anything about \"NO\" being case-insensitive. However, it says \"QDP itself is not case sensitive\" which might imply that it's generally case-insensitive for keywords.\n\nLooking at the test cases in the docstring, I see:\n- Line 49: `>>> _line_type(\"NO NO NO NO NO\")`  returns 'new'\n\n\n- Line 51: `>>> _line_type(\"NO,NO,NO,NO,NO\", delimiter=',')` returns 'new'\n\nBut I don't see any examples of lowercase \"no\". The PR description says \"QDP itself is not case sensitive\" which suggests that all keywords should be case-insensitive. Since the PR specifically mentions only the READ SERR/TERR commands and doesn't mention \"NO\", I should be careful about making the entire pattern case-insensitive. When applying `re.IGNORECASE` to the whole regex, it would affect the \"NO\" matching as well, which could have unintended consequences if the format actually requires uppercase \"NO\" for missing values.\n\nLooking at line 309 where `if v == \"NO\":` checks the parsed value, this comparison happens after the regex has already matched. The variable `v` comes from `line.split(delimiter)`, so it's the raw string. If I make the regex case-insensitive, \"no\" would match the pattern, but then the strict equality check would fail and the code would attempt to convert \"no\" to a float or int, causing an error. I need to make that string comparison case-insensitive as well to handle both uppercase and lowercase variants properly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19618,
+    "completion_tokens": 920,
+    "total_tokens": 20538,
+    "cost": 0.08736,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19608,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08736,
+      "upstream_inference_prompt_cost": 0.07356,
+      "upstream_inference_completions_cost": 0.0138
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 664,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

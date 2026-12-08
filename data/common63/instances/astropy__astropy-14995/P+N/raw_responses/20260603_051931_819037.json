@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431571-HBqyc1igkkWgWwB0e3Me",
+  "object": "chat.completion",
+  "created": 1780431571,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a reproduction script to confirm the issue:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue. Let me look at what happens when we call multiply with a scalar (like `1.`). The problem is in the _arithmetic_mask method at line 527:\n\n```python\nreturn handle_mask(self.mask, operand.mask, **kwds)\n```\n\nWhen we call `nref_mask.multiply(1., handle_mask=np.bitwise_or)`, the scalar `1.` gets converted to an NDDataRef object in `_prepare_then_do_arithmetic`. However, when a scalar is used, it likely doesn't have a mask, so `operand.mask` is `None`. \n\nThe problem is that when `handle_mask` is `np.bitwise_or`, it tries to do `np.bitwise_or(mask_array, None)`, which fails with the error \"TypeError: unsupported operand type(s) for |: 'int' and 'NoneType'\".\n\nLooking at the logic in lines 518-527:\n```python\nif (\n    self.mask is None and operand is not None and operand.mask is None\n) or handle_mask is None:\n    return None\nelif self.mask is None and operand is not None:\n    # Make a copy so there is no reference in the result.\n    return deepcopy(operand.mask)\nelif operand is None:\n    return deepcopy(self.mask)\nelse:\n    # Now lets calculate the resulting mask (operation enforces copy)\n    return handle_mask(self.mask, operand.mask, **kwds)\n```\n\nThe issue is that the conditions don't properly handle the case where one mask is not None and the other is None. The second condition checks if `self.mask is None and operand is not None`, but it should also check if `operand.mask is not None`. Similarly, the third condition only checks if `operand is None`, but not if `operand.mask is None`.\n\n\nWhen `nref_mask.multiply(1., handle_mask=np.bitwise_or)` is called, `self.mask` is not None (it's the mask array), `operand` is not None (it's the NDDataRef wrapping `1.`), and `operand.mask` is None. The first condition evaluates to false, the second condition is false since `self.mask` is not None, and the third condition is false since `operand` is not None. This leaves us in the final else block where we try to call `handle_mask(self.mask, None)`, which fails when handle_mask is `np.bitwise_or`. The fix needs to add explicit checks for when one mask is None and the other isn't, returning the non-None mask in those cases.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Y6TunNd7Q1VYASZhDUxPCH",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport numpy as np\\nfrom astropy.nddata import NDDataRef\\n\\nprint(\\\"Testing NDDataRef mask propagation issue in v5.3\\\")\\nprint(\\\"=\\\" * 60)\\n\\narray = np.array([[0, 1, 0], [1, 0, 1], [0, 1, 0]])\\nmask = np.array([[0, 1, 64], [8, 0, 1], [2, 1, 0]])\\n\\nnref_nomask = NDDataRef(array)\\nnref_mask = NDDataRef(array, mask=mask)\\n\\n# Test 1: multiply no mask by constant (no mask * no mask)\\nprint(\\\"\\\\nTest 1: nref_nomask.multiply(1., handle_mask=np.bitwise_or).mask\\\")\\ntry:\\n    result = nref_nomask.multiply(1., handle_mask=np.bitwise_or).mask\\n    print(f\\\"Result: {result}\\\")\\n    print(\\\"PASS\\\")\\nexcept Exception as e:\\n    print(f\\\"FAIL: {type(e).__name__}: {e}\\\")\\n\\n# Test 2: multiply no mask by itself (no mask * no mask)\\nprint(\\\"\\\\nTest 2: nref_nomask.multiply(nref_nomask, handle_mask=np.bitwise_or).mask\\\")\\ntry:\\n    result = nref_nomask.multiply(nref_nomask, handle_mask=np.bitwise_or).mask\\n    print(f\\\"Result: {result}\\\")\\n    print(\\\"PASS\\\")\\nexcept Exception as e:\\n    print(f\\\"FAIL: {type(e).__name__}: {e}\\\")\\n\\n# Test 3: multiply mask by constant (mask * no mask)\\nprint(\\\"\\\\nTest 3: nref_mask.multiply(1., handle_mask=np.bitwise_or).mask\\\")\\ntry:\\n    result = nref_mask.multiply(1., handle_mask=np.bitwise_or).mask\\n    print(f\\\"Result:\\\\n{result}\\\")\\n    print(\\\"PASS\\\")\\nexcept Exception as e:\\n    print(f\\\"FAIL: {type(e).__name__}: {e}\\\")\\n\\n# Test 4: multiply mask by itself (mask * mask)\\nprint(\\\"\\\\nTest 4: nref_mask.multiply(nref_mask, handle_mask=np.bitwise_or).mask\\\")\\ntry:\\n    result = nref_mask.multiply(nref_mask, handle_mask=np.bitwise_or).mask\\n    print(f\\\"Result:\\\\n{result}\\\")\\n    print(\\\"PASS\\\")\\nexcept Exception as e:\\n    print(f\\\"FAIL: {type(e).__name__}: {e}\\\")\\n\\n# Test 5: multiply mask by no mask (mask * no mask)\\nprint(\\\"\\\\nTest 5: nref_mask.multiply(nref_nomask, handle_mask=np.bitwise_or).mask\\\")\\ntry:\\n    result = nref_mask.multiply(nref_nomask, handle_mask=np.bitwise_or).mask\\n    print(f\\\"Result:\\\\n{result}\\\")\\n    print(\\\"PASS\\\")\\nexcept Exception as e:\\n    print(f\\\"FAIL: {type(e).__name__}: {e}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue. Let me look at what happens when we call multiply with a scalar (like `1.`). The problem is in the _arithmetic_mask method at line 527:\n\n```python\nreturn handle_mask(self.mask, operand.mask, **kwds)\n```\n\nWhen we call `nref_mask.multiply(1., handle_mask=np.bitwise_or)`, the scalar `1.` gets converted to an NDDataRef object in `_prepare_then_do_arithmetic`. However, when a scalar is used, it likely doesn't have a mask, so `operand.mask` is `None`. \n\nThe problem is that when `handle_mask` is `np.bitwise_or`, it tries to do `np.bitwise_or(mask_array, None)`, which fails with the error \"TypeError: unsupported operand type(s) for |: 'int' and 'NoneType'\".\n\nLooking at the logic in lines 518-527:\n```python\nif (\n    self.mask is None and operand is not None and operand.mask is None\n) or handle_mask is None:\n    return None\nelif self.mask is None and operand is not None:\n    # Make a copy so there is no reference in the result.\n    return deepcopy(operand.mask)\nelif operand is None:\n    return deepcopy(self.mask)\nelse:\n    # Now lets calculate the resulting mask (operation enforces copy)\n    return handle_mask(self.mask, operand.mask, **kwds)\n```\n\nThe issue is that the conditions don't properly handle the case where one mask is not None and the other is None. The second condition checks if `self.mask is None and operand is not None`, but it should also check if `operand.mask is not None`. Similarly, the third condition only checks if `operand is None`, but not if `operand.mask is None`.\n\n\nWhen `nref_mask.multiply(1., handle_mask=np.bitwise_or)` is called, `self.mask` is not None (it's the mask array), `operand` is not None (it's the NDDataRef wrapping `1.`), and `operand.mask` is None. The first condition evaluates to false, the second condition is false since `self.mask` is not None, and the third condition is false since `operand` is not None. This leaves us in the final else block where we try to call `handle_mask(self.mask, None)`, which fails when handle_mask is `np.bitwise_or`. The fix needs to add explicit checks for when one mask is None and the other isn't, returning the non-None mask in those cases.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9237,
+    "completion_tokens": 1571,
+    "total_tokens": 10808,
+    "cost": 0.05819625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9227,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05819625,
+      "upstream_inference_prompt_cost": 0.03463125,
+      "upstream_inference_completions_cost": 0.023565
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 562,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

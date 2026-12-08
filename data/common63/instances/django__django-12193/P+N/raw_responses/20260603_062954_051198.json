@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780435794-Rh90Hr8e7DFDBSzGPZDI",
+  "object": "chat.completion",
+  "created": 1780435794,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler reproduction script that doesn't require full Django setup:",
+        "refusal": null,
+        "reasoning": "Let me simplify the reproduction script to avoid the full Django setup:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Rx3PKGhuVebxnmqHPqLs9M",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\n\\\"\\\"\\\"\\nSimplified reproduction script for SplitArrayField with BooleanField issue.\\n\\\"\\\"\\\"\\n\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# We can test the widget behavior directly without full Django setup\\nfrom django.forms.widgets import CheckboxInput\\nfrom django.contrib.postgres.forms.array import SplitArrayWidget\\n\\n# Create a SplitArrayWidget with CheckboxInput\\nwidget = SplitArrayWidget(widget=CheckboxInput, size=5)\\n\\n# Test with data: [False, True, False, True, False]\\ntest_values = [False, True, False, True, False]\\ncontext = widget.get_context('bool_array', test_values, {})\\n\\n# Check which checkboxes are checked\\nprint(\\\"Testing with [False, True, False, True, False]:\\\")\\nfor i, subwidget in enumerate(context['widget']['subwidgets']):\\n    checked = subwidget.get('attrs', {}).get('checked', False)\\n    print(f\\\"  Widget {i}: checked = {checked} (expected: {test_values[i]})\\\")\\n    \\n# Verify the issue\\nexpected = [False, True, False, True, False]\\nactual = [subwidget.get('attrs', {}).get('checked', False) for subwidget in context['widget']['subwidgets']]\\n\\nprint(f\\\"\\\\nExpected: {expected}\\\")\\nprint(f\\\"Actual:   {actual}\\\")\\n\\nif expected == actual:\\n    print(\\\"\\\\n✓ Test PASSED - No issue detected\\\")\\nelse:\\n    print(\\\"\\\\n✗ Test FAILED - Issue reproduced!\\\")\\n    print(\\\"After first True value, all subsequent checkboxes are checked.\\\")\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me simplify the reproduction script to avoid the full Django setup:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvEBCkgIDhABGAIqQImd+TyXTPb3miTqLc1pREuLAgLrmsjvbVsroqAF6jT69ZkrC/U7C4SENpZa8pVWwIkEqUe1zIhGgrtlFARCieASDN7TH6KyY5nHKeF0nxoMITB6myd5U4KF3h6AIjBwUznQGrMMA5h0JvwU1+ms7oWYDmDekMljU1+ZGivCwbJ++0L5jyx1dwDQLejIfCkqV2UQFTpx9D5WjUAUJ865gkQz1bExVsDnomL+EFnE4wVVytHorg4ZlnQI6dzlfp8tAkgM7ycDRwgAtRlO5WwKsPyLPAdlzE9sM+4OX6qngQBn3CiZ5jr/ZxgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7050,
+    "completion_tokens": 512,
+    "total_tokens": 7562,
+    "cost": 0.03411,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7040,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03411,
+      "upstream_inference_prompt_cost": 0.02643,
+      "upstream_inference_completions_cost": 0.00768
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 18,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

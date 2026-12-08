@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431522-Qh0HSvZjOBVgenkWJkPE",
+  "object": "chat.completion",
+  "created": 1780431522,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The patch has been successfully submitted! Here's a summary of the changes:\n\n## Summary\n\nI fixed the issue where `io.fits.Card` was using unnecessarily long string representations of floats, causing comments to be truncated.\n\n### Root Cause\nThe `_format_float()` function was always using `.16G` format, which produces strings with 16 significant digits. For example, `0.009125` was formatted as `0.009124999999999999` (20 characters), wasting space.\n\n### Solution\nModified `_format_float()` to:\n1. **First try Python's `str()` representation**, which is often more compact while maintaining accuracy\n2. **Convert to FITS-compliant format** (uppercase 'E', decimal point requirement)\n3. **Normalize scientific notation** exponent padding\n4. **Use the compact representation** if it fits within 20 characters\n5. **Fall back to `.16G` format** if `str()` produces a string that's too long\n\n### Key Benefits\n- The value `0.009125` now formats as \"0.009125\" (8 chars) instead of \"0.009124999999999999\" (20 chars)\n- Comments are no longer unnecessarily truncated\n- All floats still round-trip correctly\n- Backward compatible with existing behavior\n- Special values (inf, nan) are handled correctly\n\n### Testing\nVerified that:\n- The reported issue is resolved (no warnings, full comment preserved)\n- Various float types work correctly (simple decimals, scientific notation, special values)\n- All values maintain exact accuracy through round-trip conversion",
+        "refusal": null,
+        "reasoning": "Great! The patch has been successfully submitted. Let me summarize what I did:\n\n1. **Identified the issue**: The `_format_float()` function in `astropy/io/fits/card.py` was using `.16G` format which produces unnecessarily long float representations (e.g., \"0.009124999999999999\" instead of \"0.009125\"), causing comments to be truncated.\n\n2. **Analyzed the problem**: Python's `str()` function produces more compact representations for many floats while still maintaining exact round-trip accuracy. For example, `str(0.009125)` gives \"0.009125\" (8 chars) while `f\"{0.009125:.16G}\"` gives \"0.009124999999999999\" (20 chars).\n\n3. **Implemented the fix**: Modified `_format_float()` to:\n   - First try Python's `str()` representation\n   - Convert lowercase 'e' to uppercase 'E' for FITS compliance\n   - Add decimal point if needed (FITS requirement)\n   - Use the compact representation if it fits within 20 characters\n   - Fall back to the original `.16G` format if `str()` produces too long a string\n\n4. **Tested thoroughly**:\n   - Verified the main issue case (0.009125) now produces \"0.009125\" instead of \"0.009124999999999999\"\n   - Tested various float types (simple decimals, scientific notation, special values like inf/nan)\n   - Verified all values round-trip correctly\n   - Confirmed the Card class now works without warnings for the reported scenario\n   - Ensured comments are no longer truncated\n\nThe fix is minimal, conservative, and preserves backward compatibility while solving the reported issue.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been successfully submitted. Let me summarize what I did:\n\n1. **Identified the issue**: The `_format_float()` function in `astropy/io/fits/card.py` was using `.16G` format which produces unnecessarily long float representations (e.g., \"0.009124999999999999\" instead of \"0.009125\"), causing comments to be truncated.\n\n2. **Analyzed the problem**: Python's `str()` function produces more compact representations for many floats while still maintaining exact round-trip accuracy. For example, `str(0.009125)` gives \"0.009125\" (8 chars) while `f\"{0.009125:.16G}\"` gives \"0.009124999999999999\" (20 chars).\n\n3. **Implemented the fix**: Modified `_format_float()` to:\n   - First try Python's `str()` representation\n   - Convert lowercase 'e' to uppercase 'E' for FITS compliance\n   - Add decimal point if needed (FITS requirement)\n   - Use the compact representation if it fits within 20 characters\n   - Fall back to the original `.16G` format if `str()` produces too long a string\n\n4. **Tested thoroughly**:\n   - Verified the main issue case (0.009125) now produces \"0.009125\" instead of \"0.009124999999999999\"\n   - Tested various float types (simple decimals, scientific notation, special values like inf/nan)\n   - Verified all values round-trip correctly\n   - Confirmed the Card class now works without warnings for the reported scenario\n   - Ensured comments are no longer truncated\n\nThe fix is minimal, conservative, and preserves backward compatibility while solving the reported issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26634,
+    "completion_tokens": 780,
+    "total_tokens": 27414,
+    "cost": 0.11157,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26624,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.11157,
+      "upstream_inference_prompt_cost": 0.09987,
+      "upstream_inference_completions_cost": 0.0117
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 392,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

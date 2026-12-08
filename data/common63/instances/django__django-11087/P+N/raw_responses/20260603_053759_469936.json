@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432679-6SuUz1qOSiLdMqS7Mwt7",
+  "object": "chat.completion",
+  "created": 1780432679,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check how to identify which fields are needed (pk and parent foreign keys):",
+        "refusal": null,
+        "reasoning": "Looking at the deletion code, I can see that:\n\n1. In `related_objects()`, a QuerySet is created with `.filter()` which fetches all fields by default\n2. The objects are used in:\n   - `collect()` - which calls `objs[0].__class__` to get the model class\n   - `add()` - which just adds objects to a set for deduplication\n   - `can_fast_delete()` - which checks metadata but doesn't access fields\n   - For parent models: `getattr(obj, ptr.name)` to get the parent object\n   - In `delete()`: `obj.pk` is accessed to get the primary key\n\nSo the only fields that are actually needed are:\n1. The primary key\n2. Foreign keys to parent models (for multi-table inheritance)\n\nThe fix should optimize `related_objects()` to only fetch these required fields using `.only()`.\n\nLet me look at the model metadata to understand how to identify parent foreign keys:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Tzar34opVomTEQJspVFSpw",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"_meta.parents\\\" /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Looking at the deletion code, I can see that:\n\n1. In `related_objects()`, a QuerySet is created with `.filter()` which fetches all fields by default\n2. The objects are used in:\n   - `collect()` - which calls `objs[0].__class__` to get the model class\n   - `add()` - which just adds objects to a set for deduplication\n   - `can_fast_delete()` - which checks metadata but doesn't access fields\n   - For parent models: `getattr(obj, ptr.name)` to get the parent object\n   - In `delete()`: `obj.pk` is accessed to get the primary key\n\nSo the only fields that are actually needed are:\n1. The primary key\n2. Foreign keys to parent models (for multi-table inheritance)\n\nThe fix should optimize `related_objects()` to only fetch these required fields using `.only()`.\n\nLet me look at the model metadata to understand how to identify parent foreign keys:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvAHCkgIDhABGAIqQIYn9FYP9C68nJ0CcoBKXV/5PmM3nS5Nz9/gR2u4NbbQbY+DXt66E9aoYUsjHO0vv4bNNJEdi52JuQtb8BcOYt0SDJKjIQ6Fv5IQwTPfjRoMxbiPO42P13jncBPEIjAvrTtaQW6bmou0i+Km4hz65qdOQEi7fek5IxfBppyHV1v9JueX9fpn3tPjoUXIDWgq1QaYzihNm/zyggKLXxs4y4wOB5HMY+lvt7CsXfNseI+SOvAWDO6l2W3UB8nGD1TNWU5v08hrxMZHcVa+2TdBu4jym/Fczj23blsrvaVTskQxvZ+VSF4WhEp89mpbo8kHsFAHFtjLcOZnw8Ls4ohZPtvgudhzljVVLF/S30u5yu3NOPR8BHzfGWuh2N9+ZLJxurUvacSupO/PRQbbMIw6gli6s0HkWu7Hpw8vr7AKs8nhU+iJFAexSzW4PJn1Yb589mzuH8jCkesaS95ZilNBQDZ9wFPrJ9FC9MeFQ1ZfJiuOpzAMVgVu0Zxz3TWtKkucjxXrXDkJQEq9n+VS8L9TI+a+Qz9CCFGYxUh3ItyRRwxCoaVMXsJuKfWzbinCj2La4YKMs4l+KW4IdeuUjr+7wqcmooDL5S7t5z2XKEIJP1SmdBN4O9reWMXnfZ2vn6PEl/ycOn1ob/nblC8D5iCwG2c2n3HEdDRF+9zrRioxVkBtxc0dymQM7yugybRDdHGa5E5FQmye2J6/X8zKcIXqy+4qjMtXlPeI2KPqBKXfRjq0rLjExjLl2PS+g6z1X9KJ3uVf6JUGQEgBT2XBBt7gQ/Y4gamnjL3w+aNQSgT6O1NYY5RM8w2jd1keEHR35MTBPjh3oAxyr1O2W/q/c+uJ3Xozn6FIzzFtEimzXyFDEJtNBR2XYT5YFpsFrZK8Hlw+cuGvEUKXGgwr8enlD50UUfSTBFhft5RmB41o6G8P/s06egxp3Lgeqy2tlsh7BHeCFtAPr0vskr+jioqXTcTdQxCQU1fuQEF6LNz99fNcTe3K6bvPp+xrndvJ0kquqzOuQzgbNriBn5soTDTreScrOMhuMK8ccwM7YE5VwhJj9udPznkK/R6a9pcUUBi4DrbOiR4llcyGhEtkuIO7c4mEdyGXL7lXhgnwu3H/QzBFR+UP2ihxeD2q8L1F58gmAVTRmh3aS5no0xFemCj6FW3J2VeqGEG81/2myFJ9+u+jB1rrDECJHHfiYRsKj5hGGRI4wq0uIxaba0CT+sjnoZm9W6ucPY21GzLsZo9C7RCKsGDD6eU/MdHDRQu62PCrxQgx1F8WRqUfOKTEndhOvM1uSx6aGJ1dNXEJDVoOWmbK9KeUWhuu2O3NGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17877,
+    "completion_tokens": 323,
+    "total_tokens": 18200,
+    "cost": 0.07187625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17867,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07187625,
+      "upstream_inference_prompt_cost": 0.06703125,
+      "upstream_inference_completions_cost": 0.004845
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 224,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

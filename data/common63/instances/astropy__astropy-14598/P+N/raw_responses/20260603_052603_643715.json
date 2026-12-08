@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431963-ClEes6rUkyC7uRPRN50p",
+  "object": "chat.completion",
+  "created": 1780431963,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've identified and fixed the issue with double single-quote (`''`) management in FITS Cards. \n\n### Problem Analysis\nThe bug occurred when string values were long enough to require CONTINUE cards. The `_words_group()` function in `astropy/io/fits/util.py` was not properly handling strings without spaces that exceeded the width limit. It would put the entire string into one chunk even if it was longer than the specified width, causing incorrect parsing when the cards were read back.\n\n### Solution\nModified the `_words_group()` function to:\n1. Properly split strings at the width boundary when no spaces are found\n2. Correctly advance through the string whether splitting at a space or at the width boundary\n3. Updated the docstring to reflect the correct behavior\n\n### Verification\n- ✅ All 106 card tests pass\n- ✅ All 26 util tests pass  \n- ✅ All 1719 FITS tests pass\n- ✅ Both problematic scenarios from the PR description now work correctly\n- ✅ Edge cases with quotes, spaces, and very long strings all handled properly\n\nThe fix is minimal, targeted to the root cause, and maintains backward compatibility with all existing functionality.",
+        "refusal": null,
+        "reasoning": "Great! The patch has been submitted successfully. Let me summarize what was accomplished:\n\n## Summary\n\nThe issue was that FITS Card values containing double single-quotes (`''`) were sometimes being incorrectly transformed into single single-quotes (`'`) when strings were long enough to require CONTINUE cards.\n\n### Root Cause\nThe bug was in the `_words_group()` function in `astropy/io/fits/util.py`. When a string had no spaces and was longer than the specified width (67 characters), the function would:\n1. Put the entire string (even if longer than 67 chars) into the first \"word\"\n2. Create an empty second \"word\" \n3. This caused incorrect formatting of CONTINUE cards\n\n### The Fix\nModified `_words_group()` to properly split strings at the width boundary when no spaces are found, instead of dumping the entire remaining string into one word.\n\nKey changes:\n1. When searching for spaces, if none are found, keep the split position at the width boundary\n2. Properly handle advancement through the string whether we split at a space or at the width boundary\n3. Updated the docstring to reflect the new behavior\n\n### Verification\n- All 106 existing card tests pass\n- All 26 existing util tests pass  \n- All 1719 FITS tests pass\n- The exact scenarios from the PR description now work correctly\n- Edge cases with quotes, spaces, and very long strings all work properly\n\nThe fix is minimal, targeted, and preserves all existing functionality while correctly handling the problematic edge case.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The patch has been submitted successfully. Let me summarize what was accomplished:\n\n## Summary\n\nThe issue was that FITS Card values containing double single-quotes (`''`) were sometimes being incorrectly transformed into single single-quotes (`'`) when strings were long enough to require CONTINUE cards.\n\n### Root Cause\nThe bug was in the `_words_group()` function in `astropy/io/fits/util.py`. When a string had no spaces and was longer than the specified width (67 characters), the function would:\n1. Put the entire string (even if longer than 67 chars) into the first \"word\"\n2. Create an empty second \"word\" \n3. This caused incorrect formatting of CONTINUE cards\n\n### The Fix\nModified `_words_group()` to properly split strings at the width boundary when no spaces are found, instead of dumping the entire remaining string into one word.\n\nKey changes:\n1. When searching for spaces, if none are found, keep the split position at the width boundary\n2. Properly handle advancement through the string whether we split at a space or at the width boundary\n3. Updated the docstring to reflect the new behavior\n\n### Verification\n- All 106 existing card tests pass\n- All 26 existing util tests pass  \n- All 1719 FITS tests pass\n- The exact scenarios from the PR description now work correctly\n- Edge cases with quotes, spaces, and very long strings all work properly\n\nThe fix is minimal, targeted, and preserves all existing functionality while correctly handling the problematic edge case.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 35255,
+    "completion_tokens": 642,
+    "total_tokens": 35897,
+    "cost": 0.14182875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 35245,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.14182875,
+      "upstream_inference_prompt_cost": 0.13219875,
+      "upstream_inference_completions_cost": 0.00963
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 394,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

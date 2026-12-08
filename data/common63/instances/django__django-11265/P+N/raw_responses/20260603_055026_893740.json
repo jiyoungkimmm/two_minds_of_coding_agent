@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433427-yjzpPEAWmoYcQ3CjYUNb",
+  "object": "chat.completion",
+  "created": 1780433427,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the full split_exclude method and understand what fields need to be copied:",
+        "refusal": null,
+        "reasoning": "Looking at the `split_exclude` method, I can see that the issue is exactly as described in the PR. When a new query is created with `query = Query(self.model)`, it doesn't copy over the `FilteredRelation` annotations from the original query (stored in `self._filtered_relations`).\n\nLet me look at more context around this and see what fields need to be copied:\n\n1. The original query has `_filtered_relations` that contains the FilteredRelation annotations\n2. When `split_exclude` creates a new query, it doesn't copy these annotations\n3. Then when `query.add_filter(filter_expr)` is called, it tries to resolve `book_alice` but can't find it\n\nLet me examine the Query class more to understand what attributes should be copied:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01576ZVJpCC4LGsZvNy7MGgu",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -n \\\"def split_exclude\\\" /testbed/django/db/models/sql/query.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Looking at the `split_exclude` method, I can see that the issue is exactly as described in the PR. When a new query is created with `query = Query(self.model)`, it doesn't copy over the `FilteredRelation` annotations from the original query (stored in `self._filtered_relations`).\n\nLet me look at more context around this and see what fields need to be copied:\n\n1. The original query has `_filtered_relations` that contains the FilteredRelation annotations\n2. When `split_exclude` creates a new query, it doesn't copy these annotations\n3. Then when `query.add_filter(filter_expr)` is called, it tries to resolve `book_alice` but can't find it\n\nLet me examine the Query class more to understand what attributes should be copied:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev4GCkgIDhABGAIqQMEngLfffSB3y3SwX7d2jUTZr81FmABcj4Pi2j1UaA1EXVDvWImTN9CCRjIgObidh0hoqDtCgTGt5bgdjbZhTQ0SDDZ10qA3krud7zh5eBoM0VG9LfkGhBNOR0b0IjAltC5AiK0JsOSHhSYDfO+b81RL7+eRRBEG6rpC9q0HVtbGk0KHPxLkPpbsjI/jPlMq4wV/uOhcvwkEge2d1jRBT7CF5Hjzq65/l/dGnGiPSyDTYBUkTj11S5xBEk9HoJXs8V1KufU5PnbxHgV4DcAoWiA/rS+AsMWuxCLwjYhbY3Q1blje+z89huW1QnHYJRD8H6AJJLysHWxyvbpOwzK0KC7hsM3+Lw59zUdiZ8GMIofVYshO2gL7wPHQAhZDafY2ybZ7087LPBHotWyBUiilI0xXKIQ/D7kbkiw335pHDoU8t2vzm2S3jkPf+VYVhGS4zOWG5oXgMX2j50/GLXH6nWnlE9y/onbXlGv5QVk89leUrN8MsS06ubWrsNUAxATylUQwqMS1Wr5T6F4aGiYknuP1RqzRWDv3OaDQqGFtRTLmS0r7aaouN2+1kFLYBNrnktl3/xAxnJKdIF2+VHQiR8/fMImIgWznZvSQ356vrRofOKu3z4BHKBzoyPbBdgFYj6jb6G+TbSFEqOPkkI8PspiCcT5SQD+BcLOX/wl83t4qItSjKxqz41jAZb+DXbNRLr8ymZsqF82wVJMb+v1auBYyJ17riyNK22RGgstvs3EtZZ69wAAxywJKMBXpFlbD3ddCBJV73y3TY2cpQaOyTBT3J7yW7F/o2uqFyLn5bRJDYhq5o0/mMYugLyqvDqoAwbV6Zi4handfz90NMb6pbcPS2SQpdbklqYQf/raGwAINFopMp4+xc8XAuhNdmRJsoAd0NcKWyOwCTr1dbAj1awI1nf029KFSZhMZasP2ngbuEdXAv+gVqlsFQ4keQqUTYY5x3wn5ngrh+cbzilAf8GHfkK9Gw6rwCn3r0NJXuT+Ss5pqI3UINmRJzVTk8C7TJz0MqEce9icUxsirouBNbTmx/opw+30pvyKGyJiJl2qPSWgJa+r63O9j1CX6bh92nEFnfEyD7LNxH0MAHhYc1OKjtkm0s6I6JS31iYxQKG2fdv9+ZbzCUBv1/0jmjm9+tEjfYo+rjpRbnGEMYp3WgLGQs3dJGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8583,
+    "completion_tokens": 285,
+    "total_tokens": 8868,
+    "cost": 0.03645375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8573,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03645375,
+      "upstream_inference_prompt_cost": 0.03217875,
+      "upstream_inference_completions_cost": 0.004275
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 188,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

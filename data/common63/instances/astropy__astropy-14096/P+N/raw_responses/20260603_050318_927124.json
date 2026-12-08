@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780430599-3DkGK5VE9r0P26Uk6WWE",
+  "object": "chat.completion",
+  "created": 1780430599,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the relevant code and reproduce the issue.",
+        "refusal": null,
+        "reasoning": "Good, I found the file. Now let me examine the relevant code around line 600 to understand the issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01A988LzkyQkPkK16GRsqxc2",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && head -650 astropy/coordinates/sky_coordinate.py | tail -100\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01TbMNe8b8jMUynwYApMgzsJ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nimport astropy.coordinates as coord\\n\\n\\nclass custom_coord(coord.SkyCoord):\\n    @property\\n    def prop(self):\\n        return self.random_attr\\n\\n\\nc = custom_coord('00h42m30s', '+41d12m00s', frame='icrs')\\ntry:\\n    c.prop\\nexcept AttributeError as e:\\n    print(f\\\"Error message: {e}\\\")\\n    print(f\\\"Expected: 'custom_coord' object has no attribute 'random_attr'\\\")\\n    print(f\\\"Got:      {str(e)}\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good, I found the file. Now let me examine the relevant code around line 600 to understand the issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eo8CCkgIDhABGAIqQCxdI64wDnnBHAD6ZcRBRJHppepdHKdMbsU2LyrvC9bqLVV18gdpiAD8k1MpEQ2kyPMSpJjwb3AOvvX7UEYgkLASDCIZAQuXub1YtwEqPhoMgfJuYJrn3ZfZ76YdIjCeDyKMLAvTcQaUQqZViiSSzKSRmuuME/TAXftwqxlme3fa7OMqzWdkMX4/pV5HSKQqdTbFVth2otr23e4fveYabFnYAkf3lBPzl3+fJFTI6sJoZK9quBqWyt1k32I6V4TRbYbH6zMFZY8FcmZa0DOtb7OOWYJum3WNR0Ktekc9pCkUoSCuRIhz/NfH/7dHBdqj2LnCvLN61eDsCQ6G4+MWQYtX5EOIZRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2109,
+    "completion_tokens": 305,
+    "total_tokens": 2414,
+    "cost": 0.01247625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2099,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01247625,
+      "upstream_inference_prompt_cost": 0.00790125,
+      "upstream_inference_completions_cost": 0.004575
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 26,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

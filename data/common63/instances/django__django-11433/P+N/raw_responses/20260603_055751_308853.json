@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433871-17NuSQDzzY2IIZ5W2wFz",
+  "object": "chat.completion",
+  "created": 1780433871,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the `construct_instance` function which is likely where the issue is. Let me look at the specific lines around where default values are handled:",
+        "refusal": null,
+        "reasoning": "Now I can see the `construct_instance` function, which seems to be the main area of concern based on the PR description. Let me examine the logic more closely.\n\nThe relevant part is:\n```python\n# Leave defaults for fields that aren't in POST data, except for\n# checkbox inputs because they don't appear in POST data if not checked.\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThis means that if a field has a default value and the widget says the value was omitted from the data, it skips setting that field value from cleaned_data. \n\nThe issue is that even if the field is in `cleaned_data` (perhaps set by the form's `clean()` method or a field-specific clean method), if it wasn't in the original POST data and the model field has a default, it won't be set on the instance.\n\nThe fix should check if the field is in `cleaned_data` even when it wasn't in the POST data. Let me look at the GitHub PR reference to understand better.\n\nLet me first create a test script to reproduce the issue, then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Fx8kepSmS2zqyBedzjtLTQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat ./django/forms/models.py | sed -n '35,60p'\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the `construct_instance` function, which seems to be the main area of concern based on the PR description. Let me examine the logic more closely.\n\nThe relevant part is:\n```python\n# Leave defaults for fields that aren't in POST data, except for\n# checkbox inputs because they don't appear in POST data if not checked.\nif (f.has_default() and\n        form[f.name].field.widget.value_omitted_from_data(form.data, form.files, form.add_prefix(f.name))):\n    continue\n```\n\nThis means that if a field has a default value and the widget says the value was omitted from the data, it skips setting that field value from cleaned_data. \n\nThe issue is that even if the field is in `cleaned_data` (perhaps set by the form's `clean()` method or a field-specific clean method), if it wasn't in the original POST data and the model field has a default, it won't be set on the instance.\n\nThe fix should check if the field is in `cleaned_data` even when it wasn't in the POST data. Let me look at the GitHub PR reference to understand better.\n\nLet me first create a test script to reproduce the issue, then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev0JCkgIDhABGAIqQGonDIRpyplRb6krKB1vIzdg7jbCK5K8A3/lL4uuKCNy1QxjY5pyUDctOeOwU1hStxEbYbInqyiKkJ4WGOAi8XsSDHfKmS/yVTR+OrM49xoMesHt5xtWfJByrr9UIjD+LeQrTMtg4it1cj7obu0rRj1SbQiFgoAp3/GEctOjvFR4sxtuoo3r4oxgmjhOo5Eq4giC4JzAvtD+JCYcx0/rnaObooBdGxP5gVz+6B3cojRnnryoKIIUgSmAzRAtPGbfev4D4iscZ3rSfXCZTt/1H+hrwOcBcx0HQmRGrsOZRLUs94n9amfBoc0n/KL0Yn2WvtprJRp6CqzZY+4kWymdoBawEAViRe0D/0Gj74a7RSGnFW8BncnegCB7FCefG1kk4xR1oqDTf9MwW13J9aJjeyEKC5tDYe4fW1AsmcHIgDutc+pSkGrh1PcbhgHxEYK7UCMy5yoW20MxhgpruLqsS1UkXqB3/VAEtZNFnaUei13vmA7/rA2uKyfUo7Bwnry41v0hdaTcMbbobMXajLQunA7haxVIf2hwAG2+HCsVOx01BmWVCRld/Rnyg4wrRxBs+zrDyOLWNLrdhgl3ABCffNYOWSqHfGPezBZQ7V7J5wipiwJwcO11ryyR10+IF/PklvtVKbHIK+unk/7vQx0cTXJES+6r/HeKcyE0rRLgJB4pT0o0JW8DoKVCqah2gyGf3XhKjxAVg6oP+HffVPxOTAMiTEZQqEDV0syEJ/g6HNK17ZJs3184F/YyJrexuKrCt80fAZk8sz78fIxsTJY6Hmitx5vEAJr4LTZ4n2Rl5SBiZ84lwSCEKPSCCi2tx8JSso7LwD5moylwUhHxxF5qhr3CK3w6Mw6AbE0xeCHkcgNxt0Paql3PEN3Cy1awGKrhZ3gwxlT5oJwUWLXg+WZAqyb02twWtjW/K32JNfgTTcMhOOtI8dYrezYJ5n4uYbHIdje1FhHJubAMEUXq6gvVYJCFzi6M1YWbUpCdB5zvn6an1U6SWBV0VwhG7IW4xJKIfsF9MdBmxdXuPVCSaFVqnBjM/Zd3TIi3+ULGhi8/XRALiDavDdbdhs+/Obf017y63UhVEoFFR10wCpVYHI904aiGJl3I8JtHPQvyYMCWtUY2/+2Hur5iE7zCBqh7rri872JZM3QUFhtabi47nGnEgE8SMdnBP81L4GzwuaV+jyVvnhlSy7Lvs2DHVZA7q+H9U8c82tHgPW5rQc3eCKfKp2lU4BqyAGeBSod5GYbviQBKw8uHSlXXs/vouKr8ZBitb0DGXNtlOklf0X4/hKPSy4RqBkiexbUVOfbAPjpYKKIVskXO0rocGS9kyqMJpMfx2TsBUANtZcrdyPqKPbcOOP9hE1eSnamMfiOcA9BnQ2KElusX8/3Ge4La/XmMg6ftoOwsyq8I+tsjSIGsce41Nmzew3c4iECDgn9HBkiQuUX02U7AiDDhZi/hY1Zn94frT0YOM6oJ3c7HXXcZK7e6CylXB9u8Z2EBrLTtNFNUt7O7LAQt3w1av8hX8L/MY59vzh/em8GrnTTh66PBinv2dd2OfOX8YAQFZe5ARPpcQp0pyDWfQqDMye4l7C314MfCIPDnDxcY8SNHA5BAYWYehYvCg8zSimxmPJIuJCyXd2oNBM9g1WiSxXWBgbWZG4qC4rezBxN35K5yASYIA+HTUhR7HuoYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4738,
+    "completion_tokens": 394,
+    "total_tokens": 5132,
+    "cost": 0.02367,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4728,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02367,
+      "upstream_inference_prompt_cost": 0.01776,
+      "upstream_inference_completions_cost": 0.00591
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 290,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432761-m7HuDDE27tiY8M1UT0ME",
+  "object": "chat.completion",
+  "created": 1780432761,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the relevant code files and understand the problem better.",
+        "refusal": null,
+        "reasoning": "Based on the PR description, the issue is that when using `USE_TZ=True` with MySQL, SQLite, and Oracle backends, the `TIME_ZONE` value set in the `DATABASES` settings is not being used when converting dates to timezone-aware dates for date lookups.\n\nThe specific problem is in the `django/db/backends/mysql/operations.py` file (line 49 according to the PR description), where 'UTC' is hardcoded instead of using the database's TIME_ZONE setting.\n\nLet me first examine the relevant files to understand the current implementation:\n\n1. Check MySQL operations.py\n2. Check SQLite operations.py\n3. Check Oracle operations.py\n\nThen I'll create a reproduction script to verify the issue, make the necessary changes, and test the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01TqYEtnyy6uJt3ww2p7yNvF",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/db/backends/mysql/operations.py | head -80\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_017Zc5HbphbF8WprEnC2UJVS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/db/backends/sqlite3/operations.py | head -100\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Based on the PR description, the issue is that when using `USE_TZ=True` with MySQL, SQLite, and Oracle backends, the `TIME_ZONE` value set in the `DATABASES` settings is not being used when converting dates to timezone-aware dates for date lookups.\n\nThe specific problem is in the `django/db/backends/mysql/operations.py` file (line 49 according to the PR description), where 'UTC' is hardcoded instead of using the database's TIME_ZONE setting.\n\nLet me first examine the relevant files to understand the current implementation:\n\n1. Check MySQL operations.py\n2. Check SQLite operations.py\n3. Check Oracle operations.py\n\nThen I'll create a reproduction script to verify the issue, make the necessary changes, and test the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvwGCkgIDhABGAIqQAATG9ePbS9g62NkfyprWqT1IqjQBcd9y66JBZ1suXh03tJcdswXJFQKmBKBU1CzK4eoFg0nwoxNq8lIwbgW0kESDKtoKWtdzWqdKYMG5hoM9GKU3i4qpqeSmxOBIjAsPfwHIOkbudEnbaZtJYbSCRI/KGVNus5y3Sh9X5NmCeq8/vEN9dZhE97w5OURuhsq4QW8egmdawm/Pdfl4AEncxrcNbh0egI9eGc0YkDVOzQBLeOYiBz1Hk0nbiRA126uVYTg9HSpn0+T0KMXj3/jKwzUcIu4XqE4x8zFovPsel0q3ifSJ+1c0UuXzXW3b3z12ezW9igMIujl4MJI6NTz0Zuy4sfZNGJ5N7NbaG2/A4tHRbUItKaXY1i7Iw7YSwYGyAEFW2TrmWsU/73lF3Lcuv2cM+0kRUMh5g2Pk2kbYuducBl4Ybb0TlPLRd8DIfS9Cv0D88kyD0rn7lrOYP539mPYyqJirC+3+nw/oGF63/woUlPVGVK1/i9qnvnveEw3hsIhgTCvYAumsW6hhpV+BsMIOdAohlj2KYEvp6BUKeGNYD/Q7r4qiGayGafPruCfTUV2fjWmj8Sq2XgwlBp8UUcu5S+4pWdQvHpH6isNCXm3H6K7tEYJk3ZCSQPRx713H+p4XSljMWSBA61f3bDX591DsBMLdsvCm9ztrWpy6+hEDGnGaqgtmVtGneU7emNVm+jnspH7IH5seS256u3hU7WgTLtGilcxnXf080mt1zSKHL1j6HR7FAgtw4Hz0xiKE2kIUvkhsObnI4+v/tafSDCJNOj1EstgclkX1DQeGKk0UYnj1NTHnpnsU3hLeq2RflfmUTZB7J6gVPMJy3vvaRZM/ZdoUP/b6GrZisRoY7FDNSvh4BrRzSEwZxbUL+Pm6aYNd8PP++zVpcipPZEXST8Gx7Q7xCQZjpRR/keAQh3JTHeHWwQCpczkZVgaTyKm0t4H9Yeahh0eEfS1NIajkgaqblYZdELJi3VZ8Hd4k21HuRtHZ1GBYV6Oqm+deXx4bXLx+u1r6foTisg1kSs3EGfc9W5JAdIRhiM4WOSHgYLdY9OfVxxcrbaH5f7BlY1g2CFE55IgoX6B4QRa6UclahVPN7MGa7wZBLxHRl2i/ufr4r4AfNNiUzXlmLmF/QMMBrZkItJProvL6xGaJgfcKKwmfhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3824,
+    "completion_tokens": 324,
+    "total_tokens": 4148,
+    "cost": 0.0191925,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3814,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0191925,
+      "upstream_inference_prompt_cost": 0.0143325,
+      "upstream_inference_completions_cost": 0.00486
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 189,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

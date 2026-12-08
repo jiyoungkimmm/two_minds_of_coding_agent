@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431808-o5ZuL7hCu7jdo2238Sxm",
+  "object": "chat.completion",
+  "created": 1780431808,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me find the base class __eq__ method:",
+        "refusal": null,
+        "reasoning": "Let me look at the base class __eq__ method in more detail:\n\n```python\ndef __eq__(self, other):\n    if self is other:\n        return True\n\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n```\n\nSo the base UnitBase class catches `TypeError` (among other exceptions) and returns `False`. This is the correct behavior - if something can't be converted to a Unit, it's not equal.\n\nThe `UnrecognizedUnit.__eq__` method overrides this and doesn't catch exceptions:\n\n```python\ndef __eq__(self, other):\n    other = Unit(other, parse_strict='silent')\n    return isinstance(other, UnrecognizedUnit) and self.name == other.name\n```\n\nSo when `None` is passed, it tries to call `Unit(None, parse_strict='silent')` which raises `TypeError: None is not a valid Unit`.\n\nThe fix should be to wrap the `Unit()` call in a try-except block, similar to what the base class does. When we can't convert `other` to a Unit (e.g., when it's None), we should return `False`.\n\nLet me find the exact line numbers:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01ATL4yTeSLSjZa6kEiFPWH3",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '700,750p' /testbed/astropy/units/core.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me look at the base class __eq__ method in more detail:\n\n```python\ndef __eq__(self, other):\n    if self is other:\n        return True\n\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n```\n\nSo the base UnitBase class catches `TypeError` (among other exceptions) and returns `False`. This is the correct behavior - if something can't be converted to a Unit, it's not equal.\n\nThe `UnrecognizedUnit.__eq__` method overrides this and doesn't catch exceptions:\n\n```python\ndef __eq__(self, other):\n    other = Unit(other, parse_strict='silent')\n    return isinstance(other, UnrecognizedUnit) and self.name == other.name\n```\n\nSo when `None` is passed, it tries to call `Unit(None, parse_strict='silent')` which raises `TypeError: None is not a valid Unit`.\n\nThe fix should be to wrap the `Unit()` call in a try-except block, similar to what the base class does. When we can't convert `other` to a Unit (e.g., when it's None), we should return `False`.\n\nLet me find the exact line numbers:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EswJCkgIDhABGAIqQITIbd7cydBlWagow2UinpO8ZO2RPBpD4lWmYGUfnPE79gS8jKdWC0ZB0Vw/uI6VPGqWj1Kfk8e9Glcdli+NQFASDOAcK+OxdiLgCO3PthoMXjYjGzz1amfSdNYpIjCViOtdH+B53kUE32+fhd3UfXjRhMJJH9xG5SMIh072dFocKIk6pXBvnWDSH4279jYqsQjgm29canPPR2IcIgUhwAvKYKewp7yxuYoCe2pmNY/Q3iHLouJfhS8zqNSNZ4xhFP544c89zyu4BcUdHyEqk6wSRB0rBwFzOFSbuXwtfFQmFe5Il1hiwgaQVlcI+JuY/8Z3u2kYseE6mzwdqsqgYH+J1LTnnovFQdC+xme1Hndpim4WJA/yfyQaqxB6CmpigRzfMLtQZc69qEc1ZeIqYhPZ0lDfYtKecIPdd+d4xXGYua49BkcBd2HxivjgHkcPBECYz0SNhaHtaPl7HcCc6TiHj2W9pQq4RENtQb8tFRZ2njcizlPXHUwkKfaxGhMNS8TSMcmXLQp1eyOJ4SfwuRUuUTAHh+VfOHzK+jPf+JvHDN5RTlli1PcUs8EQK+shz8z6ZfTNOWRVZUHOeEIg1reRyGh4N1On/5Wn2LAqgAM1fxdnbelHbqVs3ua+8XN6YBB0il6iSRtMGR1WsX4h4IjDtxMHueqyJUfgBm5n9+917EhY7NCHxx6UXkQT+DUVnrYi7B8K2CznqgBh/g9BzzVkjTOiIgmdgO9VWkEMgpB07tWhm55BqoFXMbwhSBgAae6QCHH/FnmZGwZmDvIi7XB7IeQDHv3gWrM2FP7wo0RSbABSYcsl06SUGCUBJ83AaD1fuh6QC2ECijmTXeTx5QrKdwk2RPKr+YDiIhCfv/esw/lKjjLiC8tY4Ljb3WVCsrebGkgP9xpmsD/660zW0H/VYbggCi35t2fdQGfKq5VMv5YV8gYar5wQCJIG2z5mbChW8i5AetyoqcSJvGOqA1YAWwMDwRlPkaVLYf3V564P85i4y+H/aLOGKOsAV6RhUqYNcAf5hjmPyWQ1FTOpWJuPKZlybHiYqsFH2jbg/ee3bQFGolTIeuj8S6Ggc93Rurlc+D2vj4359Y6ihk199M7ECbC6q9tk59+VJMIX+m5EuAoVK9Phodi/dhWLNON9CEJWQZABy2dqqkxt0Z980tP6K9yRehLd2Z7FtQjDNVxwLDWjUuYXn5qbm+X/LShaRJGPtaiJXflwW/JQy4BUuftEbTuHbcSL/AWi6D7/qfSWnuYaVnezanDUlq1SXuULJavRxg8jb2N4ce+bAMUGyuaPeQYWnAJKzJoWexCPOYZfgR7tyGYnVpfUQjw8bocuH+qBYlf+azcHoZOIImi/CaLX2w9yLkr2F3fQwZp/kWd67mZCcYqwfQTjOsBQ/ITaCil48CP8+w8JoU8Fp2hRUJz7XfIVOItxybLs03swa/4A/2ZnSHSZbYmfF7no2aaQLAqoyGjeUJsEj9Vjz8DQO3lM1LU2UVJXZN4vRzSP3xJ47M5ee5or2wai6kkBdBl+am18utgWtdz2pqQf3oKZD5a8wsJmuSOi75bg6AwaQwzZKu+5M3OfvdK6V4rwq8+nuBXWwPBCpiqV1VVUi3Nzw9syxhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9391,
+    "completion_tokens": 380,
+    "total_tokens": 9771,
+    "cost": 0.04090875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9381,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04090875,
+      "upstream_inference_prompt_cost": 0.03520875,
+      "upstream_inference_completions_cost": 0.0057
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 287,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430540-yPIqD06C5o3TosOtrZEm",
+  "object": "chat.completion",
+  "created": 1780430540,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the `__array_ufunc__` method more closely and see where converters are created:",
+        "refusal": null,
+        "reasoning": "Now I need to understand the flow better. The error is being raised in `_condition_arg` which is called when trying to convert units. Let me look at where this converter is created and used in the `__array_ufunc__` method.\n\nFrom the error traceback, it's:\n1. `__array_ufunc__` at line 617: `arrays.append(converter(input_) if converter else input_)`\n2. Then it calls a lambda function from line 1042: `return lambda val: scale * _condition_arg(val)`\n3. Which then calls `_condition_arg` and raises ValueError\n\nLet me look at the `__array_ufunc__` implementation more closely and see where the converters are created.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Fno3Rgeis8dgadxLnix4bn",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '580,650p' /testbed/astropy/units/quantity.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I need to understand the flow better. The error is being raised in `_condition_arg` which is called when trying to convert units. Let me look at where this converter is created and used in the `__array_ufunc__` method.\n\nFrom the error traceback, it's:\n1. `__array_ufunc__` at line 617: `arrays.append(converter(input_) if converter else input_)`\n2. Then it calls a lambda function from line 1042: `return lambda val: scale * _condition_arg(val)`\n3. Which then calls `_condition_arg` and raises ValueError\n\nLet me look at the `__array_ufunc__` implementation more closely and see where the converters are created.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eo8GCkgIDhABGAIqQKgJxuKimK0UjBCXXEhJo0/v1Vcl7iUTNVmOc/o0+zWgR2zlUamVYVskAj/9yIr9TBPhebqPAGTh/HZFpGeGKeQSDM1QUZ0unhiNw+q0yBoMuHEoYoPzN7qVdK6hIjDz2N41fh5w7913uUGvYrj4UvrIrXfaPVSlULZBrDv0KX9sdblxVQyHYnYlRAMCdV0q9ATN+ybwjjN4aINijvJDqX3mxHRWMvNDyKbrTnziCW315a4oTbxRQVflMhmDLfyq2DIIMG1Bh9/hd7H+NUedKIsy07T4rJGkQJFt1XWnl07ZPMUyGNEpqWwVyT0cIeLVqdtkdm+kn0VEnjNShIih0v3hLQbvmGL1d0zOPeCPezcUSdYMPpuOOtYTWSm6TzVg6N5bhbKTEm/vtolytqyVyJGwbqdokXmLQkj+FP9KoO6FbZmpwCLiRMXngf44u5Tyi+UjkHKwuypPHh5QMl4CdFcYaMEDgBiQx+u+tM7TkVjj6FPakeDUaXfyAbZYUow2lxcuPXp39ZrUefLTuz0YmpXrhO3br4uMk23D8OMvLBzeBFhQWN72cq6e50CiV5NzFmLNT9dEHzd+c8J44gYZ5Cb4Wl2sMrArJU1rSaJVTikwpyeBYbywlvVVR6JQn/LngGSX7wcX/6HlnuzxFmaDJwIXTkY6ycO/8NmKCu9F76RoCCe3UYsgGhBk9ScTEQMBfiPN2gfHDJVkVYU1slcd/yk2nvoM5pRrFTP4oKkHnIEhyDUhAEd8iz8V9iN8DpnD26E68Yf0mW0BuJmGguf8Lp4yOXErMjX/JGL7VXVzSiYIvD5FT+GzV6QBH3UNn+79RkkYNnLuInoQbzjcoujfkMEfu8nsB/igDUyJbdsGQsoIzf7lPS8fx+zcT0cU9YKfOqDicHhWIxRNNj1hWzGgAWUCoRTaeGizXOQ3vM9JQLaDIb67Sl5OQIhCbN3zE9Ghvsb97Rn8k+3h97YezBb+OH7o6wiCr+LCppzUu+0h98LAMJfNfOyvfaPLozKUhpgO1nPe+NH0GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9968,
+    "completion_tokens": 273,
+    "total_tokens": 10241,
+    "cost": 0.0414675,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9958,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0414675,
+      "upstream_inference_prompt_cost": 0.0373725,
+      "upstream_inference_completions_cost": 0.004095
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 160,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

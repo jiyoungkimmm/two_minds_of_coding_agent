@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430503-Wfv68vN6xagn8V3wRrwG",
+  "object": "chat.completion",
+  "created": 1780430503,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me install the build dependencies:",
+        "refusal": null,
+        "reasoning": "I need to install the required dependencies. Let me try a different approach - I'll look at the existing test infrastructure and see if I can use that, or I'll just directly analyze the code issue and fix it without running the reproduction script first.\n\nFrom what I can see in the code:\n1. The HTML writer is in `/testbed/astropy/io/ascii/html.py`\n2. The issue is that when using `formats` parameter, it's being ignored\n3. Looking at the code, I can see that in the HTML writer's `write()` method, it uses `col.info.iter_str_vals()` directly\n4. In other writers (like core.py), the formats are set via `_set_col_formats()` which sets `col.info.format = self.formats[col.info.name]`\n\nThe problem is that the HTML writer doesn't call `_set_col_formats()` or anything similar to apply the formats before generating the string values.\n\nLet me examine the code more carefully to understand how to fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01H4qsWgKBSyJKZbSCavQVfi",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"pip install extension-helpers setuptools-scm -q && echo \\\"Dependencies installed\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to install the required dependencies. Let me try a different approach - I'll look at the existing test infrastructure and see if I can use that, or I'll just directly analyze the code issue and fix it without running the reproduction script first.\n\nFrom what I can see in the code:\n1. The HTML writer is in `/testbed/astropy/io/ascii/html.py`\n2. The issue is that when using `formats` parameter, it's being ignored\n3. Looking at the code, I can see that in the HTML writer's `write()` method, it uses `col.info.iter_str_vals()` directly\n4. In other writers (like core.py), the formats are set via `_set_col_formats()` which sets `col.info.format = self.formats[col.info.name]`\n\nThe problem is that the HTML writer doesn't call `_set_col_formats()` or anything similar to apply the formats before generating the string values.\n\nLet me examine the code more carefully to understand how to fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eq0ICkgIDhABGAIqQCPcyGWndtpzmCM34VQwJxfc57IWDRQqfbFu/ImOgQAbOIbqgdacb3FxK+oetQtWbbpcHAswOZbjBbK4jqj1miYSDN1U/gwMmzhT+oE1wxoMgQHV216fTjv7yZTAIjDaA9P3V3r51c1JEKoGbLo0z8HYxDOLMYsJxnGzXXs6qW6dstCVMMmLGNm/hNdWhJ4qkgdubNUJhHDHU7eyT36b0BniZt+NNMFVAqrfxcvmhHL5oXyhbM647cCInOU+CRUrBXOpk9Fmufx/xu+IxjOYTclfTRuDZvlB0CP7RZI34wVSzLAgUNpPiQY736g6tKNznlfK5I9tWFVFB5yYCKvz+/dUmDM+r/eUKISO9ltiTS7EM/aYOQCjsB6hyQ6iZG0yIj4lqW9KcrIqov1HKK+wAWNeDU4/EGySFYgk4C1QeAVvy4L61walMoC1ahGcWgDOXVFD3uDdGYjaW7nY5JwmPfS8VXF9/nUEEnSw5c+fo9Jt4Vk1milEIf4K4vVcR0sQA4B8kyxAmQr7lC5hbMTUlaaFZLsZsxALciAATV2J04vWzHTO7ELb5QVe8273Oj/1eYDMgrj4pNrSECECGTfvdOJ2p20YzxPrcxAOuM8KxOkFo/gr3BISSfWUk2ZbiRN3XSXjwYBU0ABdY9MaghtzjdUGVYbguTfgjXFfG8VS5dXtLQ+rjzLzFPmONIF6HVr8YzB9l5M3+9rIXH/QNiGNXxRe7fS/Uum9NIFNF1OMmN/r1r7s6hsvl0OOHsApakSmvu+bkUTkPIY4qxN/vyEUrd43DjsHnlI602nwRrbtDqLN9FnlTTvBaimAiQMuDjo9PFmzXbiWKVAiab5i6Y9pIj4lGyvyWL2y+k3MEJ5Q8qKbjrINtbVA2OSlKoBupI/XDRKsVdIHybpM7OM6/h/RrGep3ZKAgcFBIqrKhaHJz9JNw3RurIwwb6zHORul6QN03M6ASLSLJcLhIu6u2iDvcKtZWlgwo+AanMAdGtIW/pbMLhC2s4LoR56NQdMA+6WYsTOdQwOaGiQjbJbVrlgghxJer3b+7Q2AoCVOyGWKwr81leyPduNO7Upa5Ah252Ru/P2GXskoKqdOTsp0ZcEMOn8qwvDJvbEG3AYeZPP7wCkN8eIWH0rr4rlJ+ZMKTsKh4qtNghQ6JLhlgE4RU8nAZag563srRf33lDyC5UoFxdspYz14E66oIHoigL6CzLcOunTDdFHRgaC+qep+F1x74s4kFmIkhsK59FtlAN+sywUjJwYM/PxR6zoGTsisIFkVEyWTauA5YfGBKUHRNmNBOf1PYWRIYE/h1pSG0s4dV7pqhW1aUTbgkyWpDdBp2+VVORlhijKqjduF6CQ7CcyLDnRHsBIgjsasOJciuPxYuDCMTExFXYwcg10wtOOPB+BXKklwIBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17345,
+    "completion_tokens": 317,
+    "total_tokens": 17662,
+    "cost": 0.06979125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17335,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06979125,
+      "upstream_inference_prompt_cost": 0.06503625,
+      "upstream_inference_completions_cost": 0.004755
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 233,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

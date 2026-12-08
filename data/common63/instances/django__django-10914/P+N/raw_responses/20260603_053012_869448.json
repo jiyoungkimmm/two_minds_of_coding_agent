@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432212-67IfeUtOlLXhvoOkQ9fw",
+  "object": "chat.completion",
+  "created": 1780432212,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler reproduction script that doesn't require full Django setup:",
+        "refusal": null,
+        "reasoning": "The Django setup is failing because I need to avoid initializing everything. Let me create a simpler test that directly tests the file storage without full Django setup.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01XHagLDWx4wr5vXPqBHQJEX",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\nimport tempfile\\nimport shutil\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\n# Minimal setup to avoid full Django initialization\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'minimal_settings')\\n\\n# Create minimal settings\\nwith open('/testbed/minimal_settings.py', 'w') as f:\\n    f.write(\\\"\\\"\\\"\\nimport tempfile\\nSECRET_KEY = 'test'\\nMEDIA_ROOT = tempfile.mkdtemp()\\nFILE_UPLOAD_PERMISSIONS = None\\n\\\"\\\"\\\")\\n\\n# Import only what we need without full Django setup\\nfrom django.core.files.storage import FileSystemStorage\\nfrom django.conf import settings\\n\\nsettings.configure(\\n    SECRET_KEY='test',\\n    MEDIA_ROOT=tempfile.mkdtemp(),\\n    FILE_UPLOAD_PERMISSIONS=None,\\n)\\n\\n# Create test storage\\nstorage = FileSystemStorage()\\n\\n# Test 1: Simulate MemoryUploadedFile (doesn't have temporary_file_path)\\nprint(\\\"Test 1: File without temporary_file_path (like MemoryUploadedFile)\\\")\\nfrom io import BytesIO\\n\\nclass FakeMemoryFile:\\n    def __init__(self, data):\\n        self._file = BytesIO(data)\\n    \\n    def chunks(self):\\n        self._file.seek(0)\\n        yield self._file.read()\\n    \\n    def close(self):\\n        self._file.close()\\n\\nmemory_file = FakeMemoryFile(b'Test data in memory!')\\nsaved_name1 = storage.save('memory_test.txt', memory_file)\\nfull_path1 = storage.path(saved_name1)\\nperms1 = os.stat(full_path1).st_mode & 0o777\\nprint(f\\\"  Saved to: {full_path1}\\\")\\nprint(f\\\"  Permissions: {oct(perms1)}\\\")\\n\\n# Test 2: Simulate TemporaryUploadedFile (has temporary_file_path)\\nprint(\\\"\\\\nTest 2: File with temporary_file_path (like TemporaryUploadedFile)\\\")\\n\\n# Create a temp file using NamedTemporaryFile (like Django does)\\nwith tempfile.NamedTemporaryFile(mode='w+b', delete=False) as tmp:\\n    tmp.write(b'Test data from temp file!')\\n    temp_path = tmp.name\\n\\n# Check permissions of temp file\\ntemp_perms = os.stat(temp_path).st_mode & 0o777\\nprint(f\\\"  Temp file permissions: {oct(temp_perms)}\\\")\\n\\nclass FakeTempFile:\\n    def __init__(self, path):\\n        self._path = path\\n    \\n    def temporary_file_path(self):\\n        return self._path\\n    \\n    def close(self):\\n        pass\\n\\ntemp_file = FakeTempFile(temp_path)\\nsaved_name2 = storage.save('temp_test.txt', temp_file)\\nfull_path2 = storage.path(saved_name2)\\nperms2 = os.stat(full_path2).st_mode & 0o777\\nprint(f\\\"  Saved to: {full_path2}\\\")\\nprint(f\\\"  Permissions: {oct(perms2)}\\\")\\n\\n# Compare\\nprint(\\\"\\\\n\\\" + \\\"=\\\"*60)\\nprint(f\\\"Memory file permissions: {oct(perms1)}\\\")\\nprint(f\\\"Temp file permissions:   {oct(perms2)}\\\")\\nprint(f\\\"Permissions match: {perms1 == perms2}\\\")\\nif perms1 != perms2:\\n    print(\\\"\\\\n❌ ISSUE: Permissions differ!\\\")\\n    print(\\\"This is the bug described in the PR - temporary files\\\")\\n    print(\\\"created with NamedTemporaryFile have 0o600 permissions,\\\")\\n    print(\\\"and when moved with os.rename, those permissions persist.\\\")\\nelse:\\n    print(\\\"\\\\n✓ OK: Both files have the same permissions\\\")\\n\\n# Cleanup\\nshutil.rmtree(settings.MEDIA_ROOT)\\nos.remove('/testbed/minimal_settings.py')\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The Django setup is failing because I need to avoid initializing everything. Let me create a simpler test that directly tests the file storage without full Django setup.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtQCCkgIDhABGAIqQNUdXp1HyK/I7ysPU8lj2+7uaVMwwOwrtC6CGdVHxBIjbBaU7EdtgHCM/wUT3nFq00W7tBbVv7ZAaNqY/bTNDmgSDJXwdUXOc/Mg9tHVrRoMvfBG8/eq2rM60zFjIjDLUCLeUcujAyt/YvcbFNnQdIm1rs/UiiXAw/ArKIJpRM0TR0c2hCrTUnqZP/tROJEquQFPOKUZ2BYiRkZpH/jRAdeOYWUnKteP0Me+cjdw/7h1T0xdvBHRSOgiDL6mgThV/pbZcYUR+kBQdchXkv8Qyq1/XbdxiePBXlOM9MtuCMPj/Q59aWWqEEzlHhZNQ0iyNe2g2veLaanBcED1hFWIfFawv0Te6SKKJCGN7BT1BcPZA9QjBYrdhd4qUO5lWhwLt7MYNMc8acgffzEB/Gc3gHxSChqR5VR4GhlbTJqwezZmoRezhKgxh4YNDxgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7358,
+    "completion_tokens": 1135,
+    "total_tokens": 8493,
+    "cost": 0.04461,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7348,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04461,
+      "upstream_inference_prompt_cost": 0.027585,
+      "upstream_inference_completions_cost": 0.017025
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 43,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

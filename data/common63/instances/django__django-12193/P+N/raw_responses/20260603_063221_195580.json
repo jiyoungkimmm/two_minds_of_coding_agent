@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780435941-sZqYFKNywWzOgVKc6guX",
+  "object": "chat.completion",
+  "created": 1780435941,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "I've successfully fixed the issue where `SplitArrayField` with `BooleanField` had all widgets checked after the first True value.\n\n## Summary of the Fix\n\n**Problem**: The `CheckboxInput.get_context()` method was modifying the `attrs` dictionary in-place by setting `attrs['checked'] = True`. When `SplitArrayWidget.get_context()` reused the `final_attrs` dictionary across loop iterations, the modification persisted, causing all subsequent checkboxes to be checked.\n\n**Solution**: Modified `CheckboxInput.get_context()` to create a copy of the `attrs` dictionary before modifying it (when `attrs` is not `None`). This prevents the mutation from affecting other widgets.\n\n**Changes Made**:\n- Added 2 lines to `django/forms/widgets.py` in the `CheckboxInput.get_context()` method\n- The fix creates a copy of `attrs` before setting `attrs['checked'] = True`\n\n**Testing**:\n- Reproduced the original bug\n- Verified the fix resolves the issue\n- All existing Django tests pass (577 widget tests, 16 postgres array tests, 12 checkbox tests)\n- Tested multiple edge cases including alternating patterns, all True, all False, with/without id attributes, and widget reuse\n\nThe patch has been submitted successfully.",
+        "refusal": null,
+        "reasoning": "Great! I've successfully fixed the issue and submitted the patch. Let me summarize what was done:\n\n## Summary\n\n**Problem**: In `SplitArrayField` with `BooleanField`, when rendering checkboxes with initial data, all widgets after the first `True` value were incorrectly being rendered as checked, even if their backing data was `False`.\n\n**Root Cause**: The `CheckboxInput.get_context()` method was modifying the `attrs` dictionary in-place by setting `attrs['checked'] = True`. When `SplitArrayWidget.get_context()` reused the `final_attrs` dictionary across loop iterations, once a checkbox was checked, this modification persisted for all subsequent iterations.\n\n**Solution**: Modified `CheckboxInput.get_context()` to create a copy of the `attrs` dictionary before modifying it when `attrs` is not `None`. This ensures that modifications don't affect the original dictionary or subsequent uses.\n\nThe fix is minimal and surgical:\n- Only 2 lines were added to the `CheckboxInput.get_context()` method\n- The change ensures the attrs dict is copied before modification (when not None)\n- All existing tests pass\n- The specific bug scenario is now fixed\n\nThe patch has been successfully submitted.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I've successfully fixed the issue and submitted the patch. Let me summarize what was done:\n\n## Summary\n\n**Problem**: In `SplitArrayField` with `BooleanField`, when rendering checkboxes with initial data, all widgets after the first `True` value were incorrectly being rendered as checked, even if their backing data was `False`.\n\n**Root Cause**: The `CheckboxInput.get_context()` method was modifying the `attrs` dictionary in-place by setting `attrs['checked'] = True`. When `SplitArrayWidget.get_context()` reused the `final_attrs` dictionary across loop iterations, once a checkbox was checked, this modification persisted for all subsequent iterations.\n\n**Solution**: Modified `CheckboxInput.get_context()` to create a copy of the `attrs` dictionary before modifying it when `attrs` is not `None`. This ensures that modifications don't affect the original dictionary or subsequent uses.\n\nThe fix is minimal and surgical:\n- Only 2 lines were added to the `CheckboxInput.get_context()` method\n- The change ensures the attrs dict is copied before modification (when not None)\n- All existing tests pass\n- The specific bug scenario is now fixed\n\nThe patch has been successfully submitted.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtQKCkgIDhABGAIqQJJLSi7sTR3kNsilYLGXKzxcgtfMRei6/q1b8HFV95lzFpwhjaCyZJwKHbFzW1X7LISPtkvkaF2+GEM5S6gvAfYSDJoSy2F+HAjjuiCtrxoMjC1uPN98i2wQMDH6IjAPcwjk4c4QCx1PBpPyHFdmeQH3eq+HyYrIlkpvIo8M05i2pHXrsfiittFidtsXuZAquQlxUvyYMq0RWvsR9VmF5ZtEjmH/DQ6X1kAUc+lT0mNVjsVd5lc0l/FIeU5A0i+6VtyjOZ+LZtCoJxi94PNKeDb1zIcqMrp9pMYrZime0rAQKoah6r1e1UQm34I+cQJtTtZnNplMt/IRaZk5GNFAmLt2FOQzMpFDLhfEgBCEydHr8HUz38AuuhQR89OtBXWJTjYo8xYJZS7lgKcROwNVinboA7uebsoMV0NFQ3eGBCo2LS4Rw0wuHBsHtCEEv6Olqe4dDN+eH5ZW7kyaULN0Inkabxub/npiKJC1lq9FDRwDzUVm2iHFwGgtSGy5+0gvSvM4HNjNu2zI+lU0Pc6to9MhFFzki3dU0xB/9pCJ1kQiLur/amOFhyCCNETpFlw3yEcR1moe/JReWrvlOyQM7nIv1O8yXltS9fUBA3039W/YDgdvdl1HP7ZwzLWo3C7kanbKkKQeJb49ddREIrxcQOsSHxWL1hR7k1N153my3yWcJhlNF4wGQIJZs32rjjerS6rojg4Ncg4ebXDfYk1ZLxPlc5m2xXw1iOLuBMDMX1+8CilDXi+CD2TFbUYErlcPiqAaReSjySxzmebyZzky/fqzJolOnjlQyQbUYcZqNy+QmbtTh8QjYSPEr4yHaeUHfm3buH/axrUTimPXKX8mnc+/5/ZgVGrvhtbZvMk7yFE4IsEH9OEqs3cTcPYhB433Kirfy7TDCz8BltbeAk6U5YMqfscXl5j5J3LkGPhGDYows9HOd7LtALQtbgM+Qe2G9jwUWb+LDopAzaxthDk0I5wYaBEyxyme22yY6qVmTmaxAKhTEuJIm5s6YFXXap70kIwX6uraRXkHGn2QyOrcygreTolwPWkWUJNszHfvjOkQlEILzNjiCLGsQq1emfYCIOVS+z0BP52R519hW2TQANLuiOJn1SacHmKvgmLiO/gH7jpbLv2+ShAZblPtc0teYim3MTB9HkOOf4SdhfBkarC/bki/EOaZn/FKU9U7yeNTAkZv68Bc5SsFdMXBskXDScpPWMLPrbhawr+z4G919WXG/rHHTbVDhRPup2GakTbWf8hRgmoMNfqYAYxOtGRPptQD7gbngzZtidAEohn7irNgifWVqXIVwqQNR6RzGNpGwEkOtVNICauMz/3S5M5oUDlWe8+sgWVcPSqf8dyn+JgrHKrZFZQ5UG+noBbYwgsdx6TyBNVkYrD8aLgp9YPHwXz9xFj5UFbn56fyZewNU2jkiuuJ1LknWGAC3UWjsVKwNlz0cd5Zn1xPo3Km2R4h7cWuRX5uYR3+IAfEXJi7NDn/dGrby/aSoX97t4C+Wt6xicQiyIkQlzEBc7uM+ryAPJuiTeadePS20gpLphALlEO6N9raRUbNK8Y8DM28P0rwzyGR691RbSPKjpS1eCPPPzvGEu/zLRY0M0g7WT5Q0vXH+d4TlINh5TIvePCUUJB2PCLkmeTRlXxr/nTmTqpGpj2qXlnASiemiERUlE3dAPt8WKg2BiaoYTB/dSibk5Lpb2oQx4h+XRm+ja/bFtCcsF4h4RbLO2eS8V2G/ugbAfKLUeL46I7DL8fut6+RaEgqG0XMy8CkQLhinb59QBO/SNGePw9VSCzV+gwYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19666,
+    "completion_tokens": 598,
+    "total_tokens": 20264,
+    "cost": 0.08271,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19656,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08271,
+      "upstream_inference_prompt_cost": 0.07374,
+      "upstream_inference_completions_cost": 0.00897
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 311,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

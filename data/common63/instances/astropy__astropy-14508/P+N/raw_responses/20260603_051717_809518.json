@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431437-9UUUqHPayi7orNk2KJnH",
+  "object": "chat.completion",
+  "created": 1780431437,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! Now let me test the actual Card class with the full scenario from the PR:",
+        "refusal": null,
+        "reasoning": "Great! The fix is working. Now let me test it with the actual Card class to make sure the integration works properly. Let me create a more comprehensive test that simulates the PR's issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CSC3KQHG3bqvMsDudadnDL",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Test the full scenario from the PR (without needing the actual file)\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\n# Minimal imports needed for Card\\nimport warnings\\n\\n# We need to build astropy first, so let's try a simpler approach\\n# Just check if our _format_float function works as expected\\nfrom astropy.io.fits.card import _format_float\\n\\n# The main issue case\\nvalue = 0.009125\\nkeyword = 'ESO IFM CL RADIUS'\\ncomment = '[m] radius arround actuator to avoid'\\n\\nprint(\\\"=\\\"*80)\\nprint(\\\"Testing the fix for the reported issue:\\\")\\nprint(\\\"=\\\"*80)\\nprint()\\n\\n# Test the _format_float function directly\\nresult = _format_float(value)\\nprint(f\\\"Value: {value}\\\")\\nprint(f\\\"_format_float result: '{result}' (length: {len(result)})\\\")\\nprint()\\n\\n# Calculate how much space the card would use\\n# Format: \\\"HIERARCH ESO IFM CL RADIUS = <value> / <comment>\\\"\\n#         \\\"HIERARCH \\\" = 9 chars\\n#         keyword = len(keyword)\\n#         \\\" = \\\" = 3 chars\\n#         value = len(result)\\n#         \\\" / \\\" = 3 chars\\n#         comment\\n#         Total must be <= 80\\n\\nhierarch_prefix = \\\"HIERARCH \\\"\\nvalue_indicator = \\\" = \\\"\\ncomment_sep = \\\" / \\\"\\n\\ncard_start = hierarch_prefix + keyword + value_indicator + result + comment_sep\\nremaining_space = 80 - len(card_start)\\n\\nprint(f\\\"Card construction:\\\")\\nprint(f\\\"  'HIERARCH ': {len(hierarch_prefix)} chars\\\")\\nprint(f\\\"  keyword: {len(keyword)} chars\\\")\\nprint(f\\\"  ' = ': {len(value_indicator)} chars\\\")\\nprint(f\\\"  value: {len(result)} chars\\\")\\nprint(f\\\"  ' / ': {len(comment_sep)} chars\\\")\\nprint(f\\\"  Total so far: {len(card_start)} chars\\\")\\nprint(f\\\"  Remaining space for comment: {remaining_space} chars\\\")\\nprint(f\\\"  Comment length: {len(comment)} chars\\\")\\nprint()\\n\\nif len(comment) <= remaining_space:\\n    print(\\\"✓ SUCCESS: Comment fits without truncation!\\\")\\n    result_card = card_start + comment\\n    # Pad to 80 chars\\n    result_card = result_card.ljust(80)\\n    print(f\\\"  Resulting card (80 chars): '{result_card}'\\\")\\nelse:\\n    print(f\\\"✗ FAILURE: Comment would be truncated by {len(comment) - remaining_space} chars\\\")\\n\\nprint()\\nprint(\\\"=\\\"*80)\\nprint()\\n\\n# Compare with the old behavior\\nold_value_str = f\\\"{value:.16G}\\\"\\nprint(\\\"Old behavior comparison:\\\")\\nprint(f\\\"  Old _format_float would produce: '{old_value_str}' (length: {len(old_value_str)})\\\")\\nold_card_start = hierarch_prefix + keyword + value_indicator + old_value_str + comment_sep\\nold_remaining_space = 80 - len(old_card_start)\\nprint(f\\\"  Remaining space for comment: {old_remaining_space} chars\\\")\\nif len(comment) <= old_remaining_space:\\n    print(\\\"  Comment would fit\\\")\\nelse:\\n    print(f\\\"  Comment would be truncated by {len(comment) - old_remaining_space} chars\\\")\\n\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix is working. Now let me test it with the actual Card class to make sure the integration works properly. Let me create a more comprehensive test that simulates the PR's issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EucCCkgIDhABGAIqQKMDgE+ShWQJ4vicnWD3GIh8hbV/MM07b66vFMBNJ9ugeKzp+t7KkQADx1wXMLjvhHixoXMDuvhOd/NJEOB8DCMSDArSszy988uhGrCIQBoMrWYKGxcpyMlwR1LZIjAWzuJWLxAptRnm/6L0gF4l+ZT2teUJtuesfnoIVApb7cbmRxaeCQatyewDAcqOxmwqzAHoGsRWYybECUbJRxqd4mElfnlX3pLrbtIPp3uCW/+iw8TJAHMAICsbHxg+7SvufaQ+anTD+OkRAUP59f2er0gy5yPawJ7T6LrZvDZzKhlYpU2WFBMsbPiBGOvV/dPaQdHsQ5uEvDIkuxloFy5PZOhEgwkq4W3+9/8KYO1+G/+PO/v96C0UN7v6oQTxh6LpU9anyAz1iRI6A6fd0d44drPCRM4wjcWJPLVaFQK3RrzBrl/aKbCtQNtyoBXYngWN6Qid4Bp3wSXnh6J+HeYYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19918,
+    "completion_tokens": 983,
+    "total_tokens": 20901,
+    "cost": 0.08943,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19908,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08943,
+      "upstream_inference_prompt_cost": 0.074685,
+      "upstream_inference_completions_cost": 0.014745
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 47,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

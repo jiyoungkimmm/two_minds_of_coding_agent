@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780431516-WaEnVmjiOBkK1dP8rBbs",
+  "object": "chat.completion",
+  "created": 1780431516,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI fixed the issue where the ascii.qdp Table format incorrectly assumed QDP commands must be uppercase. The fix involved two minimal changes to `/testbed/astropy/io/ascii/qdp.py`:\n\n1. **Line 71**: Added `re.IGNORECASE` flag to make the regex pattern matching case-insensitive for commands\n2. **Line 309**: Changed the \"NO\" value comparison from `v == \"NO\"` to `v.upper() == \"NO\"` to handle case-insensitive masked values\n\nThese changes ensure that:\n- Commands like \"read serr\", \"READ SERR\", \"Read Serr\" all work correctly\n- Commands like \"read terr\", \"READ TERR\", \"Read Terr\" all work correctly  \n- Data values like \"NO\", \"no\", \"No\" are all properly recognized as masked values\n- The fix is backward compatible - uppercase commands still work as before\n\nThe fix has been thoroughly tested and successfully resolves the issue described in the PR where QDP files with lowercase commands would previously crash with \"ValueError: Unrecognized QDP line\".",
+        "refusal": null,
+        "reasoning": "Perfect! I have successfully completed the task. Let me summarize what I did:\n\n1. **Identified the issue**: The QDP file format parser in `/testbed/astropy/io/ascii/qdp.py` was case-sensitive when matching QDP commands like \"READ SERR\" and \"READ TERR\", but the QDP format itself is case-insensitive.\n\n2. **Made two key changes**:\n   - **Line 71**: Added `re.IGNORECASE` flag to the regex compilation to make the pattern matching case-insensitive:\n     ```python\n     _line_type_re = re.compile(_type_re, re.IGNORECASE)\n     ```\n   \n   - **Line 309**: Changed the comparison for \"NO\" values to be case-insensitive:\n     ```python\n     if v.upper() == \"NO\":\n     ```\n\n3. **Why both changes were necessary**:\n   - The first change makes the regex pattern match commands like \"read serr\", \"READ SERR\", \"Read Serr\", etc.\n   - The second change ensures that when parsing data values, \"NO\", \"no\", \"No\", etc. are all recognized as masked values. This is important because the regex now accepts lowercase/mixed case \"no\" in data lines.\n\n4. **Tested thoroughly**:\n   - Verified the regex patterns work correctly\n   - Tested the _line_type function with various case combinations\n   - Tested actual table reading with lowercase, uppercase, and mixed case commands\n   - Tested with both SERR and TERR commands\n   - Tested with lowercase/mixed case \"NO\" values in data\n\nThe fix is minimal, targeted, and preserves backward compatibility while adding support for case-insensitive QDP commands as requested in the PR description.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! I have successfully completed the task. Let me summarize what I did:\n\n1. **Identified the issue**: The QDP file format parser in `/testbed/astropy/io/ascii/qdp.py` was case-sensitive when matching QDP commands like \"READ SERR\" and \"READ TERR\", but the QDP format itself is case-insensitive.\n\n2. **Made two key changes**:\n   - **Line 71**: Added `re.IGNORECASE` flag to the regex compilation to make the pattern matching case-insensitive:\n     ```python\n     _line_type_re = re.compile(_type_re, re.IGNORECASE)\n     ```\n   \n   - **Line 309**: Changed the comparison for \"NO\" values to be case-insensitive:\n     ```python\n     if v.upper() == \"NO\":\n     ```\n\n3. **Why both changes were necessary**:\n   - The first change makes the regex pattern match commands like \"read serr\", \"READ SERR\", \"Read Serr\", etc.\n   - The second change ensures that when parsing data values, \"NO\", \"no\", \"No\", etc. are all recognized as masked values. This is important because the regex now accepts lowercase/mixed case \"no\" in data lines.\n\n4. **Tested thoroughly**:\n   - Verified the regex patterns work correctly\n   - Tested the _line_type function with various case combinations\n   - Tested actual table reading with lowercase, uppercase, and mixed case commands\n   - Tested with both SERR and TERR commands\n   - Tested with lowercase/mixed case \"NO\" values in data\n\nThe fix is minimal, targeted, and preserves backward compatibility while adding support for case-insensitive QDP commands as requested in the PR description.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 31731,
+    "completion_tokens": 686,
+    "total_tokens": 32417,
+    "cost": 0.12927375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 31721,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.12927375,
+      "upstream_inference_prompt_cost": 0.11898375,
+      "upstream_inference_completions_cost": 0.01029
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 398,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

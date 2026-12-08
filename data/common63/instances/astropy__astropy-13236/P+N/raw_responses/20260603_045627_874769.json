@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430188-zrHQ2w2lKJ6YGSbHgFxB",
+  "object": "chat.completion",
+  "created": 1780430188,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the structure. Let me create a test script to reproduce the current behavior before implementing the fix:",
+        "refusal": null,
+        "reasoning": "Based on my investigation:\n\n1. The code that needs to be modified is in `/testbed/astropy/table/table.py`, around lines 1242-1246.\n2. The PR asks us to add a FutureWarning here telling the user to wrap `data` in `Column` and that in the future (5.2) the structured array will be added as a `Column`.\n3. The appropriate warning class based on what I've seen in the codebase would be `AstropyUserWarning`, though for a future change, I might also consider using `FutureWarning` directly from Python's warnings module.\n\nLooking at the PR description again, it mentions:\n- Add a FutureWarning here telling the user to wrap `data` in `Column` and that in the future (5.2) the structured array will be added as a `Column`.\n- Change the behavior in 5.2 by removing this clause.\n\nThis is just for the first step - adding the FutureWarning, not removing the clause yet. Since it talks about a future breaking change, I should probably use Python's FutureWarning.\n\nLet me first create a test script to reproduce the behavior, then implement the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UyueyCzxukfoidE3XTmwkr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_structured_array.py << 'EOF'\\nimport numpy as np\\nfrom astropy.table import Table, Column, NdarrayMixin\\nimport warnings\\n\\n# Test adding a structured numpy array to a Table\\nprint(\\\"Creating structured numpy array...\\\")\\nstructured_arr = np.array([(1, 'a'), (2, 'b'), (3, 'c')], dtype=[('x', 'i4'), ('y', 'U1')])\\nprint(f\\\"Data type: {structured_arr.dtype}\\\")\\nprint(f\\\"Data: {structured_arr}\\\")\\n\\nprint(\\\"\\\\n--- Test 1: Adding structured array to Table (current behavior) ---\\\")\\n# Capture warnings\\nwith warnings.catch_warnings(record=True) as w:\\n    warnings.simplefilter(\\\"always\\\")\\n    t = Table()\\n    t['data'] = structured_arr\\n    print(f\\\"Column type after adding: {type(t['data'])}\\\")\\n    print(f\\\"Is NdarrayMixin? {isinstance(t['data'], NdarrayMixin)}\\\")\\n    if w:\\n        for warning in w:\\n            print(f\\\"Warning: {warning.category.__name__}: {warning.message}\\\")\\n    else:\\n        print(\\\"No warnings raised\\\")\\n\\nprint(\\\"\\\\n--- Test 2: Adding structured array wrapped in Column ---\\\")\\nwith warnings.catch_warnings(record=True) as w:\\n    warnings.simplefilter(\\\"always\\\")\\n    t2 = Table()\\n    t2['data'] = Column(structured_arr)\\n    print(f\\\"Column type after adding: {type(t2['data'])}\\\")\\n    print(f\\\"Is Column? {isinstance(t2['data'], Column)}\\\")\\n    if w:\\n        for warning in w:\\n            print(f\\\"Warning: {warning.category.__name__}: {warning.message}\\\")\\n    else:\\n        print(\\\"No warnings raised\\\")\\n\\nprint(\\\"\\\\n--- Test 3: Adding NdarrayMixin explicitly ---\\\")\\nwith warnings.catch_warnings(record=True) as w:\\n    warnings.simplefilter(\\\"always\\\")\\n    t3 = Table()\\n    t3['data'] = structured_arr.view(NdarrayMixin)\\n    print(f\\\"Column type after adding: {type(t3['data'])}\\\")\\n    print(f\\\"Is NdarrayMixin? {isinstance(t3['data'], NdarrayMixin)}\\\")\\n    if w:\\n        for warning in w:\\n            print(f\\\"Warning: {warning.category.__name__}: {warning.message}\\\")\\n    else:\\n        print(\\\"No warnings raised\\\")\\n\\nprint(\\\"\\\\n--- Test 4: Regular (non-structured) array ---\\\")\\nwith warnings.catch_warnings(record=True) as w:\\n    warnings.simplefilter(\\\"always\\\")\\n    regular_arr = np.array([1, 2, 3])\\n    t4 = Table()\\n    t4['data'] = regular_arr\\n    print(f\\\"Column type after adding: {type(t4['data'])}\\\")\\n    print(f\\\"Is Column? {isinstance(t4['data'], Column)}\\\")\\n    if w:\\n        for warning in w:\\n            print(f\\\"Warning: {warning.category.__name__}: {warning.message}\\\")\\n    else:\\n        print(\\\"No warnings raised\\\")\\nEOF\\npython /testbed/test_structured_array.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Based on my investigation:\n\n1. The code that needs to be modified is in `/testbed/astropy/table/table.py`, around lines 1242-1246.\n2. The PR asks us to add a FutureWarning here telling the user to wrap `data` in `Column` and that in the future (5.2) the structured array will be added as a `Column`.\n3. The appropriate warning class based on what I've seen in the codebase would be `AstropyUserWarning`, though for a future change, I might also consider using `FutureWarning` directly from Python's warnings module.\n\nLooking at the PR description again, it mentions:\n- Add a FutureWarning here telling the user to wrap `data` in `Column` and that in the future (5.2) the structured array will be added as a `Column`.\n- Change the behavior in 5.2 by removing this clause.\n\nThis is just for the first step - adding the FutureWarning, not removing the clause yet. Since it talks about a future breaking change, I should probably use Python's FutureWarning.\n\nLet me first create a test script to reproduce the behavior, then implement the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErMJCkgIDhABGAIqQEf5Pnt/1K5vojaLGwwtPToaY9+KB7VKmelMy30Ok0xKThs4g43AXGNW14M4hiCzEM7IjbOaDXrWFuBpJbExewsSDA4MHGdx3v10jrCQJRoMRcKRi8QZuFf3zpR7IjCQAX6zkokJsS7AW5+suVLKmjUYeMX5hqKEND1WOcOANZoIxZJtCn9+EeFq+HGLL2EqmAjapmrlp+NJq9Yn6qQiT/6D8k2CU4XqKS5Jn76iDBUxFMpCao6AjoLupHoNLr8es+GAEr1/e0MLMURVXg7X7rvzkblVtAUI9fv5Hj1eZos0Niw8OP740AKsmNBEyMmbsvyRlf4q+A7WYYcsy1bdry06WLfujl/dOTereG6IAvmWSMiYkobXdmrC0syA0PZXS0g1ZE1TasHifpUkMiNAckgROqwCtj4hCyCGyQiuo8R3e7ItrkSbRiAbxR8dlelVUKPhsTb4HSf0i51UqlnrZhttwzuVD/6MQh6FHig3g7ZlyXo/pYUrVJQ7QiO8h8RZck5k1V+fG21XIJ69Cv28o/KRfKUnuVKOqXV592wykqxDwREnxtzBDIkUZMycDz+eED9LrD8udgEus5wLUImQskohsYztIr0RIRg93kaNpaUYUirPOGIJvay087mKVadOYxHgeWKFBf1UJsJDM/+9BgC/YCPt3wF/y6OQD2FdKNslk7B4IalBax7/0FV69hVjIhdkyE8cw/NN+f5RKTMi7hiTtONFO9S16xXOaFy431tFJcGO2wzsC3RVGgpc/eJ2GoBDg2MtM/QelRT8DT8Et6AAaldubZnic7uZfXATwABe8jfnpF8yMlElTEL2MTH8PwiGjzZIUJGwob1u3piGHTfBsL3PMyX5/uCfj3boS7XzqkRa/+CEezhp1EAftD6h5FqZ7aoQSA7ViqEx1PulMchYrYUiPyFyERT0iaNi/DMZZLEM4HxOThp6+ANEz7e9fsHfqbOEio0gU7AODeQvTWIR0cfIvT4ClrxXmPcPV8kMWTR5CTn2GwHvq0l2p3dY7qcbBsUBUEXYn8lp7l9WHzNYr4hIMebua5YlqUi5q9cVoPq7MT8kTsT6VvDu+qz2pr2eaeRmUyBfblB0ltzmvEvZJrmmv/YB5FOfSxUv0MZHupaIRLMCJ5/UvbY1Flu8x++FkTFz2VoCUYdJj2Kmdg5yX458JY9JPhVEZ6SC/u31XixcVkIHVhZgSoOXvnwFeUr7JxfuYodPC7qs6DiEP7DrHaHZe+QPLlBN3HQ4YrwrB7T7RqHVQB1whfJP0S71Dq5ORYHZh08J820HkHKhC+SAbCAS9OFo626FdwweWFnp+so0Flf4IugvTOagWVxfaPDFPZeaRBxsIAAQrLVUqTgnxjjZb+zEKZx4i7DdF2DyL957Ns0fkjqauOEdkaGJUojoV434luz5CzP+LBwAj0J3t7S8NfINl6F0HsrBGSSoSbQhL60LrHAqOJjRORKzlZxeCfvjdsdSAUODKya9jFB9OJw+WvsDCACZn6fWYt1JclE8Fi7fLE9EnoQeIk/tvaKENhqPcbjjwXchcdikd7D4iKzfUdu/Ub2XQFVOXDe70Dp5RHFmI0SeGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6680,
+    "completion_tokens": 1147,
+    "total_tokens": 7827,
+    "cost": 0.0422475,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6670,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0422475,
+      "upstream_inference_prompt_cost": 0.0250425,
+      "upstream_inference_completions_cost": 0.017205
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 269,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

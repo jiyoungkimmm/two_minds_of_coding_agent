@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430606-nfUZfcasgB4Chl3RyZHD",
+  "object": "chat.completion",
+  "created": 1780430606,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the complete structure of how _set_col_formats works:",
+        "refusal": null,
+        "reasoning": "Now I understand the problem. The HTML writer is not using the standard `str_vals()` method from `BaseData` which would apply the formats. Instead, it directly calls `col.info.iter_str_vals()` in the write method.\n\nLooking at the code:\n1. In `html.py` line ~440, the HTML writer directly calls `col.info.iter_str_vals()`\n2. This bypasses the `_set_col_formats()` method that is called in the base `str_vals()` method in core.py\n3. Other writers use the `str_vals()` method from `BaseData` which properly applies formats\n\nThe fix should be to:\n1. Call `_set_col_formats()` before using `col.info.iter_str_vals()` in the HTML writer\n2. OR better yet, use the proper `str_vals()` pattern like other writers\n\nLet me review the current HTML write implementation more carefully to see the best way to fix this.\n\nLooking at the code around line 420-440:\n```python\nfor col, col_escaped in zip(cols, cols_escaped):\n    if len(col.shape) > 1 and self.html['multicol']:\n        span = col.shape[1]\n        for i in range(span):\n            # Split up multicolumns into separate columns\n            new_col = Column([el[i] for el in col])\n\n            new_col_iter_str_vals = self.fill_values(\n                col, new_col.info.iter_str_vals())\n            col_str_iters.append(new_col_iter_str_vals)\n            new_cols_escaped.append(col_escaped)\n            new_cols.append(new_col)\n    else:\n        col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n        col_str_iters.append(col_iter_str_vals)\n        new_cols_escaped.append(col_escaped)\n```\n\nThe solution is to call `self.data._set_col_formats()` before this loop to apply the formats dictionary to each column's info.format attribute, ensuring the string values are formatted consistently with how other writers handle them.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_011mNziQeqvBzhUqvR1tHeb5",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '934,945p' /testbed/astropy/io/ascii/core.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the problem. The HTML writer is not using the standard `str_vals()` method from `BaseData` which would apply the formats. Instead, it directly calls `col.info.iter_str_vals()` in the write method.\n\nLooking at the code:\n1. In `html.py` line ~440, the HTML writer directly calls `col.info.iter_str_vals()`\n2. This bypasses the `_set_col_formats()` method that is called in the base `str_vals()` method in core.py\n3. Other writers use the `str_vals()` method from `BaseData` which properly applies formats\n\nThe fix should be to:\n1. Call `_set_col_formats()` before using `col.info.iter_str_vals()` in the HTML writer\n2. OR better yet, use the proper `str_vals()` pattern like other writers\n\nLet me review the current HTML write implementation more carefully to see the best way to fix this.\n\nLooking at the code around line 420-440:\n```python\nfor col, col_escaped in zip(cols, cols_escaped):\n    if len(col.shape) > 1 and self.html['multicol']:\n        span = col.shape[1]\n        for i in range(span):\n            # Split up multicolumns into separate columns\n            new_col = Column([el[i] for el in col])\n\n            new_col_iter_str_vals = self.fill_values(\n                col, new_col.info.iter_str_vals())\n            col_str_iters.append(new_col_iter_str_vals)\n            new_cols_escaped.append(col_escaped)\n            new_cols.append(new_col)\n    else:\n        col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n        col_str_iters.append(col_iter_str_vals)\n        new_cols_escaped.append(col_escaped)\n```\n\nThe solution is to call `self.data._set_col_formats()` before this loop to apply the formats dictionary to each column's info.format attribute, ensuring the string values are formatted consistently with how other writers handle them.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20897,
+    "completion_tokens": 630,
+    "total_tokens": 21527,
+    "cost": 0.08780625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20887,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08780625,
+      "upstream_inference_prompt_cost": 0.07835625,
+      "upstream_inference_completions_cost": 0.00945
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 473,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

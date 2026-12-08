@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432252-oCBMNkVdXiWuAIXWN1Xx",
+  "object": "chat.completion",
+  "created": 1780432252,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! The fix works. Now let me create a more comprehensive test to ensure it handles edge cases properly:",
+        "refusal": null,
+        "reasoning": "Great! The fix works. Now let me run some more comprehensive tests to check edge cases:\n\n1. Test with different combinator operations (intersection, difference)\n2. Test with multiple levels of chaining\n3. Test that existing tests still pass\n\nLet me create a more comprehensive test to verify the fix doesn't break anything and handles edge cases properly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01PUMtUNhwUzAPL5UuaMBAe4",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > test_fix.py << 'EOF'\\nimport os\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models, connection\\n\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    try:\\n        schema_editor.delete_model(Number)\\n    except:\\n        pass\\n    schema_editor.create_model(Number)\\n\\nNumber.objects.all().delete()\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\nprint(\\\"=\\\" * 60)\\nprint(\\\"Test 1: Union with order_by and derived queryset\\\")\\nprint(\\\"=\\\" * 60)\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\n\\nprint(\\\"Initial qs:\\\", [n.num for n in qs])\\nderived = qs.order_by().values_list('pk', flat=True)\\nprint(\\\"Derived qs:\\\", list(derived))\\n\\n# Clear cache to force re-evaluation\\nqs._result_cache = None\\ntry:\\n    result = [n.num for n in qs]\\n    print(\\\"Re-evaluated qs:\\\", result)\\n    print(\\\"✓ Test 1 PASSED\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 1 FAILED: {e}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Test 2: Multiple chained operations\\\")\\nprint(\\\"=\\\" * 60)\\nqs1 = Number.objects.filter(pk__in=[1, 2]).union(Number.objects.filter(pk__in=[7, 8]))\\nqs2 = qs1.order_by('num')\\nqs3 = qs2.values_list('num', flat=True)\\nprint(\\\"qs1:\\\", [n.num for n in qs1])\\nprint(\\\"qs3:\\\", list(qs3))\\n\\nqs1._result_cache = None\\nqs2._result_cache = None\\ntry:\\n    print(\\\"Re-evaluated qs1:\\\", [n.num for n in qs1])\\n    print(\\\"Re-evaluated qs2:\\\", [n.num for n in qs2])\\n    print(\\\"✓ Test 2 PASSED\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 2 FAILED: {e}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Test 3: Check that combined_queries are NOT shared\\\")\\nprint(\\\"=\\\" * 60)\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\nderived = qs.order_by().values_list('pk', flat=True)\\n\\nshares_queries = (\\n    qs.query.combined_queries[0] is derived.query.combined_queries[0] or\\n    qs.query.combined_queries[1] is derived.query.combined_queries[1]\\n)\\nif shares_queries:\\n    print(\\\"✗ Test 3 FAILED: Queries are still shared!\\\")\\nelse:\\n    print(\\\"✓ Test 3 PASSED: Queries are properly cloned\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Test 4: Check mutation isolation\\\")\\nprint(\\\"=\\\" * 60)\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\n\\n# Execute a derived queryset that sets values_select\\nderived = qs.order_by().values_list('pk', flat=True)\\nlist(derived)\\n\\n# Check that original qs's combined queries were not mutated\\nif qs.query.combined_queries[0].values_select == () and qs.query.combined_queries[1].values_select == ():\\n    print(\\\"✓ Test 4 PASSED: Original combined_queries not mutated\\\")\\nelse:\\n    print(f\\\"✗ Test 4 FAILED: Original combined_queries were mutated!\\\")\\n    print(f\\\"  combined_queries[0].values_select: {qs.query.combined_queries[0].values_select}\\\")\\n    print(f\\\"  combined_queries[1].values_select: {qs.query.combined_queries[1].values_select}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Test 5: Nested union operations\\\")\\nprint(\\\"=\\\" * 60)\\nqs1 = Number.objects.filter(num__lte=11)\\nqs2 = Number.objects.filter(num__gte=17)\\nunion1 = qs1.union(qs2).order_by('num')\\n\\nqs3 = Number.objects.filter(num=14)\\nunion2 = union1.union(qs3).order_by('num')\\n\\ntry:\\n    result1 = [n.num for n in union1]\\n    result2 = [n.num for n in union2]\\n    print(f\\\"union1: {result1}\\\")\\n    print(f\\\"union2: {result2}\\\")\\n    print(\\\"✓ Test 5 PASSED\\\")\\nexcept Exception as e:\\n    print(f\\\"✗ Test 5 FAILED: {e}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"All tests completed!\\\")\\nprint(\\\"=\\\" * 60)\\nEOF\\npython test_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix works. Now let me run some more comprehensive tests to check edge cases:\n\n1. Test with different combinator operations (intersection, difference)\n2. Test with multiple levels of chaining\n3. Test that existing tests still pass\n\nLet me create a more comprehensive test to verify the fix doesn't break anything and handles edge cases properly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EokECkgIDhABGAIqQACUdSGQh9uLaGiU4mvQyIff5XS0pP6ROFq27Av56BxUlG18fHTilvoG96xm5C7UuXNhkBqbSFxHqF/Rbhe66AASDEuXrI0HwuzI970+hBoMTUu/iGTWOjDfBLknIjAHpfnEmCTOVa5tZSJ7y5dzSt67FiRFgaIN2kiVmcfflQdFcnEXwtXBv6P0Mx/W8C0q7gJ5e4u7CfKfDh5m20XfltoDbagteZfyGdkpW5BS3tLJu3vvZGLD6jCrunGmvjUSr3LPlFLhCPcRvydQcLeHiYF60WCECNc0wKYLDq//nmRemu5Ks0zyWmJEgpx2BEY/ccLMQD8xFNdu+ZWef4cA65FLSJL94PVBiFAtXEF3ALqByKLtcaxfoaC1kevRNTTzbibmAZqp66xsc+bEZ4DbIPnYhqHyl0ht+QPwWEpjBkel1MRTEGKQPlPPB46xNvBlDVzQu1IAk6GJubeO1zwieoGtTbB2S5ZaNmJe1v6qE/vT1qoLvqQQBGey+ucDVBEZKhpFPIDM2i4HKYB/M8a+BXKFaihrkIWYknnR0TuWk+24yqdRz7u5hIOWBs0aWPxA6BrLlp/q5e0DyaQUTia5HcsnNvn4iOSSJ8HRLzzCcGHtZgVDGVPs4ggPJRpupEUpWdTGJrkMaxPnkxa7bsOxqBZi6/O04i6LUXBQpHlR2h8YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 23480,
+    "completion_tokens": 1558,
+    "total_tokens": 25038,
+    "cost": 0.1114125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 23470,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1114125,
+      "upstream_inference_prompt_cost": 0.0880425,
+      "upstream_inference_completions_cost": 0.02337
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 94,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

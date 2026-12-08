@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433050-DKSwNqbKQXGJI8ETIMCw",
+  "object": "chat.completion",
+  "created": 1780433050,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test for edge cases:",
+        "refusal": null,
+        "reasoning": "The test failed because Django settings can't be reconfigured. Let me create a simpler test that doesn't require multiple Django setups:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FE4GMMf6DBK6PgSv73An2a",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_edge_case_simple.py << 'EOF'\\n\\\"\\\"\\\"\\nTest edge case: migrations.py file (not a package)\\n\\\"\\\"\\\"\\nimport os\\nimport sys\\nimport tempfile\\nimport shutil\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\nimport django\\nfrom django.conf import settings\\n\\n# Create a temporary directory structure\\ntemp_dir = tempfile.mkdtemp()\\nprint(f\\\"Created temp directory: {temp_dir}\\\")\\n\\ntry:\\n    app_dir = os.path.join(temp_dir, 'app_with_file')\\n    os.makedirs(app_dir)\\n    \\n    with open(os.path.join(app_dir, '__init__.py'), 'w') as f:\\n        f.write('')\\n    \\n    with open(os.path.join(app_dir, 'models.py'), 'w') as f:\\n        f.write('from django.db import models\\\\n')\\n    \\n    with open(os.path.join(app_dir, 'apps.py'), 'w') as f:\\n        f.write('''\\nfrom django.apps import AppConfig\\nclass AppWithFileConfig(AppConfig):\\n    name = 'app_with_file'\\n    label = 'app_with_file'\\n''')\\n    \\n    # Create migrations.py file instead of directory\\n    with open(os.path.join(app_dir, 'migrations.py'), 'w') as f:\\n        f.write('# This is a file, not a package')\\n    \\n    sys.path.insert(0, temp_dir)\\n    \\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}},\\n        INSTALLED_APPS=['app_with_file'],\\n        SECRET_KEY='test',\\n    )\\n    django.setup()\\n    \\n    from django.db.migrations.loader import MigrationLoader\\n    from django.db import connection\\n    \\n    loader = MigrationLoader(connection, load=True)\\n    \\n    print(f\\\"\\\\nMigrated apps: {loader.migrated_apps}\\\")\\n    print(f\\\"Unmigrated apps: {loader.unmigrated_apps}\\\")\\n    \\n    if 'app_with_file' in loader.unmigrated_apps:\\n        print(\\\"\\\\n✓ SUCCESS: Correctly marked as unmigrated (migrations.py is not a package)\\\")\\n    else:\\n        print(\\\"\\\\n✗ FAILURE: Should be marked as unmigrated\\\")\\n        sys.exit(1)\\n        \\nfinally:\\n    shutil.rmtree(temp_dir, ignore_errors=True)\\n    print(f\\\"\\\\nCleaned up temp directory\\\")\\nEOF\\npython /tmp/test_edge_case_simple.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test failed because Django settings can't be reconfigured. Let me create a simpler test that doesn't require multiple Django setups:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErMCCkgIDhABGAIqQFE+89qF+pWhMofZWBPJaz390QGl5XFVXEJvggFjFZflYL6oXD3qe+PDr4dS2p4ngqfmX1a11v1jq86sdLswuXgSDDRmv5Ol9R+j1vdf3RoMMm+C154khZC0p1XlIjCtFWJF+FebnfSS2R2yhm2CjrZ4mYM5JRhQ7/NtI8JqYUsdFqqQa7gEjzxZjS1L0B4qmAFjp6uCEcUYvaNzzdUHzOmJ55J0p7+8VqcRBeVaAqaHwQ3ehBMC+Un3sAH+rB9LslTLGo+nRWDWEVb63PbE5BgN9Fb5fVcWOcsXDIxAQ/Q+9ZzxuKLU5humcfraLUPOmqQsyindZyP8EuvRIal7Xk3NUrn5kRDTx/8RQanrUAUWh+9G5LU9xNj+CNQiu+5oj9vgkpG18lA4dhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19895,
+    "completion_tokens": 779,
+    "total_tokens": 20674,
+    "cost": 0.08628375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19885,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08628375,
+      "upstream_inference_prompt_cost": 0.07459875,
+      "upstream_inference_completions_cost": 0.011685
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 34,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

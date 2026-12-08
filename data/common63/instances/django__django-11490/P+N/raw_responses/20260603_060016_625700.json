@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780434016-eK25lVZjtZJYSTUQj8Q1",
+  "object": "chat.completion",
+  "created": 1780434016,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix this issue with composed queries not properly changing columns with values()/values_list(). Let me start by exploring the codebase structure and understanding the problem.",
+        "refusal": null,
+        "reasoning": "Let me break down the problem:\n\n1. The PR description explains that composed queries (using union/intersection/difference) cannot change the list of columns when values()/values_list() is called multiple times.\n\n2. The example shows:\n   - First call: `qs1.union(qs1).values_list('name', 'order').get()` returns `('a', 2)` - correct\n   - Second call: `qs1.union(qs1).values_list('order').get()` returns `('a', 2)` - incorrect, should return `(2,)` or just `2`\n\n3. The issue is in compiler.py around lines 428-433.\n\nLet me start by:\n1. Understanding the codebase structure\n2. Finding the relevant compiler.py file\n3. Understanding the issue\n4. Creating a reproduction script\n5. Fixing the issue\n6. Testing the fix\n\nLet's begin!",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_011yXLveitcZTuCHCN98aB3n",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -name \\\"compiler.py\\\" -type f | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_016kE2n3AioJcV21b8Nc4Bw8",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me break down the problem:\n\n1. The PR description explains that composed queries (using union/intersection/difference) cannot change the list of columns when values()/values_list() is called multiple times.\n\n2. The example shows:\n   - First call: `qs1.union(qs1).values_list('name', 'order').get()` returns `('a', 2)` - correct\n   - Second call: `qs1.union(qs1).values_list('order').get()` returns `('a', 2)` - incorrect, should return `(2,)` or just `2`\n\n3. The issue is in compiler.py around lines 428-433.\n\nLet me start by:\n1. Understanding the codebase structure\n2. Finding the relevant compiler.py file\n3. Understanding the issue\n4. Creating a reproduction script\n5. Fixing the issue\n6. Testing the fix\n\nLet's begin!",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvsGCkgIDhABGAIqQIvOvWH35tUmU8mws9NPel4/zwr4fjVwOiXFgFTBTI6Mpq5Sn+l3+J6uqBgJniugfJN46bBx1A7umLv4nwvlvAMSDPAHwNvgRw0h//YUZBoMAcytT+gMIFYZX0v2IjA1Vq5m6/UdgJmlA8U55wZufN+EALAPfq8UPdWIXRFT5z3TvCXNsEHuwM/7wXla+ZUq4AXYlJtW6KoKyU69PqId5BCzfOXtiABcr+DIsXL3Jcq/9IDVCsOGbiDSVXyQKuAqheH41aFd+q0IFMuBctfpTNr6km65CNn4Nd5pxPRtdWtTlC1K3h/Ljx5hOsUHCJ7SlM1bNdkUdFI1wLaSQ7eI2HM6zskxbV9SNI3IK/yu8RyS3bq63AxadiYeruaI/Qn3w3GBKzvEQJekDv8jQZmEY+k4Qtnv4ccMWsmHIaV8SC//C6WavoGjV5CJKw3SRYZyNdnNx5xUQ5SNiEdO+S5M9a0Y+8MxHu1z5on7pypOyfDkPRJx+63xEuqjklvl5Xsq/HwFIIqe/+uCzQxVtnIdJw1Jj4gqZ0AZ380MwrEsjNrarkml/pWwc0npagCHSnTniueZWA5k6ceUj2CLnz+sh7OiYb1ncK38ikygjtLgWIgA2URChkFMJktOKynMCvxp2xA4Z4SFihpI7BTWAgpXZN+uIV6mewBLJ4Xn3A1g8vFiugUaOjMAX8JmCWheLUoxwI+oGi/pCa3GPQ6/C+5CDBQDtk0DYZk1n9Pbm8HucgHX1ofoLp7Yzwst0DtdavrS8QTLyLBXZNnX6YuAwomlue3XI7/2DuTJ0eGpLlzTg6NWTJte3dnTGKmCse80VJ1XbA25xhzB11kk/7LZA6JcQ2N5o1mS6+LBxp7mcKo2JLSiBZaMXwZ6TzIDt21NT7VICNsNbtH5kkqvP/ERtTL4/bLBXt2UhSuyRGNaaomJkmsmoZl/RZYw8tu+p5+FemZYkSEoNrBe8XsZrrLwzIu2TqGMimaMG01vFsYwp9Db7sNo4Cy3hKHAakbLs4Ybr5ENZ0kBDMiNanXYHUZGdIWgN9N4DZXR3SWyfZGCY3IOje+TYuaW8FA59FlcpoUmS/ZF1BXnEeTZHhAuniMCE5TnS6WmowT/D/PoMtWJBSjczF0YLB9y3Un5GqAjBSQRlZfX+gCLn6b3pQbL/tJOP7GJxJVHGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1868,
+    "completion_tokens": 370,
+    "total_tokens": 2238,
+    "cost": 0.0125475,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 1858,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0125475,
+      "upstream_inference_prompt_cost": 0.0069975,
+      "upstream_inference_completions_cost": 0.00555
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 195,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

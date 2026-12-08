@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433986-s7buXqLjdRkavwtGIugG",
+  "object": "chat.completion",
+  "created": 1780433986,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "I have successfully fixed the ordering problem in `admin.RelatedFieldListFilter` and `admin.RelatedOnlyFieldListFilter` as described in the PR. Here's a summary of the changes:\n\n## Changes Made\n\n### 1. RelatedFieldListFilter.field_choices()\nAdded fallback to `Model._meta.ordering` when no ModelAdmin is registered for the related model:\n```python\nelif field.remote_field.model._meta.ordering:\n    ordering = field.remote_field.model._meta.ordering\n```\n\n### 2. RelatedOnlyFieldListFilter.field_choices()  \nAdded the complete ordering logic (same as parent class) and passed the `ordering` parameter to `field.get_choices()`:\n```python\nordering = ()\nrelated_admin = model_admin.admin_site._registry.get(field.remote_field.model)\nif related_admin is not None:\n    ordering = related_admin.get_ordering(request)\nelif field.remote_field.model._meta.ordering:\n    ordering = field.remote_field.model._meta.ordering\nreturn field.get_choices(include_blank=False, limit_choices_to={'pk__in': pk_qs}, ordering=ordering)\n```\n\n## Testing\n\n- All 53 existing Django admin_filters tests pass\n- Created and verified comprehensive tests demonstrating:\n  - RelatedFieldListFilter correctly uses ModelAdmin ordering when available\n  - RelatedFieldListFilter correctly falls back to Model._meta.ordering\n  - RelatedOnlyFieldListFilter correctly uses ModelAdmin ordering when available  \n  - RelatedOnlyFieldListFilter correctly falls back to Model._meta.ordering\n  - Edge cases: models without ordering, empty ordering, complex multi-field ordering\n\nThe patch has been submitted successfully!",
+        "refusal": null,
+        "reasoning": "The patch has been submitted successfully! Let me verify what I've done:\n\n1. I've fixed two issues in `django/contrib/admin/filters.py`:\n   - **RelatedFieldListFilter**: Added fallback to `Model._meta.ordering` when no ModelAdmin is registered for the related model\n   - **RelatedOnlyFieldListFilter**: Added the `ordering` parameter to the `field.get_choices()` call with the same logic as RelatedFieldListFilter\n\n2. The changes were:\n   - In `RelatedFieldListFilter.field_choices()`: Added two lines to check if `field.remote_field.model._meta.ordering` exists when `related_admin` is None\n   - In `RelatedOnlyFieldListFilter.field_choices()`: Added the ordering lookup logic (same as parent class) and passed the `ordering` parameter to `field.get_choices()`\n\n3. I tested the changes:\n   - Created reproduction scripts that demonstrated the issues\n   - Created comprehensive tests showing the fix works correctly\n   - Ran all existing Django admin_filters tests - all 53 tests passed\n   - Tested edge cases (empty ordering, no ordering defined, complex multi-field ordering)\n\n4. The patch is properly formatted with:\n   - Correct git diff format\n   - Proper file paths with `--- a/` and `+++ b/`\n   - Only contains changes to the source file that needed to be fixed\n\nThe submission was successful as indicated by the \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" message followed by the patch content.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The patch has been submitted successfully! Let me verify what I've done:\n\n1. I've fixed two issues in `django/contrib/admin/filters.py`:\n   - **RelatedFieldListFilter**: Added fallback to `Model._meta.ordering` when no ModelAdmin is registered for the related model\n   - **RelatedOnlyFieldListFilter**: Added the `ordering` parameter to the `field.get_choices()` call with the same logic as RelatedFieldListFilter\n\n2. The changes were:\n   - In `RelatedFieldListFilter.field_choices()`: Added two lines to check if `field.remote_field.model._meta.ordering` exists when `related_admin` is None\n   - In `RelatedOnlyFieldListFilter.field_choices()`: Added the ordering lookup logic (same as parent class) and passed the `ordering` parameter to `field.get_choices()`\n\n3. I tested the changes:\n   - Created reproduction scripts that demonstrated the issues\n   - Created comprehensive tests showing the fix works correctly\n   - Ran all existing Django admin_filters tests - all 53 tests passed\n   - Tested edge cases (empty ordering, no ordering defined, complex multi-field ordering)\n\n4. The patch is properly formatted with:\n   - Correct git diff format\n   - Proper file paths with `--- a/` and `+++ b/`\n   - Only contains changes to the source file that needed to be fixed\n\nThe submission was successful as indicated by the \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" message followed by the patch content.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 25712,
+    "completion_tokens": 772,
+    "total_tokens": 26484,
+    "cost": 0.1079925,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 25702,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1079925,
+      "upstream_inference_prompt_cost": 0.0964125,
+      "upstream_inference_completions_cost": 0.01158
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 366,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

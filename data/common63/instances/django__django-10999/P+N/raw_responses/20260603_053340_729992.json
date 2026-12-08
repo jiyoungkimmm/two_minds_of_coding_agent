@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432420-3i55LnbokxJ2Gt482i4J",
+  "object": "chat.completion",
+  "created": 1780432420,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler test that doesn't require Django to be fully initialized:",
+        "refusal": null,
+        "reasoning": "I need to set up the django environment first. Let me try a different approach to test the regex directly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01ASTRkUpFDrXmZ3TCo9iVAW",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_regex_bug.py << 'EOF'\\n\\\"\\\"\\\"Test script to reproduce the negative duration parsing bug.\\\"\\\"\\\"\\nimport re\\n\\n# Current (buggy) regex\\nstandard_duration_re_old = re.compile(\\n    r'^'\\n    r'(?:(?P<days>-?\\\\d+) (days?, )?)?'\\n    r'((?:(?P<hours>-?\\\\d+):)(?=\\\\d+:\\\\d+))?'\\n    r'(?:(?P<minutes>-?\\\\d+):)?'\\n    r'(?P<seconds>-?\\\\d+)'\\n    r'(?:\\\\.(?P<microseconds>\\\\d{1,6})\\\\d{0,6})?'\\n    r'$'\\n)\\n\\n# Fixed regex\\nstandard_duration_re_fixed = re.compile(\\n    r'^'\\n    r'(?:(?P<days>-?\\\\d+) (days?, )?)?'\\n    r'((?:(?P<hours>-?\\\\d+):)(?=-?\\\\d+:-?\\\\d+))?'\\n    r'(?:(?P<minutes>-?\\\\d+):)?'\\n    r'(?P<seconds>-?\\\\d+)'\\n    r'(?:\\\\.(?P<microseconds>\\\\d{1,6})\\\\d{0,6})?'\\n    r'$'\\n)\\n\\n# Test cases\\ntest_cases = [\\n    # Positive durations (should work before and after fix)\\n    \\\"1:2:3\\\",\\n    \\\"0 days, 1:2:3\\\",\\n    \\n    # Negative durations (these are what the bug affects)\\n    \\\"-1:-2:-3\\\",\\n    \\\"0 days, -1:-2:-3\\\",\\n    \\\"-1 days, -1:-2:-3\\\",\\n    \\n    # Edge cases\\n    \\\"0:0:-5\\\",\\n    \\\"-5:0:0\\\",\\n    \\\"0:-5:0\\\",\\n]\\n\\nprint(\\\"Testing OLD (buggy) regex:\\\\n\\\")\\nprint(\\\"-\\\" * 70)\\nfor duration_str in test_cases:\\n    result = standard_duration_re_old.match(duration_str)\\n    print(f\\\"{duration_str:20s} -> {'MATCH' if result else 'NO MATCH'}\\\")\\n    if result:\\n        print(f\\\"  Groups: {result.groupdict()}\\\")\\n\\nprint(\\\"\\\\n\\\\n\\\")\\n\\nprint(\\\"Testing FIXED regex:\\\\n\\\")\\nprint(\\\"-\\\" * 70)\\nfor duration_str in test_cases:\\n    result = standard_duration_re_fixed.match(duration_str)\\n    print(f\\\"{duration_str:20s} -> {'MATCH' if result else 'NO MATCH'}\\\")\\n    if result:\\n        print(f\\\"  Groups: {result.groupdict()}\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to set up the django environment first. Let me try a different approach to test the regex directly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpQCCkgIDhABGAIqQI1LHFakZhb/RrAH1vUNj6wTOzq7pEwh2PaYXLIrUvcPfkDAemjU6vZoJ/VfyvyrTqEUlLL9f2ez3kOHf26OZ44SDI+w0D/O+JG9R4LnVxoMh0QLjbjaoFCR1INiIjD7I5R/ny5OpCMJQGkSY8HQChJ9uS1xysQ3aVQyN6BYTFnjSFgIwqAZIOQe4DPrIxsqeh7BUyknB02cJNRWFykWoHiqoEdwTARlG+DF4Sfi92eXSTpn7W85tktvdl3imxN1tUwW2M37OOfpZ2fSX2ZqEq9QPVgZYnZMtfzT1vgyFi67KZf/VFiFeOxzv+YLKawIrRMc/bNbB6XLZYlTTzvTQD0z4VFjamizUr6hGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5455,
+    "completion_tokens": 761,
+    "total_tokens": 6216,
+    "cost": 0.03186375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5445,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03186375,
+      "upstream_inference_prompt_cost": 0.02044875,
+      "upstream_inference_completions_cost": 0.011415
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 27,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

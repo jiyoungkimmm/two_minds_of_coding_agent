@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432282-AoHvd2y4RpD7LmWTgTY8",
+  "object": "chat.completion",
+  "created": 1780432282,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "refusal": null,
+        "reasoning": "The nested unions work fine. Let me check what's causing the error in Test 5:\n\n```python\nunion1 = qs1.union(qs2).order_by('num')\nunion2 = union1.union(qs3).order_by('num')\n```\n\nThe issue might be with the `order_by('num')` call, not the union itself. Let me test this specific case.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01WtRhs3bnmHZkgSQM5vhAME",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"\\nimport os\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nimport django\\ndjango.setup()\\nimport traceback\\n\\nfrom django.db import models, connection\\n\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    try:\\n        schema_editor.delete_model(Number)\\n    except:\\n        pass\\n    schema_editor.create_model(Number)\\n\\nNumber.objects.all().delete()\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\nprint('Testing nested unions with order_by:')\\nqs1 = Number.objects.filter(num__lte=11)\\nqs2 = Number.objects.filter(num__gte=17)\\nunion1 = qs1.union(qs2).order_by('num')\\n\\nprint('Evaluating union1...')\\ntry:\\n    result1 = list(union1)\\n    print(f'union1: {[n.num for n in result1]}')\\nexcept Exception as e:\\n    print(f'ERROR evaluating union1: {e}')\\n    traceback.print_exc()\\n\\nqs3 = Number.objects.filter(num=14)\\nprint('Creating union2...')\\ntry:\\n    union2 = union1.union(qs3).order_by('num')\\n    print('Evaluating union2...')\\n    result2 = list(union2)\\n    print(f'union2: {[n.num for n in result2]}')\\nexcept Exception as e:\\n    print(f'ERROR with union2: {e}')\\n    traceback.print_exc()\\n\\\"\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The nested unions work fine. Let me check what's causing the error in Test 5:\n\n```python\nunion1 = qs1.union(qs2).order_by('num')\nunion2 = union1.union(qs3).order_by('num')\n```\n\nThe issue might be with the `order_by('num')` call, not the union itself. Let me test this specific case.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsMDCkgIDhABGAIqQPu9xAIBYQXeQ/QxWSql2ag8ASnkpKlbjZrHCZWmYmlgzrycEMOnSSIcdPgZ4lTMYz9CdfneW0RAYG3u30oyT+oSDLlRAAG55Hw39Uh4tRoMBx+mT2ntDjgGypTwIjCUS9LkQdC0Z3kMbq4OyN38cpchcE5HgBdonxBkstmyK9v39JByBfx5LwRwbyfjNpkqqAKhujHxBzTEYTbQZxpxnjcNJPNFU0E/8nZEFtESD+n30jVwkQ+f+PaY8LFOePAi4Yg579iBIwyWPZ+Fx+k9j32wy46AlaPojprCzzjt00/W9SIqlruOot9CnDYj0333zuzz1//ifEN7c786j+7tCS10QoJKccs0I5nsk5zXAHaGWebiFCFWpZdidN8DhybWahLyFXAYrjum1lwhnCUmlDryuO11Nz7MR3MQ5DvU7lUay9DVeaigJkTvojvi8HvhCy0sZ8GQnJBrNad3DuAhUg1fhzbtSyJ9RYeUx4dRbiFzw0Babypqm2JkijPPB5tzZiW2YZNUSxvjFOsksJ+RWnQWVMI0zhzWeoSr58GU2Apz5XG5jpxFvCtg61GUau/Zj9p5AlAPZRGRcxgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 25949,
+    "completion_tokens": 591,
+    "total_tokens": 26540,
+    "cost": 0.10616625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 25939,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10616625,
+      "upstream_inference_prompt_cost": 0.09730125,
+      "upstream_inference_completions_cost": 0.008865
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 76,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

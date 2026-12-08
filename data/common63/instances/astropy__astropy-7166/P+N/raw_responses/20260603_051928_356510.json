@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431568-QBPguI8k8JgQPAWj6HmA",
+  "object": "chat.completion",
+  "created": 1780431568,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. The `InheritDocstrings` metaclass uses `inspect.isfunction(val)` which returns `False` for properties. Let me create a reproduction script to confirm the issue:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue! The `InheritDocstrings` metaclass is using `inspect.isfunction(val)` to check if an attribute is a function that needs its docstring inherited. However, properties are not functions - they are descriptors. So `inspect.isfunction` returns `False` for properties, and their docstrings don't get inherited.\n\nLet me understand what a property actually is:\n- A property is an instance of the `property` class\n- It's a descriptor that can have getter, setter, and deleter methods\n- The property object itself has a `__doc__` attribute that can be set\n\nTo fix this, I need to:\n1. Also check if `val` is a property using `isinstance(val, property)`\n2. Handle inheriting docstrings for properties\n\nLet me create a reproduction script first to understand the issue better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_019PfCPLKysGhbcWY7Qkirhn",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_property_issue.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to reproduce the InheritDocstrings issue with properties.\\n\\\"\\\"\\\"\\nfrom astropy.utils.misc import InheritDocstrings\\n\\n\\nclass A(metaclass=InheritDocstrings):\\n    def regular_method(self):\\n        \\\"\\\"\\\"This is a regular method docstring.\\\"\\\"\\\"\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        \\\"\\\"\\\"This is a property docstring.\\\"\\\"\\\"\\n        return self._value\\n\\n\\nclass B(A):\\n    def regular_method(self):\\n        # No docstring - should inherit from A\\n        pass\\n    \\n    @property\\n    def my_property(self):\\n        # No docstring - should inherit from A\\n        return self._value * 2\\n\\n\\n# Test regular method inheritance (should work)\\nprint(\\\"Regular method inheritance:\\\")\\nprint(f\\\"A.regular_method.__doc__ = {A.regular_method.__doc__!r}\\\")\\nprint(f\\\"B.regular_method.__doc__ = {B.regular_method.__doc__!r}\\\")\\nprint(f\\\"Works: {B.regular_method.__doc__ == A.regular_method.__doc__}\\\")\\nprint()\\n\\n# Test property inheritance (currently broken)\\nprint(\\\"Property inheritance:\\\")\\nprint(f\\\"A.my_property.__doc__ = {A.my_property.__doc__!r}\\\")\\nprint(f\\\"B.my_property.__doc__ = {B.my_property.__doc__!r}\\\")\\nprint(f\\\"Works: {B.my_property.__doc__ == A.my_property.__doc__}\\\")\\nEOF\\npython /testbed/test_property_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue! The `InheritDocstrings` metaclass is using `inspect.isfunction(val)` to check if an attribute is a function that needs its docstring inherited. However, properties are not functions - they are descriptors. So `inspect.isfunction` returns `False` for properties, and their docstrings don't get inherited.\n\nLet me understand what a property actually is:\n- A property is an instance of the `property` class\n- It's a descriptor that can have getter, setter, and deleter methods\n- The property object itself has a `__doc__` attribute that can be set\n\nTo fix this, I need to:\n1. Also check if `val` is a property using `isinstance(val, property)`\n2. Handle inheriting docstrings for properties\n\nLet me create a reproduction script first to understand the issue better.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErgHCkgIDhABGAIqQPr7NIsdguWzzwYbM0Xk573Lgra8+UynkiGEjgfFpXAw5MidrJLshACr9wRGRbItAJgr9LkbDHFqZMH9nk05yLoSDN8t3yO7yd0Zi2feTxoMHEkAnpqavfrr1Y76IjC/1fnsnREZpYiMACQiUwVL/nz9zJ88XoOMFaFLibBsQ7nDQOU1bfijXKqbpbeDQrAqnQbK1yDHPxxwTehWYHdpprx6Bw+Yr9WUBhK8tg6I2NrwjCK6VZAHRjhOUb90YZdfQ0dpQ/r+qON2LBb76htVIuwRvBPGX4xZmT81tbkudPtVJMuvpU23RVs8yp5ynt1UMp9bEXZd5LJatLmcg1KTd9VgqUKszR7wmZmpWZX3PwO7B3UT/C43yQMXPXI7Ojfp3D5lgNrawNXvhnyIYlULUdrw/nUpZEyWhF4JapC4Oo4sk+6bOMugwecs7+PA2FB1oA54czrXJT3FcRWrHcKOM4kTUSYDhxbT8qYh4y5iVfFucBJzysT/F51FRzT8gFq7d7tLv458tRdhNx165SL74s2cJoSh7HBEVFURpj5YpYd2cUb+vdegcizjk9ckGZrN6Q71u3/iM9g+qVpM+LYu2kmUGiOVatLpqC/U15ErIGFy8dzMXThDcMhq+0HRLs0jspFS1qRsfvDbDS33rTAZXO42+PlyG//kuqkezXuW+zQcUS+kTLbQHly7wQKTlMenWRNqdfcBs+Dcnn7dumuiZ2ie8zarhbbHQS+Xkp/gD+wzVT3bRVeAxXoDo/Ukvd7dUyhWKZ9AQu0UIV17gK8uoqXY6fXm2f595Ju5DJToBRLhZq+TVIBI7eHtyont8BjN1JAdEymR6U7nSPHjgVaAA009hgej0jxvNdP286n9DUpSLo1xI8yInrYnQkav0wyYbjG98qHl8GgrZX24NXCz5TNEFEgETA54CDfrq1NnJClPBJJ1Trn3vL3XE05Oo8dcxTbhrNTTf2sRbRD6Pg5c22MEme1qj0YBi2kvBEEAtMth1PLIGOnY0Rb3iEKzZwfmNyJiImnqlKXw6Bp9zl0lkwN3JvwcsvlqaZRSPzKIZRfoINyAjItcWyHsZoymYs+ORIISl3vTJ0HYv6ACjMTNkVFBtIgOzeVHPJX2NHosqasNAaSyFtNK8lJpUSOR2m67Z1WhngRrjRVlpV6awh3Mii5V3UgrHfz8i9ePsH6koJ4A1dr37fBh8DqNqbVtL7UXMTxtq6VRGkydR0lUVheCIlpAGZUO6k/DmYE+LoJ5sxgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7749,
+    "completion_tokens": 689,
+    "total_tokens": 8438,
+    "cost": 0.03938625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7739,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03938625,
+      "upstream_inference_prompt_cost": 0.02905125,
+      "upstream_inference_completions_cost": 0.010335
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 205,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

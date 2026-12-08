@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432553-1DQPY130ST6ZPh9ggkIb",
+  "object": "chat.completion",
+  "created": 1780432553,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the structure. The PR is requesting a `get_inlines()` hook method that would allow users to customize which inline classes to use based on the request or model instance, without needing to duplicate the loop logic from `get_inline_instances()`.\n\nLet me first create a test script to understand the current behavior:",
+        "refusal": null,
+        "reasoning": "Now I understand the current implementation:\n\n1. `ModelAdmin` has an `inlines = []` attribute that is a list of inline classes\n2. The `get_inline_instances(request, obj=None)` method iterates over `self.inlines` and creates instances, doing permission checks\n\nThe PR request is to add a `get_inlines()` hook method that returns the list of inline classes to use, which can be overridden to customize inlines based on the request or model instance. Currently, to achieve this, users need to override `get_inline_instances` and duplicate the for loop logic.\n\nThe solution is to:\n1. Add a new method `get_inlines(request, obj=None)` that by default returns `self.inlines`\n2. Modify `get_inline_instances` to call `get_inlines(request, obj)` instead of directly using `self.inlines`\n\nThis way, users can simply override `get_inlines()` to conditionally return different inline classes without having to duplicate the loop and permission checking logic.\n\nLet me first create a script to reproduce and test the current behavior, then implement the change.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01McPbRFrgpCwNEmLFKiCmVr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_get_inlines.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to demonstrate the get_inlines() hook.\\n\\\"\\\"\\\"\\nfrom django.contrib import admin\\nfrom django.contrib.auth.models import User\\nfrom django.test import TestCase, RequestFactory\\nfrom django.db import models\\n\\n# Create simple test models\\nclass Author(models.Model):\\n    name = models.CharField(max_length=100)\\n    class Meta:\\n        app_label = 'test_app'\\n\\nclass Book(models.Model):\\n    title = models.CharField(max_length=100)\\n    author = models.ForeignKey(Author, on_delete=models.CASCADE)\\n    class Meta:\\n        app_label = 'test_app'\\n\\nclass Review(models.Model):\\n    book = models.ForeignKey(Book, on_delete=models.CASCADE)\\n    text = models.TextField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create inline classes\\nclass BookInline(admin.TabularInline):\\n    model = Book\\n    extra = 1\\n\\nclass ReviewInline(admin.TabularInline):\\n    model = Review\\n    extra = 1\\n\\n# Test the new get_inlines() hook\\nclass AuthorAdmin(admin.ModelAdmin):\\n    inlines = [BookInline]\\n    \\n    def get_inlines(self, request, obj=None):\\n        \\\"\\\"\\\"\\n        Custom hook that allows changing inlines based on request/object.\\n        This is what the PR wants to add.\\n        \\\"\\\"\\\"\\n        # Example: add ReviewInline for superusers\\n        if request.user.is_superuser:\\n            return [BookInline, ReviewInline]\\n        return [BookInline]\\n\\n# Test that get_inline_instances uses get_inlines\\ndef test_get_inlines_hook():\\n    from django.contrib.admin.sites import AdminSite\\n    \\n    # Setup\\n    site = AdminSite()\\n    author_admin = AuthorAdmin(Author, site)\\n    factory = RequestFactory()\\n    \\n    # Create mock requests\\n    request_normal = factory.get('/admin/')\\n    request_normal.user = type('User', (), {'is_superuser': False})()\\n    \\n    request_super = factory.get('/admin/')\\n    request_super.user = type('User', (), {'is_superuser': True})()\\n    \\n    # Test with normal user  \\n    print(\\\"Testing with normal user...\\\")\\n    if hasattr(author_admin, 'get_inlines'):\\n        inlines = author_admin.get_inlines(request_normal)\\n        print(f\\\"  get_inlines returned: {inlines}\\\")\\n        print(f\\\"  Expected: [BookInline]\\\")\\n    else:\\n        print(\\\"  get_inlines() method not found - needs to be implemented!\\\")\\n    \\n    # Test with superuser\\n    print(\\\"\\\\nTesting with superuser...\\\")\\n    if hasattr(author_admin, 'get_inlines'):\\n        inlines = author_admin.get_inlines(request_super) \\n        print(f\\\"  get_inlines returned: {inlines}\\\")\\n        print(f\\\"  Expected: [BookInline, ReviewInline]\\\")\\n    else:\\n        print(\\\"  get_inlines() method not found - needs to be implemented!\\\")\\n    \\n    # Test that get_inline_instances uses get_inlines\\n    print(\\\"\\\\nTesting get_inline_instances integration...\\\")\\n    instances_normal = author_admin.get_inline_instances(request_normal)\\n    instances_super = author_admin.get_inline_instances(request_super)\\n    \\n    print(f\\\"  Normal user inline instances: {[type(i).__name__ for i in instances_normal]}\\\")\\n    print(f\\\"  Super user inline instances: {[type(i).__name__ for i in instances_super]}\\\")\\n    \\n    if hasattr(author_admin, 'get_inlines'):\\n        print(\\\"\\\\n✓ get_inlines() hook is available!\\\")\\n    else:\\n        print(\\\"\\\\n✗ get_inlines() hook needs to be implemented\\\")\\n\\nif __name__ == '__main__':\\n    import django\\n    from django.conf import settings\\n    \\n    if not settings.configured:\\n        settings.configure(\\n            DEBUG=True,\\n            DATABASES={\\n                'default': {\\n                    'ENGINE': 'django.db.backends.sqlite3',\\n                    'NAME': ':memory:',\\n                }\\n            },\\n            INSTALLED_APPS=[\\n                'django.contrib.contenttypes',\\n                'django.contrib.auth',\\n                'django.contrib.admin',\\n            ],\\n            SECRET_KEY='test-secret-key',\\n        )\\n        django.setup()\\n    \\n    test_get_inlines_hook()\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the current implementation:\n\n1. `ModelAdmin` has an `inlines = []` attribute that is a list of inline classes\n2. The `get_inline_instances(request, obj=None)` method iterates over `self.inlines` and creates instances, doing permission checks\n\nThe PR request is to add a `get_inlines()` hook method that returns the list of inline classes to use, which can be overridden to customize inlines based on the request or model instance. Currently, to achieve this, users need to override `get_inline_instances` and duplicate the for loop logic.\n\nThe solution is to:\n1. Add a new method `get_inlines(request, obj=None)` that by default returns `self.inlines`\n2. Modify `get_inline_instances` to call `get_inlines(request, obj)` instead of directly using `self.inlines`\n\nThis way, users can simply override `get_inlines()` to conditionally return different inline classes without having to duplicate the loop and permission checking logic.\n\nLet me first create a script to reproduce and test the current behavior, then implement the change.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Er4JCkgIDhABGAIqQLTnWEwBsDaqtHS9j05qkGJ0/o553f7ZEtvEjQ+M8oQRYedLbWRSoBXiwqdZUH/GVToHTqwLLPEJmciHOZuEG38SDOfaZtd8LiQyvzde6RoM5efauuOEHAjH07sjIjDTWAzviVQsRMFwEJ5HZF29jZAV7a3bsJO0TIX5n3mKLdi9V0K8qdS3xCIts1xBtQcqowh9mgumKqAkC7lJnRBjKVtINzKqU1YvNy5tvYDQ+w62z/rcmrIZGpo0/fmh+I87fPu1+aVf1jDyW71tCnAe9Y0dpC/WHeEkFJ0gHC2pqFc9/9EPIIavPOdiRnC4Gdbimp33pqYg2XYdHzAq6YAcsDyPQWW0EzUf0e4xk0LVtXC8xqQ1I8KKWpYrIMZ/cBfsGN9UDmEZQh7Zk07cYHKwJDa84iA3Xzg8EWas/YyI7yK9yzAyVxT4ZoqNhvt7vB+L9012Gbn2leZlIFRVQTyHAs1tRenhLP8QygP86yQ96b5o3MmIP5xzvj6w2cVp1ksVNVPsiTZXD3DGLBacNgJfx5PRUGGoa/1KnDTS4Lka2zn32coHCo59enEG9bxOqJcPlk59wEsQDIra7HZuVmEx16Py6TpEjHCIV4qXOt8nIIgKcu8cb8K6bCzFptqS6jJf79nGW78VuEjD8EJvGqrL8mZ/LyA0JOUg2GytJkSfIdJR/9ERO1yoThkWpAMYVMeHMT+C3uneN3qSRn7D5pFRwMs2+hoiUSe2CZiA3yWOSJiW9DE4V6p6RYGEUMqSrYYbb6s3slQMyfZ0tF2oVUkTkFOmHKAUptNcyKokaqBvAFgsKexQysewyhteRIHkI22LpkUsHvUz9SqQuwqU6MlVdRkLwVtnF3FYzprrMqpy/hMivduewxX3HL72xkRdQtK/srCQVR/NTQCJfhfr3FwWpvbco3e1ekhwqe8KBk9m0JYjT9ux8ZwGdwNj8Jy8yE1mnKHgMPLlojB4K/RRoHC7AdQ+n6RZmgvgAj8Tz25ha4n8RqeTDmuH5JlY98LXyt6vIOZDjDzkzLl5V2hZBe9sIwUCxK4Y/d+bDaOblAyiMpdsn8/BALvdTbY1xlKfQ7InYEZI5UpIWmXwJpAIFR2CVLAC0YRnMpPhNGLybA4DTL83Br85XTaQZw1+bAiULwPLLoPI6h/HDv53TgRfaHF8VfctqmLIecm4INUwr09ZVFpmgHZCn4yd7jVA0ErLAnPitchANC3fJMWtoGcxXXySvUhIx0ugUmBj6d8OKaSdJ+sDQyvxTTeiQNSEHRaWSoBpOGruFuEAVNy9vUPjR3Z3f78gphld6OYpi+sBlMnqykLE4BvrtDDexlJmmCah5S3Y1d+wDCxGfLeVAc/2woKwqudP8VagDgQ/NVEc1nTWjslPWN97Iv6PYkoeGMgQH04q77smOIuVfA092yMyJ8iEsyvNlyCd1IxJxvQErUg22XF0L0hws6DIFv45pKjz47mTSMmWkH+0aztll2l2h7PNuQqreD/uD+Z83U1nYaTjqGOzjWupf4jCs7iZqgIzTvkUDRwSgiD/8i4/3EHJOn1tVyNrgDiFKH+I5wAubiAxkWHYhy+LmhHQksqaciIIXz+3M7iKk8cYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4713,
+    "completion_tokens": 1525,
+    "total_tokens": 6238,
+    "cost": 0.04054125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4703,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04054125,
+      "upstream_inference_prompt_cost": 0.01766625,
+      "upstream_inference_completions_cost": 0.022875
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 272,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

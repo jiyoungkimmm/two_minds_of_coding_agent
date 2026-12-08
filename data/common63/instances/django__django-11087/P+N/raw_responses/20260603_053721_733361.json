@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432641-GQartOvaAqH2Br9Tc5Lg",
+  "object": "chat.completion",
+  "created": 1780432641,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check what `can_fast_delete` does:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue! The `related_objects` method in the `Collector` class returns a queryset that fetches all fields of the related objects. However, during deletion:\n\n1. For CASCADE deletion: Django only needs the primary key to delete the objects\n2. For parent model relationships: Django needs the primary key and any foreign keys to parent models\n3. For checking if objects exist (`elif sub_objs:`): Django just needs to know if any objects exist\n\nThe issue is that when fetching related objects for deletion, Django fetches ALL fields including large text fields that may contain invalid data (like the `line` field mentioned in the PR description).\n\nThe fix should:\n1. Modify `related_objects()` to only fetch necessary fields\n2. The necessary fields are:\n   - Primary key (always needed for deletion)\n   - Foreign keys to parent models (needed if model has parent models)\n   - Potentially the foreign key field that relates back to the parent (for field updates)\n\nLet me look at what fields are actually accessed during the deletion:\n\n1. In `collect()`: \n   - `obj.__class__` - to get the model\n   - `getattr(obj, ptr.name)` - to get parent objects via OneToOne fields\n   - Comparison for deduplication in `add()`\n\n2. In `add()`:\n   - `obj` is used for comparison in the set\n\n3. In `can_fast_delete()`:\n   - Only needs the queryset, not individual object fields\n\n4. In `delete()`:\n   - `obj.pk` - to get primary keys for deletion\n   - Signals send the entire instance\n\nSo the fields needed are:\n1. Primary key (always)\n2. Foreign keys to parent models (for inheritance)\n3. The fields needed for signals (pre_delete and post_delete)\n\nBut wait - signals do send the entire instance. So if there are signal listeners, we need all fields. However, the `can_fast_delete()` method already checks for signal listeners, and if there are any, it doesn't use fast delete.\n\n\nThe flow shows that when `can_fast_delete()` returns True, objects go into `fast_deletes` without needing their fields. Otherwise, `add()` stores them for later deletion. If signal listeners exist, they receive the full instance during `delete()`. The optimization opportunity is that we could defer field fetching until we know whether signals are actually registered—if `can_fast_delete()` passes, we never need those extra fields at all.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01UpnGK447ghgFpQuaBg4ESm",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 30 \\\"def can_fast_delete\\\" /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue! The `related_objects` method in the `Collector` class returns a queryset that fetches all fields of the related objects. However, during deletion:\n\n1. For CASCADE deletion: Django only needs the primary key to delete the objects\n2. For parent model relationships: Django needs the primary key and any foreign keys to parent models\n3. For checking if objects exist (`elif sub_objs:`): Django just needs to know if any objects exist\n\nThe issue is that when fetching related objects for deletion, Django fetches ALL fields including large text fields that may contain invalid data (like the `line` field mentioned in the PR description).\n\nThe fix should:\n1. Modify `related_objects()` to only fetch necessary fields\n2. The necessary fields are:\n   - Primary key (always needed for deletion)\n   - Foreign keys to parent models (needed if model has parent models)\n   - Potentially the foreign key field that relates back to the parent (for field updates)\n\nLet me look at what fields are actually accessed during the deletion:\n\n1. In `collect()`: \n   - `obj.__class__` - to get the model\n   - `getattr(obj, ptr.name)` - to get parent objects via OneToOne fields\n   - Comparison for deduplication in `add()`\n\n2. In `add()`:\n   - `obj` is used for comparison in the set\n\n3. In `can_fast_delete()`:\n   - Only needs the queryset, not individual object fields\n\n4. In `delete()`:\n   - `obj.pk` - to get primary keys for deletion\n   - Signals send the entire instance\n\nSo the fields needed are:\n1. Primary key (always)\n2. Foreign keys to parent models (for inheritance)\n3. The fields needed for signals (pre_delete and post_delete)\n\nBut wait - signals do send the entire instance. So if there are signal listeners, we need all fields. However, the `can_fast_delete()` method already checks for signal listeners, and if there are any, it doesn't use fast delete.\n\n\nThe flow shows that when `can_fast_delete()` returns True, objects go into `fast_deletes` without needing their fields. Otherwise, `add()` stores them for later deletion. If signal listeners exist, they receive the full instance during `delete()`. The optimization opportunity is that we could defer field fetching until we know whether signals are actually registered—if `can_fast_delete()` passes, we never need those extra fields at all.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EskZCkgIDhABGAIqQMM6B0kCQyJwNhQrD6Kq24cJ6QSdsQxZ7MlFpMnWTFKaE+xS1fKGMbeFMGbwSwDxUrdh2a7z3rvs/tvP0VgQW/sSDGeD/nCn42ssNhFI3hoMr4FZxtChHy9W6qxBIjDKzQ9FHSfpkthuu6V6OPjY6MdqJPAmsbV9goIgowYzRwxa4LqQVCpDdCqAs4g/QhYqrhjKk/ux2fHx98U2yDl1hfwECz/yK4rGOWU9uy0LWtc572npGf2nToKDDV6DgOwjf6kfLQmUBOgBfmNcl0zCDVeVtxDYorpmYbdn8UujV6rO+ci3P1BRTw6zTrqu9xOkOfGvlPPUPc3/R8EcFhIQpaOBpZ/iS9LISoeuMsePDgwR6d+MlSH89VHv3FX9f+2zPWXA89HImFgCLEwQFB26bpLWoBvlDvD6VHmZ56QscR6Ai1bhF4KxBYF06DHMJptlLNbdXzADqaGZ0/5wesVVgdNshSSvMyp1VrIWYZreQdgU9foDGFLSRO8AVvoFvJL2OWRN+pR0mWjOFzRD0lWKF18X1reGJyCbANK9rK6ODABBusWOcH92AWrgo4TcFK3zfx+muV6jPrDt/uYpKfRHV8tzBONC7cJs8pXAQowtga+E0rJIMLb2NKzVGL+rCCgygNjADrj15Wy0IzaiJtduIPL+e6+yEAC7olaaCshL7AU3zuiVhref9Y2rrtfboIWoXoXVmwl+ySMJy1CA54qqMINyNlCSy7CXcMnNBWs4WfweU9nrKaRJHpwyXJ0kDcqTN8elXu5pLw2kz0nRtX7f9ZSFMn9K3PMVng4X6dzIyVGm3ivIHNCEstLgBBiV4DS1Z/Pkx8Q+Rh0xXOBPailOO6Pgki7tJ2CGTDvvBmANg2oqTLHNXCRibQSnc0XFbibl8qwA0/zbIrUuaAt02EBRHAa5B1kEx/rXNvXu3lRcpRbZDPgk0eZ8cHHmc2ptP2hOGBUyukSR1q72Ct7F2vzI6leBbjGvK2n4lbJbPOIulDtoerSy1hLtzizCpNwO528+4xUPlX1Yxkd2p4jtGod+qhVADXsEszq+ah4trJAT8MBV62lNvkxNGD9YH/FfP5tp0nhKX+iBwVM8tPIv6I5DWBxQFkhG4VxcPSvbcVvllXmATjKmUVOYSyyvqXoJuSBSkG87mhAcz7/QjS/aQxiMM+/9Nx6BBs7ONHPaznYMAa59FyL8NutdJC2zE8Znq+r9Zi4iK3NsPKhcLJSff4sicgEbV323Vmw5eJhlsqoXB6OrG2I3hiZnoXEtb1SiqT4U9zDugM6d7NHz6+A/cqHmuUm1sGHRa5tjmu4KdhQoS839yh3uff04Pt7tkzhOdaBXj8LKTeSbeW4O5xTY0QB9sULchouCFY95x64JxQAUJ4C3kR5MGgucK26JNQ0d5bVyMM3W5uuD2Nrh5UOzU/sTgFXLg34DG8o0xlBBewMdXesi5eycEpQ3a2YFgICaLefIJ0BOoAPlwLv6LwYMO4iQ2os4IhKMx4EK7Icp4MqrcvS4BNogNPBBR6CiNkMYIh1DPX/dDu6MO+zYoMIam10/vYD4W8oVoKf7eIFpq6A8uSs3MIKuQgPvNbTP6zvbDLwQuvDgThxXQCCJSdEJ6PzD9yEUKS7mEfbLg6EfOpOLtMO5K5b/gSx+lvB/2N8DpUq5xIMWlw/tGIhMhIk2NnGqjAFZA8EHsDPWKsZJ/IlM0EfaanU+FeHblXOo9t1RWNgNKhrOYiVhPYDnTOWh3SejuuB4ouVY/VGn8uwEeq8o9ezyhJ3flZv1MNo2QR1jWgE+hoLsqtlCzAnOGCpGsJTH5XmaOTra1UMjhiIUBsoeOvWDrF9WEmh1Gx4bAUjd8N+1lmLKF1nkvwZFLOu/Dm8QzVJpdldV8UaGS8Kzo8OO+rWPRtFMo1TnQATKcZ/Df2WYw4tvbLXrAtlB0GPjeU1dQfs1/oXkhefSdxGrgCHw+GsID14rK1MeML4qZuSJWzMj+1AViGdFmMMwFNPOSXS2gMBNzKCD09llEuRFQppMIS5DZZSsvMvp5pQc/WdDaeDVTPwTzX0ZWPiyVNLmhLXi3GJEevrf/0Y/mWx/ekFwXhKhrK70S6lgcwI/77roNhXI2ahE55rLexOWZ0D3gD5JN7cnMvV/P4Z4IKBVQd67DYzPxrtcETh4k1H8DFE/DhFAT9Cq0rJS9lRFahRM0xsZKV9COUtlHdJbHM3skHdaFFaRsm2W8/CSF3tpGzcpJWpDTdRVzPjTiZo4LW+KUPj570ngQn1vNuqYitbDiTtYn0bDi3sO6nRu1r3kqQFq6jEDbswAUclunzYK+ybooetGhnTTO3VpRBUCTHnu8DepUxbX/cH3/BUCpB6RGaQTZGC3flaq72vPAHwsGQJsf5Zn4wGz0ACvVEMeNBx1VWSfRh1McVJteWQET5MF52hlelbIVLEeOL5pgWMNU0TuVTQk0pOfivggEzkwKg/htIHDCbe9LU4xUl8/uVEMyrlkMh2Uz89brUHXBkIUAeTkMEhf1qnB44U78ySIMqr4c4NsfJ+6RNxf+fXRiIi0/A2hnDNFaSTNGtitITQntcZDJbqbugWn0AmQV08tvkuyALEOGBNDsB9930CY73n5w/9Mq6X6aIacnvZCAbI8FCnQ7g5urIkCYpebZmITCZiZHaRxXDfXNV80wMR7p6G/pfErJCepHDoAFChMmkR4b9D6TRErcPnb6pN75oq/6bCmjknBInbVLmwE4uEUqFALIiFJYivoCWV3G9fsz1G5Lm7lfGs8LkP+/tu/QpPf3cc7lqwVWcmk/tOl5RjqSKOL24Rqk89g7mHLSBeHdQgVd39u8FqmWcCFF7vcleC0brC3scvjyGdEPBanR2Ix2qp8NkAulCIWRrkAeMCHl8c+252MMVAZ3s2Yjqzm5mq5zyugg/DaFy/5z2bkl02hVcB/sE7kofkgy5Lk5QCqH41QH7bq0enTVLDqY69R1IH95sY28/E3dGfeo8+2g8r9t191D+j3Pg3e/ka0CHnp7W91AtyQkaFg1NNiw6DOR8vI855ZnqoFgbviBPHLVOhqN8itNPIxlKlhjG7iThJxXNBqGXtNs2Y48YjRUCuwuKvU5YsnDs6yWChvpfplPABynkLfNaiJ3oEc634aBpiZ705mliD46rIiZH2ipT0m04rCj6bpXuBEOa/PUR8SpWvygUTMJSYtlVTjvnFtLcMjnivJj09cuvJJ7tFfOxLhzO2Soh+ViMFdrhYeoYsCRQalN8og3eivQG5STICJBRCXAeInzB2SKpFEKMagiOBd9btHML42vwqG3R5EQFrndogXgdXeihj9LYZk/eemqGXjhx7RErHuVZ0KW7K4OCJKDtZ5/K8YeteGSMhRFYiIezE0E9HUI1x9dsEa1MrC2WZ8n7x0HzyGVLdaVKM0g1Dw6CyX47dKYltAyr6nCrN4NJvBNArRagIWbNvPdbt5w1A3kJS7dEXHDc2Fh1G7IOx8O6F9z4V6oYIKo8+cLfDFSlqVVlJXcgGP8tUw+VGLvHFCEAcm/P7wT+FmoQTxWnUchlHcOmtE4Cd0SCVFZc3eqmtolb4JisWmrWeQtXEz5jhhZF4PqaznID+WDn+gMTezhvmJpUmOyXlqhFExpwWoCBaA+4fY0Nc08JuSxyx4R4nZRBhNRkMt7U5tBKQE2o3ppiK0iIxjtpwdHMv0l0SITzx7QIWJQ8PEnWK6r4rPHvIZk80KFKS6N8c7PFmtxoLccYszo84EkX/uyfX2+H3lJvFetzv7WSqe/ynfzEdxDep9GJnBT/a2e5th+oD84v+QznJXp65O4fq/pf5Z2/8uDeOopsmoHonpbO8Fwk/10lmdUcETEJTCTXTs9o+PBwAhh983La0nIgTbc5dAIRBTlmgw5QfWKPAxYhu/h24eDGzvAXZ5wDWosm0bdFVNr37ebEJZI74Ol7gahwF8B7RcFfz6d6ar75pK8+5sr8TdowWQWJj5iIVWrFVD3e4MSHeTk7BGFs7BCXtL6QVoDLoPZYYhV3GQoLBcpmVmhwBxf0moHKKghNWVA8nDsBi47PUQ3wGEp6l5+0DZ2sJv2u2PPyU66R3VcEv4PemC3wi3ppzE2DlhhN26ifErbJlp5JlZfWEfuJ9m75LyW0y03oGDPPH9f0VnUsTi13hEz7PrVtJbFR2dATlsH4jEneNOXboSRE/AlgT8EaVlQw7/Ue4g85U2dsK5QTARS8gLDtB6cjo1EP/6P7RX7w5/rJgCPnSVxKKoRlEYVe391JGhLZ0RgHzwYrqAWuZBm2cVmlgwwFIK1Mvn9GAuAXXYg6M5eF0nGN9aJ9XB1Sj9vg+CpaerNtrkNZIYdXj+y3u1GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17256,
+    "completion_tokens": 890,
+    "total_tokens": 18146,
+    "cost": 0.0780525,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17246,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0780525,
+      "upstream_inference_prompt_cost": 0.0647025,
+      "upstream_inference_completions_cost": 0.01335
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 611,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

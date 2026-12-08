@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433894-wCy2Jv8vZ2pqYnKSS1Kk",
+  "object": "chat.completion",
+  "created": 1780433894,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me continue checking the test output and then create the final patch:",
+        "refusal": null,
+        "reasoning": "The test seems to have been cut off. Let me continue to view the rest of the output and make sure everything works. However, it seems like the thread-local test is working correctly. Let me verify my changes are complete and create the final patch.\n\nLet me review what I've done:\n\n1. Modified `get_resolver` in `/testbed/django/urls/resolvers.py` to:\n   - Create a wrapper function that resolves `None` to `settings.ROOT_URLCONF` before calling the cached version\n   - Create an internal `_get_resolver` function that is the actual cached function\n   - This ensures that both `get_resolver(None)` and `get_resolver(settings.ROOT_URLCONF)` use the same cache key\n\n2. Updated `/testbed/django/urls/base.py` to:\n   - Import `_get_resolver` in addition to `get_resolver`\n   - Update `clear_url_caches()` to call `_get_resolver.cache_clear()` instead of `get_resolver.cache_clear()`\n\nThe changes are minimal and focused on fixing the issue described in the PR. Let me create the final patch now.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016uZYvQ9r8Bq3ErDw7MXC7K",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"python /testbed/test_threadlocal.py 2>&1\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test seems to have been cut off. Let me continue to view the rest of the output and make sure everything works. However, it seems like the thread-local test is working correctly. Let me verify my changes are complete and create the final patch.\n\nLet me review what I've done:\n\n1. Modified `get_resolver` in `/testbed/django/urls/resolvers.py` to:\n   - Create a wrapper function that resolves `None` to `settings.ROOT_URLCONF` before calling the cached version\n   - Create an internal `_get_resolver` function that is the actual cached function\n   - This ensures that both `get_resolver(None)` and `get_resolver(settings.ROOT_URLCONF)` use the same cache key\n\n2. Updated `/testbed/django/urls/base.py` to:\n   - Import `_get_resolver` in addition to `get_resolver`\n   - Update `clear_url_caches()` to call `_get_resolver.cache_clear()` instead of `get_resolver.cache_clear()`\n\nThe changes are minimal and focused on fixing the issue described in the PR. Let me create the final patch now.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoYJCkgIDhABGAIqQPrQzHV+92WuH7+WSdKqdAamUYXdAfnKFOBF/Vc/wZ3YKKNd2y6bmeLdf2DWC0NEXvV5U8euXoMMKzITmmshOtISDLN98Y7aleKqkPtezxoM8i/aLNVB9FT4M2Q6IjBNUK9ACU4JMC23oMJkr/ZhFaYSZxYFKFfN2wZsj4L4EWgjSvgqX28MYTLk/060Aogq6wd8NRa2Xt4zrqtcFpSq3sEZn9Iw484sTTg1tIg0kvb7XzywpvDdOslz7gQGLtBEJXPPhyhFT8ieoLxEQwi2AE0FUvMcwRB3zw0l88/lCeQC1FPPKX+IsAG7p4tmt6eUgOgAUraldkAM+d2bIsB+IGti+tcm4BTqudt115w4eGFOzh2rHKPgoWmBzexcO5y+TGLfXjctdqNcMh1hLVCwO1OtLcPdNHnKAru4vk2x4Yls1EC8fMeIwvqo3b+Sit5MdiJnX34qW0wkOutsNULe0EzHUnIsoSnjSEHkMSLagrEADK1LiEP5ygp7WTbX2yE1Adn9V3iND33poeP68bv7FsVDPSJMRwWMCid3xTmX3yCYb2JymN12U01yEbHCaXtABRizKaXxLbY7Cp9tEVsxypVPoj/+HNcfv+OERGbnkGglsJ4m/vzXNWWkbhoZemwOvewYcKZ9s3cTlVJqWupGeuZn3OVCtxzASUP4cIhyEb+yFdtdo0pWVl3hQiTG/1l3K1UVvXkHtQBVqhzdZpplaLAAx8OO7bmcQrSbTVwHeZQrzE7fSuAdwzaKrWsAeTYPTqooftFAinYQBTNG0UkRGg20ZChtA8s3O2yD7LMMw2tbsBotl/ycmF6V03SC6NQnYXtQsrfe4fcy2zjvBMEj13bSgNDE329fqfh2QHTR+fGQqxcGBYUGzsLCGVxcd4owHZQ5f6ZYOtOf5GFtEIBfE8hOmdNZ48eTPyhxp9Z4W4LU5/ElseQBqLbEwHZzFCqdTYCS3lFqvgPqlQV4G6pWT+V2eekzI37ReJdC0dHYQu/YOJjtxAXAQk2KEhXpe6rOrvDVmWgGY2X7dTeTrbFcJsPr2zF7a7IWsNFA6ZCZMqgdVKR+9slr52FssOFPgv0H49YUBSbOV6mvA5nxaPClsbB9JQBb8I/aimH3owgFPdq1j0suEvp6ubVzlGqgWTIW1AAqSP2cCzDAQAJBMk13JwsyCwGum35jMAIRP6BkD6/w1tAMIimQiJpA8qG43H54FtzrJ4KuuKC/htTceStJfhqgWVN8kheSbXBFhqpc/f9Sd4M4WuvBBNRzZllxYFnIWGQiVuLUw1HtluiUmdDkmai7p8W1GXlHifw5kkBvoxa/3SkcyH0CAm784iZZh5LDePwdEZ0pULGp7GJfRsNOMh2DeXP1H+E0cvr/8U2tZxBiE/qu4Cc6Kl/uTvs1OEKYxkJxbjJmnrybBox41Js+HgY8A0zcB2oL41Aayhh1vpsqAZvLp9RfO4sDsesZliGjOBdea6EUvDbTwpL/NlNYvrScM9bECKZ1bBadqybrzYQm3Uw3qbDIJ6waxtrsGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19544,
+    "completion_tokens": 355,
+    "total_tokens": 19899,
+    "cost": 0.0786075,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19534,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0786075,
+      "upstream_inference_prompt_cost": 0.0732825,
+      "upstream_inference_completions_cost": 0.005325
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 258,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

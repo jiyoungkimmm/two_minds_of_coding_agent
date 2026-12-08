@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430588-NUu5LyZp3YKM4K7v8dys",
+  "object": "chat.completion",
+  "created": 1780430588,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check how other writers handle this properly:",
+        "refusal": null,
+        "reasoning": "Now I see the issue clearly. In the HTML writer's `write` method:\n\n1. It calls `self.data._set_fill_values(cols)` but **never calls** `self.data._set_col_formats()`\n2. Then it directly uses `col.info.iter_str_vals()` to get string values\n3. Other writers use `self.data.str_vals()` which internally calls both `_set_fill_values()` AND `_set_col_formats()` before getting string values.\n\nThe fix should be to add a call to `self.data._set_col_formats()` after setting fill values, just like in the base class's `str_vals()` method.\n\nLet me verify this by looking at how the other writers handle this:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01B6jm6XTxpmGWo4ms8HhC1i",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 30 \\\"def write\\\" /testbed/astropy/io/ascii/basic.py | head -40\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I see the issue clearly. In the HTML writer's `write` method:\n\n1. It calls `self.data._set_fill_values(cols)` but **never calls** `self.data._set_col_formats()`\n2. Then it directly uses `col.info.iter_str_vals()` to get string values\n3. Other writers use `self.data.str_vals()` which internally calls both `_set_fill_values()` AND `_set_col_formats()` before getting string values.\n\nThe fix should be to add a call to `self.data._set_col_formats()` after setting fill values, just like in the base class's `str_vals()` method.\n\nLet me verify this by looking at how the other writers handle this:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev4FCkgIDhABGAIqQA2oExLDbX4/XZkq1IqMZrok/2j7s/xLMnBHHUP4cpLe/5JKk2VO68jnXLFzgjvnhAVeX9jTcVPxyCL1a4lP27ISDIyB7idSiG45hIqWthoMnIsUMgwpp8iShJbbIjC7mW8Wb8khe3MhU9pJj7EKHanBzzPp3z8OlZSvEfNMKUPmGJtqEyt6pQp4EZrzXPgq4wTV9PN8E3dXkkoasmr8jDH4c0c2LHpSnG2YbvHtwV++DN7uJKZ30YUr3YyGCKv2a62BgMlnrF814+s0V8e5aP7NveIKx1Prdlg+me6Rpu1s905f+Dzi8iu9RACvpARDTwqEKseiQc+nifqCRfjNcpPSEQE0b60rhrpAx9JtSWi5Elo+mkDbNg4q7kZ88DmlyQqB4OQXXilFVTUT7/BuqHC6BLC/YwyXemjsNSaUVTQhOYE2bVKlPYxCerTvVKvATR6BfPOIpBokdc/Qxvi3gp4C6enNEf+K3orL0yQf3e+ObmOJItD2Ht020G2/JuHJ8Hc67wVPy0t1fOGYdTrR8gBfs26Y3VHvyQh9qO3qNK96CiBMABCKvehun6ZQv7kl6VOE6MpaRBOkpGGhT4zwd/AV03IFl8a+42CRqeOLdd/tn9emXWP7ZLJRZ6Ltgb3RJgwRYtAj7Q4ilvh5D6mrFnjwk+ZKMi/BjDM671nOe07dgkeYEnLJm70nRLAWEeL4J3RoqPScJagNibH+tx5d9mih9L6MU8xFs7nH11/Lp3Hhq29jxu7QPQPNt0jQavp3nJ3xuOgJFo3QiLTMQR7iPyu4z0wQrrfWnmrzcFIK2hLIejLsC1pE1owF10X+Lbpng/VNEBH4wlDvf+3atjb7WJojkBRLuav8VLKPSy39O+wFsK+EECGZpT12GtzF/jypbGg1Ks7a9fTZqAWoPA128NU43rF0qD61pt8fqF07eqZZl0AcXow4+b6NwUWf/Vo3pgauyYoZ1LzlcZtdjE8Rv/ZtsJh91XFF/FbQJo8piFRYY2cnvRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20420,
+    "completion_tokens": 274,
+    "total_tokens": 20694,
+    "cost": 0.0806775,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20410,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0806775,
+      "upstream_inference_prompt_cost": 0.0765675,
+      "upstream_inference_completions_cost": 0.00411
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 156,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780435767-lCPik1M2Og01Bxh3qd6f",
+  "object": "chat.completion",
+  "created": 1780435767,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. Let me look at the specific line in CheckboxInput that modifies the attrs dict:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue. Looking at the code:\n\n1. In `SplitArrayWidget.get_context()` (line 116-136 in array.py), there's a loop that creates subwidgets:\n   ```python\n   context['widget']['subwidgets'] = []\n   final_attrs = self.build_attrs(attrs)\n   id_ = final_attrs.get('id')\n   for i in range(max(len(value), self.size)):\n       try:\n           widget_value = value[i]\n       except IndexError:\n           widget_value = None\n       if id_:\n           final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}\n       context['widget']['subwidgets'].append(\n           self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']\n       )\n   ```\n\n2. The problem is that `final_attrs` is reused in the loop. In the first loop iteration, it's built from the passed `attrs`. Then, in each iteration, the `id` is updated. But the same `final_attrs` dict is passed to each call of `self.widget.get_context()`.\n\n3. In `CheckboxInput.get_context()` (from widgets.py):\n   ```python\n   def get_context(self, name, value, attrs):\n       if self.check_test(value):\n           if attrs is None:\n               attrs = {}\n           attrs['checked'] = True\n   ```\n   \n   When `value` is True, this code modifies the `attrs` dict directly by adding `attrs['checked'] = True`.\n\n4. Since `final_attrs` is the same dict being passed in each iteration, once a True value is encountered, `final_attrs['checked'] = True` is set. This persists for all subsequent iterations, causing all subsequent checkboxes to be checked regardless of their values.\n   \nThe solution is to pass a fresh copy of the attributes dict to each subwidget instead of reusing the same one. I should verify this with a test case first, then apply the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01PF3DxriDEkQLSYWEMCA8BM",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 10 \\\"def get_context\\\" /testbed/django/forms/widgets.py | grep -A 10 \\\"class CheckboxInput\\\" \"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01LDxKF1dMs4hK3weJPRWLXe",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '520,540p' /testbed/django/forms/widgets.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue. Looking at the code:\n\n1. In `SplitArrayWidget.get_context()` (line 116-136 in array.py), there's a loop that creates subwidgets:\n   ```python\n   context['widget']['subwidgets'] = []\n   final_attrs = self.build_attrs(attrs)\n   id_ = final_attrs.get('id')\n   for i in range(max(len(value), self.size)):\n       try:\n           widget_value = value[i]\n       except IndexError:\n           widget_value = None\n       if id_:\n           final_attrs = {**final_attrs, 'id': '%s_%s' % (id_, i)}\n       context['widget']['subwidgets'].append(\n           self.widget.get_context(name + '_%s' % i, widget_value, final_attrs)['widget']\n       )\n   ```\n\n2. The problem is that `final_attrs` is reused in the loop. In the first loop iteration, it's built from the passed `attrs`. Then, in each iteration, the `id` is updated. But the same `final_attrs` dict is passed to each call of `self.widget.get_context()`.\n\n3. In `CheckboxInput.get_context()` (from widgets.py):\n   ```python\n   def get_context(self, name, value, attrs):\n       if self.check_test(value):\n           if attrs is None:\n               attrs = {}\n           attrs['checked'] = True\n   ```\n   \n   When `value` is True, this code modifies the `attrs` dict directly by adding `attrs['checked'] = True`.\n\n4. Since `final_attrs` is the same dict being passed in each iteration, once a True value is encountered, `final_attrs['checked'] = True` is set. This persists for all subsequent iterations, causing all subsequent checkboxes to be checked regardless of their values.\n   \nThe solution is to pass a fresh copy of the attributes dict to each subwidget instead of reusing the same one. I should verify this with a test case first, then apply the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5818,
+    "completion_tokens": 686,
+    "total_tokens": 6504,
+    "cost": 0.0321,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5808,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0321,
+      "upstream_inference_prompt_cost": 0.02181,
+      "upstream_inference_completions_cost": 0.01029
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 458,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

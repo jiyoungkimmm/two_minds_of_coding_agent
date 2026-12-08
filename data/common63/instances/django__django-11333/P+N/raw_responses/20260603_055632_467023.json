@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433792-qnj0mVU17FUUh3cJk6I5",
+  "object": "chat.completion",
+  "created": 1780433792,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me create a simpler reproduction script that doesn't require full Django setup:",
+        "refusal": null,
+        "reasoning": "I need to install pytz. But let me make a simpler test that doesn't require full Django setup.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_015eJXhJ8oKRD5pUKZF6SetP",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/simple_test.py << 'EOF'\\n\\\"\\\"\\\"\\nSimple script to test the URLResolver caching fix without full Django setup.\\n\\\"\\\"\\\"\\nimport sys\\nimport os\\n\\n# Make sure we're using the modified code\\nsys.path.insert(0, '/testbed')\\n\\n# Mock the minimum needed for testing\\nclass MockSettings:\\n    ROOT_URLCONF = 'test_urls'\\n\\n# Inject mock settings into resolvers module\\nimport django.urls.resolvers as resolvers\\nimport django.conf\\ndjango.conf.settings = MockSettings()\\n\\n# Import the functions we want to test\\nfrom django.urls.resolvers import get_resolver, _get_resolver\\n\\nprint(\\\"=\\\" * 60)\\nprint(\\\"Testing URLResolver caching fix\\\")\\nprint(\\\"=\\\" * 60)\\n\\n# Clear the cache to start fresh\\n_get_resolver.cache_clear()\\n\\nprint(f\\\"\\\\nInitial cache state: {_get_resolver.cache_info()}\\\")\\n\\n# Call get_resolver with None (simulating import-time behavior)\\nprint(f\\\"\\\\n1. Calling get_resolver(None)\\\")\\nresolver1 = get_resolver(None)\\nprint(f\\\"   Resolver ID: {id(resolver1)}\\\")\\nprint(f\\\"   Cache info: {_get_resolver.cache_info()}\\\")\\n\\n# Call get_resolver with the actual ROOT_URLCONF value (simulating request-time behavior)\\nprint(f\\\"\\\\n2. Calling get_resolver('test_urls')\\\")\\nresolver2 = get_resolver('test_urls')\\nprint(f\\\"   Resolver ID: {id(resolver2)}\\\")\\nprint(f\\\"   Cache info: {_get_resolver.cache_info()}\\\")\\n\\n# Check if they're the same object\\nprint(f\\\"\\\\n3. Analysis:\\\")\\nprint(f\\\"   Are resolvers the same object? {resolver1 is resolver2}\\\")\\nprint(f\\\"   Cache hits: {_get_resolver.cache_info().hits}\\\")\\nprint(f\\\"   Cache misses: {_get_resolver.cache_info().misses}\\\")\\n\\nif resolver1 is resolver2:\\n    print(\\\"\\\\n   ✓ SUCCESS: The same URLResolver instance is being reused!\\\")\\n    print(\\\"   Both None and ROOT_URLCONF map to the same cached instance.\\\")\\n    sys.exit(0)\\nelse:\\n    print(\\\"\\\\n   ❌ FAILURE: Two different URLResolver instances were created!\\\")\\n    print(\\\"   The fix did not work as expected.\\\")\\n    sys.exit(1)\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nEOF\\npython /testbed/simple_test.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to install pytz. But let me make a simpler test that doesn't require full Django setup.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EogCCkgIDhABGAIqQDdHdXBjsvAkKFwPaHJjoVYqSHV1JX7xnFTA/0EzuDuY0zfM4CK8g6r/197BKxyTkXXFU1BLeoc02Fq1pIYlo5wSDMV/Kr1ySRsp0l0xIRoMOS5PdCiRKGL0QEHFIjAOcxRbmI/8Oji7pTxPTaMC201ekFAq2eQNgP4UTU7wE91EF9JcheYKL9BlYsML8wkqbsCTXAbs+CJDXesaHhch8So4YuRV7OdiBTumKqWTjAY18tA01BCen0M+1SfYW0R/Encb7tAzOVXnDeQ4woEbi4RXXb2zGQudm7lwQPTye5JtN7ASsgk2kv4Vng+274PxdhBgTh1Pu92nHGkrmoJoGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9173,
+    "completion_tokens": 704,
+    "total_tokens": 9877,
+    "cost": 0.04495125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9163,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04495125,
+      "upstream_inference_prompt_cost": 0.03439125,
+      "upstream_inference_completions_cost": 0.01056
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 24,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

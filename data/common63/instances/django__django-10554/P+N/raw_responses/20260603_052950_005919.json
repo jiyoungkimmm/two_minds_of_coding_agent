@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432190-em1Rjx7ya0QKcblPNMZF",
+  "object": "chat.completion",
+  "created": 1780432190,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check how `combined_queries` is defined and used:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue clearly! In the `clone()` method at line 292, there's a shallow copy of `__dict__`:\n\n```python\nobj.__dict__ = self.__dict__.copy()\n```\n\nThis means that attributes like `combined_queries`, which is a tuple containing Query objects, are copied as references. When we call `_combinator_query` to create a combined query:\n\n```python\ndef _combinator_query(self, combinator, *other_qs, all=False):\n    # Clone the query to inherit the select list and everything\n    clone = self._chain()\n    # Clear limits and ordering so they can be reapplied\n    clone.query.clear_ordering(True)\n    clone.query.clear_limits()\n    clone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n    clone.query.combinator = combinator\n    clone.query.combinator_all = all\n    return clone\n```\n\nThe `combined_queries` tuple contains the original Query objects, not clones! This is the root cause.\n\nWhen we later create a derived queryset (`derived = qs.order_by().values_list('pk', flat=True)`), the new query object (`derived.query`) is a clone, but it shares the same `combined_queries` tuple with the same Query objects.\n\nThen, when the SQL compiler executes `derived`, it calls `set_values()` on the shared Query objects in `combined_queries`, mutating them, as seen in this code from the error description:\n\n```python\nfor compiler in compilers:\n    try:\n        # If the columns list is limited, then all combined queries\n        # must have the same columns list. Set the selects defined on\n        # the query on all combined queries, if not already set.\n        if not compiler.query.values_select and self.query.values_select:\n            compiler.query.set_values(self.query.values_select)\n\n\n```\n\nThe solution requires modifying `clone()` to deep copy `combined_queries` when present, ensuring each cloned query has its own independent set of combined Query objects rather than sharing references to the originals.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CsGdVAiE9mAj3Gr8KCeSCY",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && grep -n \\\"combined_queries\\\" django/db/models/sql/query.py | head -20\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue clearly! In the `clone()` method at line 292, there's a shallow copy of `__dict__`:\n\n```python\nobj.__dict__ = self.__dict__.copy()\n```\n\nThis means that attributes like `combined_queries`, which is a tuple containing Query objects, are copied as references. When we call `_combinator_query` to create a combined query:\n\n```python\ndef _combinator_query(self, combinator, *other_qs, all=False):\n    # Clone the query to inherit the select list and everything\n    clone = self._chain()\n    # Clear limits and ordering so they can be reapplied\n    clone.query.clear_ordering(True)\n    clone.query.clear_limits()\n    clone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n    clone.query.combinator = combinator\n    clone.query.combinator_all = all\n    return clone\n```\n\nThe `combined_queries` tuple contains the original Query objects, not clones! This is the root cause.\n\nWhen we later create a derived queryset (`derived = qs.order_by().values_list('pk', flat=True)`), the new query object (`derived.query`) is a clone, but it shares the same `combined_queries` tuple with the same Query objects.\n\nThen, when the SQL compiler executes `derived`, it calls `set_values()` on the shared Query objects in `combined_queries`, mutating them, as seen in this code from the error description:\n\n```python\nfor compiler in compilers:\n    try:\n        # If the columns list is limited, then all combined queries\n        # must have the same columns list. Set the selects defined on\n        # the query on all combined queries, if not already set.\n        if not compiler.query.values_select and self.query.values_select:\n            compiler.query.set_values(self.query.values_select)\n\n\n```\n\nThe solution requires modifying `clone()` to deep copy `combined_queries` when present, ensuring each cloned query has its own independent set of combined Query objects rather than sharing references to the originals.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20463,
+    "completion_tokens": 602,
+    "total_tokens": 21065,
+    "cost": 0.08575875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20453,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08575875,
+      "upstream_inference_prompt_cost": 0.07672875,
+      "upstream_inference_completions_cost": 0.00903
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 516,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

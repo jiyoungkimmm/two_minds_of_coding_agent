@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432202-eLnFKW7CeCDFaDHxV7v4",
+  "object": "chat.completion",
+  "created": 1780432202,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue! When a query is cloned, the `combined_queries` tuple contains references to the original query objects, which get mutated when the derived queryset is executed. Let me look at the entire `_combinator_query` method and the clone method:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue! When `_combinator_query` is called in `django/db/models/query.py`, the line:\n\n```python\nclone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n```\n\nThis directly stores references to the original query objects in `combined_queries`. When a queryset is cloned (like `qs.order_by().values_list('pk', flat=True)`), the clone method makes a shallow copy of the query dictionary, but `combined_queries` is just a tuple of references to the same query objects.\n\nWhen the SQL compiler executes `get_combinator_sql`, it calls `compiler.query.set_values(self.query.values_select)` on the combined queries. This mutates the shared query objects, which affects the original queryset as well.\n\nThe fix is to clone the combined queries when cloning a query object. Let me check where this should be done in the clone method.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01A9Q36A4ir8DaRa6b329n6A",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && sed -n '860,870p' django/db/models/query.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue! When `_combinator_query` is called in `django/db/models/query.py`, the line:\n\n```python\nclone.query.combined_queries = (self.query,) + tuple(qs.query for qs in other_qs)\n```\n\nThis directly stores references to the original query objects in `combined_queries`. When a queryset is cloned (like `qs.order_by().values_list('pk', flat=True)`), the clone method makes a shallow copy of the query dictionary, but `combined_queries` is just a tuple of references to the same query objects.\n\nWhen the SQL compiler executes `get_combinator_sql`, it calls `compiler.query.set_values(self.query.values_select)` on the combined queries. This mutates the shared query objects, which affects the original queryset as well.\n\nThe fix is to clone the combined queries when cloning a query object. Let me check where this should be done in the clone method.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eo0ICkgIDhABGAIqQLvNTNOGRF9+v0Okmw90rqPLJjwveE5FfroS14m9Oo3Yzdbo6gwSEA+ilLhO2yp94ym8DssT3S3BT4h1T61cMRISDEQS3fVGdBktnX08ExoMtyWRJVfdBxv+3rkbIjDL1+g6APNIEo69gYlvt+zzn5cBZgczE0YP67H+XWcRBdOAdSV6jk4w245tYBbGgKQq8gaf1migqgkJwSCIdTsnPq+swhY8hwj5Le1A28GDbRWfeEokJgPLQxXa8dYHOVDbqIIs4ogDS+aqxULH92EP7p8JAP6Vp04Vx+StH+wgZP4z9/0U+wtivQ+unPn4Pvd71mUzr2EC2USdKrcupp7w0nR+QtlR/AoQXZ19C0LRy842Ax36SMY5wpGUCW2bw6JIfEfjwbdoGpdPrJnICbXVG143NAFdB9dOpgUiaDRuIUi0FnGJkScVUzNAc/VrM6PBNfkX3RZ8e8bI4BNCQWtm0jePdpTbn5qG1TqE+g0TfkyTmFa4JziDW2U0+0CPKcx0xo/SIIupzIPwnq1tb59xF1DvhwqApX6Mu0623+pKN/QUjGFlzpxD/XnmIAN48YodzhoXZVcFzdivc7FJKkbz1qvMhMkO24rGJ2yOEoor0RBiVlGN4+bQ3Y2srmDz/qzaXRw8q/n2doHgMIxVvfDtkB9J7Z2CTA2NsgImshVS+zPIS2FEsl1rP2NqLuXdS1tMiGPpbKZ+7Pf7FP3NQt6g6Fnj/ha47JpUyXUzMMrkgKTJmJaBEsAvK4be695lHlfIzy7dnH+22IiFqKoXIygB9GTnv3xg8beHs/YvxIDUufl1QL9yBVqDuIsoF98TEgtqB/SqkcDFNiIrwJWpkxhAbxcW9NkSND5tP+UaiSm6WNFm6QMQjf/sqSqojV0L1gutiso/xSFkk61hjeWNuzd0JxT/1Gm0GkvubzWWSGGDz0vfK1MnQUfH+/jD8Aw+ugVM8rU04vHz8pAJfE0P1pGtP2yN+cNAQh6gNDs6B7j9dK84MJ8X0yTVzMy/wpyTTxpPJVKip+7R7M9wSzMj+PNEhHgo3bLeV6Y0NhBuSBNUtB0i6eRTe7BSIHb85LKGkgcbka/qKCifYEJ3mjZclRLE9gWs7iI09LaYUso4g3UEzC9CA8FYcPbvzAmmLFgjj/hsqMNA5ti9nI/Kyg3k9xdkjh5CMhsa+I89HVwwe397bzOmkOJ3AY9Sll+BExMbqussrl1c1xnFMf/4qIEKMH2VQCslfaOdtA5JuaU4ePUd40Kdzf33LQfcVT0ZbzzC2T/87JXJnehHE1M31uV0CG+4Ks6tCKOucVpujk+9M0yiPW87atdOqoH6fPSqKCZXDbL/FXvSSBI9akKMFd2rsOzMIoDzY/sYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20553,
+    "completion_tokens": 368,
+    "total_tokens": 20921,
+    "cost": 0.08258625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20543,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08258625,
+      "upstream_inference_prompt_cost": 0.07706625,
+      "upstream_inference_completions_cost": 0.00552
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 224,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

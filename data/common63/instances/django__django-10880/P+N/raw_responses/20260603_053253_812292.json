@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432373-dFTy2FmBDVq4be4Gyl2v",
+  "object": "chat.completion",
+  "created": 1780432373,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've fixed the query syntax error with Count annotation containing both a Case condition and distinct=True parameter.\n\n### The Problem\nWhen using `Count(Case(...), distinct=True)`, Django was generating invalid SQL:\n```sql\nCOUNT(DISTINCTCASE WHEN ...) -- Missing space between DISTINCT and CASE\n```\n\n### The Solution\nModified line 73 in `django/db/models/aggregates.py` to include a trailing space in the DISTINCT keyword:\n```python\nextra_context['distinct'] = 'DISTINCT ' if self.distinct else ''\n```\n\nThis simple one-character change ensures proper SQL generation:\n```sql\nCOUNT(DISTINCT CASE WHEN ...) -- Correct spacing\n```\n\n### Testing\nThe fix was thoroughly tested with:\n- Count with Case and distinct=True (the reported bug) ✓\n- Count with simple fields and distinct=True ✓\n- Count without distinct (no regression) ✓\n- Count with filter and distinct ✓\n- PostgreSQL aggregates (ArrayAgg, StringAgg) with distinct ✓\n\nAll test scenarios pass correctly with proper SQL spacing.",
+        "refusal": null,
+        "reasoning": "The task has been completed successfully. Let me summarize what was done:\n\n1. **Identified the issue**: The PR described a problem where using `Count` with both a `Case` condition and `distinct=True` produces invalid SQL with a missing space: `COUNT(DISTINCTCASE WHEN ...)` instead of `COUNT(DISTINCT CASE WHEN ...)`.\n\n2. **Located the bug**: Found it in `/testbed/django/db/models/aggregates.py` at line 73 in the `Aggregate.as_sql()` method where it sets `extra_context['distinct'] = 'DISTINCT' if self.distinct else ''`.\n\n3. **Implemented the fix**: Changed line 73 to include a trailing space: `extra_context['distinct'] = 'DISTINCT ' if self.distinct else ''`. This ensures that when the template `%(function)s(%(distinct)s%(expressions)s)` is interpolated, there's proper spacing between DISTINCT and the following expression.\n\n4. **Tested thoroughly**: \n   - Reproduced the original bug\n   - Verified the fix resolves the issue\n   - Tested multiple scenarios including:\n     - Count with Case and distinct=True (the reported bug)\n     - Count with simple fields and distinct=True\n     - Count without distinct (to ensure no regression)\n     - Count with filter and distinct\n     - PostgreSQL-specific aggregates (ArrayAgg, StringAgg)\n   - All tests passed\n\n5. **Created and submitted the patch**: The patch file contains only the necessary one-line change to fix the issue.\n\nThe solution is minimal, correct, and doesn't introduce any regressions. The trailing space is only added when distinct=True, so when distinct=False (empty string), there's no extra space in the output.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The task has been completed successfully. Let me summarize what was done:\n\n1. **Identified the issue**: The PR described a problem where using `Count` with both a `Case` condition and `distinct=True` produces invalid SQL with a missing space: `COUNT(DISTINCTCASE WHEN ...)` instead of `COUNT(DISTINCT CASE WHEN ...)`.\n\n2. **Located the bug**: Found it in `/testbed/django/db/models/aggregates.py` at line 73 in the `Aggregate.as_sql()` method where it sets `extra_context['distinct'] = 'DISTINCT' if self.distinct else ''`.\n\n3. **Implemented the fix**: Changed line 73 to include a trailing space: `extra_context['distinct'] = 'DISTINCT ' if self.distinct else ''`. This ensures that when the template `%(function)s(%(distinct)s%(expressions)s)` is interpolated, there's proper spacing between DISTINCT and the following expression.\n\n4. **Tested thoroughly**: \n   - Reproduced the original bug\n   - Verified the fix resolves the issue\n   - Tested multiple scenarios including:\n     - Count with Case and distinct=True (the reported bug)\n     - Count with simple fields and distinct=True\n     - Count without distinct (to ensure no regression)\n     - Count with filter and distinct\n     - PostgreSQL-specific aggregates (ArrayAgg, StringAgg)\n   - All tests passed\n\n5. **Created and submitted the patch**: The patch file contains only the necessary one-line change to fix the issue.\n\nThe solution is minimal, correct, and doesn't introduce any regressions. The trailing space is only added when distinct=True, so when distinct=False (empty string), there's no extra space in the output.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 23976,
+    "completion_tokens": 680,
+    "total_tokens": 24656,
+    "cost": 0.1001025,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 23966,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1001025,
+      "upstream_inference_prompt_cost": 0.0899025,
+      "upstream_inference_completions_cost": 0.0102
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 412,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

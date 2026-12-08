@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433592-TM8qR7epMtzYqoSay0qW",
+  "object": "chat.completion",
+  "created": 1780433592,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've fixed the issue where using `exclude()` on a queryset with annotated `FilteredRelation` was throwing a `FieldError`.\n\n### The Problem\nWhen Django's `split_exclude` method created a subquery to handle exclusion, it wasn't copying the `_filtered_relations` dictionary from the parent query. This caused FilteredRelation aliases like `book_alice` to be unresolvable in the subquery.\n\n### The Solution\nAdded a single line to copy the `_filtered_relations` dictionary to the subquery:\n```python\nquery._filtered_relations = self._filtered_relations.copy()\n```\n\nThis was added in the `split_exclude` method right after creating the new Query object, consistent with how the `clone()` method also handles this dictionary.\n\n### Verification\n- ✅ Reproduced the original issue\n- ✅ Applied the fix\n- ✅ All 31 FilteredRelation tests pass\n- ✅ All 599 query tests pass  \n- ✅ Tested various edge cases including multiple FilteredRelations, chained filters/excludes, and complex conditions\n\nThe patch has been submitted successfully.",
+        "refusal": null,
+        "reasoning": "Great! I've successfully completed the task. Let me summarize what was done:\n\n## Summary\n\nThe issue was that using `exclude()` on a queryset with annotated `FilteredRelation` was throwing a `FieldError` because the FilteredRelation alias couldn't be resolved.\n\n### Root Cause\nThe `split_exclude` method in `django/db/models/sql/query.py` creates a new Query object for the subquery but wasn't copying the `_filtered_relations` dictionary from the parent query. This meant that when the subquery tried to resolve FilteredRelation aliases, they weren't available.\n\n### The Fix\nAdded a single line to copy the `_filtered_relations` dictionary:\n```python\nquery._filtered_relations = self._filtered_relations.copy()\n```\n\nThis line was added right after creating the new Query object in the `split_exclude` method, consistent with how the `clone()` method also copies this dictionary.\n\n### Testing\n1. Reproduced the original issue\n2. Applied the fix\n3. Verified the fix works with the reproduction script\n4. Ran all existing FilteredRelation tests - all passed\n5. Ran broader query tests - all passed\n6. Created comprehensive edge case tests - all passed\n\nThe patch has been submitted successfully.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I've successfully completed the task. Let me summarize what was done:\n\n## Summary\n\nThe issue was that using `exclude()` on a queryset with annotated `FilteredRelation` was throwing a `FieldError` because the FilteredRelation alias couldn't be resolved.\n\n### Root Cause\nThe `split_exclude` method in `django/db/models/sql/query.py` creates a new Query object for the subquery but wasn't copying the `_filtered_relations` dictionary from the parent query. This meant that when the subquery tried to resolve FilteredRelation aliases, they weren't available.\n\n### The Fix\nAdded a single line to copy the `_filtered_relations` dictionary:\n```python\nquery._filtered_relations = self._filtered_relations.copy()\n```\n\nThis line was added right after creating the new Query object in the `split_exclude` method, consistent with how the `clone()` method also copies this dictionary.\n\n### Testing\n1. Reproduced the original issue\n2. Applied the fix\n3. Verified the fix works with the reproduction script\n4. Ran all existing FilteredRelation tests - all passed\n5. Ran broader query tests - all passed\n6. Created comprehensive edge case tests - all passed\n\nThe patch has been submitted successfully.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EskKCkgIDhABGAIqQKj+aMMsLu9ukIHJAwj3MZ353/OJ9Ett4zfiGY0TRWMw9+bZ3c03aOJZb3eS2OtNnuQFw6OH4D7MGtVNgvOJA7cSDNFyjpgcBwzcWCT/DhoMFzba21b4t0TkDTrWIjDq9HcibXocf4VRrvzfLsoGPRv9YmVxmFPzNwiUec9A5flsGEmSfujgD28ELnUykpIqrgl7me2RnIbydQtwiOODvG0kCWXjAkYJ0hmxrnEwGrS9mcXzWySn119IioWiskHxJe2Y1wBL3CEypoC8c974NI/lcyhZ7+1yz7dvEA8oiqrpvpOZtduMtupX0k+Gytdm1fGowcjYIr9FNrQ3ZewQHBJ8HZTh8frazlQ3PQpNCzvH5mHyf6/MIDgrY5Kuu0RRf+uA/h3qMacVOfXXd4BXlTi6lwWOCQ2VqZ4t69r+tpUQ6yPLfiTTqZ28Mn5oL5V7HFhfmLzVBWumGA8f07c4avQPmvKKBrumJy54JWqCu0z3mEjRTRhVjtbfE8cjxdjO9Y3/EeACxqXln9Pqjq10ftzbtkEmlaT4D95+rlTRStVw2HDwszrcl1mOe6JwJFVMmGJNbHTuo9XKOidLjStrMV+A/J5IfOHjESeEmEgElu5AP3e1FhHZiPRaEnuiwTYX/3du4uA/kQXsPGbYx3nxdXrps8LHS/C9eeOV1EslCwCGG9Zn94oyaPFVh0QZbD0ALMaln5yP+3rg0pvQwdAWpqi+V/u4YAiMMywdBFZeWAcRTC9h2Lgikl4O3df3AtN7ylKHnzZSyeVhAoqelUwhxyiNfotL8xPnlLb/GT8eRiUwLlkDBQhjpxxzM11GadTqvwpEIDaDfO0S3suSER8Q7LzupFpSHVlJwAq7l21aZSGvv3GOXuuTUlVgOPMjxMb30ypVyGVKt20iqPNdQUwvxbDlcNHzwmPSo7CLrGyBDCzbIgMELhLssV1kaP6y4SN0ocNf/S20PKpD+PQVyyEZ5gdZCAtzsq6oZ1RLCDbUuiXD1ueaVh8B74MOyvNQ+DxaYhVUBiB5wf+naAiewuKtI7F4y4IOYYh17DCjrj+hPHNdGlG94NoI4jWpYrMePmdnASnJJnHwvSqtpWVZW+Q+rTRfg8H5Lg2/2iMdA33YkMmHnlurfr3pWPJe+U2wYJqtE+OyDGqIuhJJbnUX2vtckynUEMXS6SrYmsRkTdzzEvuvXzph0xF69JYCNz2k5YjWxzes5qrB8jDqyWupj+5dIouRL4mDlpHPDQ4aQYSQRaCyYpqbJeyPbn+Qtlhu+isaD699y7xQQ+bibbPmjJDln2qc4/ioS0lr3T4EgcCnJ31uLhzYWUp4m21OBVI7FToaPpBB2/SglQLg5hvHNJkW7a9AUU1qn8FPpf2+0GFzlxk7EN2Q0Pt3eU62Udc87aDQvrpZIEeqfjs8VbUKfoLqoOun4DFmh0UVNRgMVDjewUEzK9ecaowJTOXrQ2Tv6ygS4X7mkE8i2OWFKyN6g4K8yv1wB0yJBw/VFD8PQpMVlDpD/Z1U745rY7qcBfwbwjvUd9FaI4EN1rEL9ehCTERaF0AxgO2sFMktWbawMwu4uMsaid9EQCkwnGKSTZ9ZA77yQcOnDXdzXZeHpBD9FFwRHPSp0jIeK7l4OZhch7RKM/vaBVmzu7HmOFkpZjsEKVm6SLaqsvfQsNQUcXdP/2cVdSjU1RcbwRmRE/AGPCRMpzKOj47S4vetDyq6PLGji9hskOh0nOvu4EVKy5Q1qaUqhwtCP9bEJmhxBvjyeZ2ue5XwNAnoQEcMe3IrQ2JZyBCLGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 23015,
+    "completion_tokens": 575,
+    "total_tokens": 23590,
+    "cost": 0.09492375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 23005,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.09492375,
+      "upstream_inference_prompt_cost": 0.08629875,
+      "upstream_inference_completions_cost": 0.008625
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 317,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

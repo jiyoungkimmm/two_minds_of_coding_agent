@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433289-3ssy5KsVoYOsDppYAZzb",
+  "object": "chat.completion",
+  "created": 1780433289,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Good, so Django truncates rather than rounds. Let me update the comprehensive test with correct expectations:",
+        "refusal": null,
+        "reasoning": "Good, so Django's numberformat does truncation, not rounding. My implementation is correct. The test expectations I had were wrong - Django truncates, not rounds. Let me update the test to reflect this and verify all edge cases work properly.\n\nLet me also check if the PR description requirements are met:\n1. When decimal_pos is supplied\n2. The number is smaller in absolute size than what can be encoded using the provided number of decimal positions\n3. The returned string should be 0.0000...000 instead of scientific notation\n\nMy implementation does exactly this! Let me verify with a few more tests to ensure it's robust.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01LBxkM1KuLi9aHzD4UsY5a9",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/comprehensive_test.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        USE_L10N=False,\\n        USE_THOUSAND_SEPARATOR=False,\\n    )\\n\\nfrom decimal import Decimal\\nfrom django.utils.numberformat import format as nformat\\n\\nprint(\\\"Comprehensive tests for numberformat fix:\\\")\\nprint(\\\"=\\\" * 80)\\n\\ntest_cases = [\\n    # (input, decimal_sep, decimal_pos, expected_result, description)\\n    (Decimal('1e-200'), '.', 2, '0.00', 'Very small positive number'),\\n    (Decimal('-1e-200'), '.', 2, '0.00', 'Very small negative number'),\\n    (Decimal('1e-199'), '.', 2, '0.00', 'Small number just at boundary'),\\n    (Decimal('1e200'), '.', 2, '1.00e+200', 'Large positive number - scientific notation'),\\n    (Decimal('-1e200'), '.', 2, '-1.00e+200', 'Large negative number - scientific notation'),\\n    (Decimal('1e-2'), '.', 2, '0.01', 'Number exactly representable'),\\n    (Decimal('5e-3'), '.', 2, '0.00', 'Number truncates (0.005 -> 0.00)'),\\n    (Decimal('1e-3'), '.', 2, '0.00', 'Number truncates down'),\\n    (Decimal('1e-5'), '.', 4, '0.0000', 'Very small with 4 decimal places'),\\n    (Decimal('1e-4'), '.', 4, '0.0001', 'Number at precision boundary'),\\n    (Decimal('1e-250'), '.', 5, '0.00000', 'Extremely small number with 5 decimals'),\\n    (Decimal('0'), '.', 2, '0.00', 'Zero'),\\n    (Decimal('123.456'), '.', 2, '123.45', 'Regular number (truncates)'),\\n    (Decimal('1e-200'), '.', None, '1e-200', 'Very small without decimal_pos'),\\n    (Decimal('1e-201'), '.', 10, '0.0000000000', 'Extremely small with 10 decimals'),\\n    (Decimal('9.999e-201'), '.', 3, '0.000', 'Tiny positive with 3 decimals'),\\n    (Decimal('-5.5e-300'), '.', 6, '0.000000', 'Tiny negative with 6 decimals'),\\n    # Test the threshold boundary\\n    (Decimal('0.01'), '.', 2, '0.01', 'At threshold boundary (10^-2)'),\\n    (Decimal('0.009'), '.', 2, '0.00', 'Just below threshold'),\\n    (Decimal('0.001'), '.', 3, '0.001', 'At threshold boundary (10^-3)'),\\n]\\n\\npassed = 0\\nfailed = 0\\n\\nfor number, decimal_sep, decimal_pos, expected, description in test_cases:\\n    result = nformat(number, decimal_sep, decimal_pos=decimal_pos)\\n    status = \\\"✓\\\" if result == expected else \\\"✗\\\"\\n    if result == expected:\\n        passed += 1\\n    else:\\n        failed += 1\\n    print(f\\\"{status} {description:50s} | Result: {result:15s} | Expected: {expected:15s}\\\")\\n\\nprint(\\\"=\\\" * 80)\\nprint(f\\\"Passed: {passed}/{len(test_cases)}, Failed: {failed}/{len(test_cases)}\\\")\\nEOF\\npython /testbed/comprehensive_test.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good, so Django's numberformat does truncation, not rounding. My implementation is correct. The test expectations I had were wrong - Django truncates, not rounds. Let me update the test to reflect this and verify all edge cases work properly.\n\nLet me also check if the PR description requirements are met:\n1. When decimal_pos is supplied\n2. The number is smaller in absolute size than what can be encoded using the provided number of decimal positions\n3. The returned string should be 0.0000...000 instead of scientific notation\n\nMy implementation does exactly this! Let me verify with a few more tests to ensure it's robust.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpoGCkgIDhABGAIqQIpRdF9sRZ3esHRfBoeSxNWbB2WTdBuXfMd+FnCOV1v+95N/gmkW00SOAH04Wmyfr7SMfa6QuVyaqYOWIm5IiiASDA/z0ba4vEhA0vPXshoMFSfKree5WllMKzujIjAUrCKvsc+4MebT1BcJCTPCv29FPx8x5G7r4LggFN2ScHjUANP8B6b04rIQGtHTRJcq/wR022Mnb5otSz/xen7+MY2tLo9Nn9SE4cmh4Rh2anoFA0rZnlKReWQg9MEJA1Zw1OY7rv7LuBauI/VqQWCBb790Mw2eFMocOMx432vsNKYtsD0Rk433e1KeIYywIxUkyZi7JkIEVCDNBmmnVlmMjk1RmpUDD5UkX0jjEjCj9K/nBnNRqkQsPW67HjqbcQUjhOu53UloExO/3kBVhUyuApZsr2xuURkBndauBnnfSGm72GDfLUWTuQxwSIZCf2viuNvr03pHvDomxz1+7g+rdiuggObsN08N778EnvcJW4fhJWlUjQwliZDUFV16Y+q/jeBeX1cKV3PesxlwvdCfO4A6xetm4lJ9ZUwPMcubrMiMBT44eJPgZNDpP9C7cdJI9xI3M08q7OA2Z9Grw5D0v2BhbPet8Qjgjrw36Bu70S3sK9PCaSxGymCbZjPG6ynJR0KaYx8h1aP+9es6pAhBOAVumWL3+wB1k1wwnn+cr0zVMWECM7W/SjjmSpQ2gJ4eD/RGWsh/JOcxxzAYDpYO0MZO29fTlIwtDf28cnqj2z21le4OW2gt+VdjLb2IfD5IF8HhiomTYfJYEFpPf804gSiM1Fn7s8Nz8rbn5XkgtBykkJcgcTTiVaephUHDN+7WCQLxJZdCwSgpNlFT1PtXsQDJtH5JHDhXMww4BCvWLQBVS6ejijlauaPkfnuT1vUpDksbM0V1KtSrTcM7kISSGMDCgGhGupIr+EWzEW2LPXJeyHh1kOKoR/2VLiyj47dU7oleMyRCXRCFzcWOucl58zmg92tWH+Lf1zG3jF5Ow2YxFWzpaH3pSXOdWFe+QLp+nPgzQNRP7JhmVRo3veliKUwYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 13202,
+    "completion_tokens": 1149,
+    "total_tokens": 14351,
+    "cost": 0.066735,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 13192,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.066735,
+      "upstream_inference_prompt_cost": 0.0495,
+      "upstream_inference_completions_cost": 0.017235
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 162,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

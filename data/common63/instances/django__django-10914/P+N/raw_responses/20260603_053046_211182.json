@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432246-0DhfN6oRyXEQEtGO27D9",
+  "object": "chat.completion",
+  "created": 1780432246,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Great! I've successfully reproduced the issue. The problem is clear:\n1. MemoryUploadedFile saves with 0o644 permissions (from os.open with 0o666 and default umask)\n2. TemporaryUploadedFile saves with 0o600 permissions (preserved from the temp file)\n\nNow let me look at the current code to implement the fix. According to the PR description, we need to set a default FILE_UPLOAD_PERMISSIONS to 0o644:",
+        "refusal": null,
+        "reasoning": "Perfect! I've reproduced the issue. The problem is:\n\n1. When a file is uploaded as a MemoryUploadedFile (small files), it's saved using `os.open()` with mode 0o666, which with default umask results in 0o644 permissions.\n2. When a file is uploaded as a TemporaryUploadedFile (large files), it uses `file_move_safe()` which uses `os.rename()`, and this preserves the original permissions of the temp file, which is 0o600 (set by Python's `tempfile.NamedTemporaryFile` for security).\n\nThe fix according to the PR description is to set a default `FILE_UPLOAD_PERMISSIONS` to 0o644.\n\nLet me check where the default is set and confirm what needs to be changed:\n\n1. `/testbed/django/conf/global_settings.py` - where FILE_UPLOAD_PERMISSIONS is currently set to None\n2. `/testbed/django/core/files/storage.py` - where the permissions are applied to files\n\nThe simplest fix is to change the default value in `global_settings.py` from `None` to `0o644`.\n\nLet me check if there are any tests that might need to be aware of this change.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01AVCUrDEiVDASg8a8iTh2iY",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/conf/global_settings.py | grep -A 3 \\\"FILE_UPLOAD_PERMISSIONS\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! I've reproduced the issue. The problem is:\n\n1. When a file is uploaded as a MemoryUploadedFile (small files), it's saved using `os.open()` with mode 0o666, which with default umask results in 0o644 permissions.\n2. When a file is uploaded as a TemporaryUploadedFile (large files), it uses `file_move_safe()` which uses `os.rename()`, and this preserves the original permissions of the temp file, which is 0o600 (set by Python's `tempfile.NamedTemporaryFile` for security).\n\nThe fix according to the PR description is to set a default `FILE_UPLOAD_PERMISSIONS` to 0o644.\n\nLet me check where the default is set and confirm what needs to be changed:\n\n1. `/testbed/django/conf/global_settings.py` - where FILE_UPLOAD_PERMISSIONS is currently set to None\n2. `/testbed/django/core/files/storage.py` - where the permissions are applied to files\n\nThe simplest fix is to change the default value in `global_settings.py` from `None` to `0o644`.\n\nLet me check if there are any tests that might need to be aware of this change.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqEJCkgIDhABGAIqQBGoPonp07zhE2M3RPWMwj2c4kkeMYE1wuH77o5AWC0d9jnKL86FJUxRxAu4pL1X+W1S3iR/0eUpQ/Jie9/SbY8SDPUa21mriZCB64XdoxoM7AhiIWYWDCiNLIpxIjArUpC0r+MhIQNoF/+RIaPM0HemH9IW5b/VifHM5ZFag5zittHqcbaXNi1r05vgIKwqhghTktWT4dvVRXeQac6Uv9guCsFydH3ByIFlTY5oXLUNkTUau7wnMvo1Pgja/pL/7rpvR7TitQD0IiMH/T9+w3CHs7FAOhZfcvOjM2RXYxmBaGS0Lwdo5mY/oWUYo7XsOn3HGth+Mr8gE2Lq0iaLFdfQF2ww9M/UF/tOLvyM9UVZIhOJhkQptjTI82BWARGfe5TS1QOnr7h70Sm4XKtm1lN2jbpDv24wnl7PMAKwtAhr7yCOoqjy9Ma/yeuBmo8q8WMkWJwiwqKSbymTLQyzEzu4SRNKRCTcxd1y2FUpxBYDjwKziUmR72yrn57cPmtiQlTLmdbVvAlTFepOsI65gXPttlgHJFj6G4nZpKR2j0TcYCOq9Cypp9LxbgZgG4cZeD4x+00rF+XNCx9iwo66QbaaxzuwOz5/0M+rYXgUBuEUn3pGTDwbvrVL18CxxauIVZOEY28Ad14Hoi83Lun48LCOQeF8G02JhYujpAKyGKz0GJtfuDNrDmQFFzvyFw9ODr+IAKUAtlJdsTV2z6ZRS4gdWJZVJNAEkP/6uzBWDLVVqTSKQtI9qBJR6agmGtnrEfxs5IPheEtq0AU0zUSvd/+Ha4EpUYt9aePFgN4+wiiEugoD+vNxVmqVcCY6kI+A64aiNSDW1F4l6Zwp/NT9W/p7O8w2Qf2L41gqTnvE/kkiNLS+Sx4ZHiFwmJ3b6e2mJzKRfyntbTkEX0JsCRX33MLU6idIkwRSnYiFAVxKms2jR+Z42IKX/SME4GztVrYGGF3PQvvIO1nHMlQ5/+sfQ5Y+z5MQEx+HxDkTS9SZj4fcatznq1xQ3ZXMjkcHxeDHGUx62Wp7bFVZN3krY8goBkuZbydWUWCWMlImt6TLgRt/gTfRTNGiXadPhMIwomxYgdSpmaU1z/ZNGPR0RSXtWWZnFRI7H7YsKVmXnFJloT29ZN3E3adLWkcAET/OOGHlclmq4NUttOIsm8Q9oPr+C2cE0S/jsbov/zw5DrCxnN7Q9Isj/KCe6AEE07zevPjy6QpnGmTUJvVVAHpVCccc9o+vlatyV0Xg2KwJa4n9x7T5aU2hlxX7F5j7y+NRyI43bDoCMyqwiupvZep6Fk9VeX1y0IKtyCbMi1RbueXivoxiOZucRm4nw9FYOF4jHPZ8BK5oaklfUfqlnMy9vJ1xAS0e7q0sjjGiC1f6LNAl5FaXdjOjm49a9azVRTpKtMS0xRXwVh2XBjCAIVNAXd2zAkMX6Aa03/hf3UJ9Fj+Z3Z1yGWU2ACEHloFlUwQA5NOSDIRR/QVfsOSeDzuyB/u2xCs1tVRs7PDYzQhxa/+gF2+8AZp7oKlBh1vJbpNg5oK4QiD7WaxEResTve4QAy3GnD5DnzFj8mQ9GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10266,
+    "completion_tokens": 496,
+    "total_tokens": 10762,
+    "cost": 0.04593,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10256,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04593,
+      "upstream_inference_prompt_cost": 0.03849,
+      "upstream_inference_completions_cost": 0.00744
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 267,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

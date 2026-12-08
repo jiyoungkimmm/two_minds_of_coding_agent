@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432700-WeFDMjPQU43YmpkKhEZy",
+  "object": "chat.completion",
+  "created": 1780432700,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've fixed the issue where `ASCIIUsernameValidator` and `UnicodeUsernameValidator` were incorrectly allowing usernames with trailing newlines.\n\n**Changes made:**\n- Modified `/testbed/django/contrib/auth/validators.py`\n- Changed the regex pattern in both validators from `r'^[\\w.@+-]+$'` to `r'\\A[\\w.@+-]+\\Z'`\n\n**Why this fixes the issue:**\n- The `$` anchor in Python regexes matches before a trailing newline, which was the bug\n- `\\Z` matches only at the absolute end of the string (no trailing newline allowed)\n- `\\A` is used instead of `^` for consistency and strict matching at the start\n\n**Verification:**\n- Created comprehensive tests that confirmed the fix works correctly\n- Valid usernames without newlines are still accepted\n- Usernames with trailing newlines are now properly rejected\n- Unicode characters still work correctly in the `UnicodeUsernameValidator`\n- All special characters (@, ., +, -, _) continue to work as expected\n\nThe patch has been successfully submitted.",
+        "refusal": null,
+        "reasoning": "Perfect! I have successfully completed the task. Let me summarize what was done:\n\n1. **Identified the issue**: The username validators in Django's `contrib.auth.validators` were using the regex pattern `r'^[\\w.@+-]+$'` which incorrectly allows trailing newlines because Python's `$` anchor matches before a trailing newline.\n\n2. **Created reproduction tests**: I created test scripts that demonstrated the bug - usernames with trailing newlines were being incorrectly accepted as valid.\n\n3. **Applied the fix**: I modified `/testbed/django/contrib/auth/validators.py` to change both `ASCIIUsernameValidator` and `UnicodeUsernameValidator` to use `r'\\A[\\w.@+-]+\\Z'` instead of `r'^[\\w.@+-]+$'`. The `\\A` and `\\Z` anchors are more strict - they match the absolute start and end of the string, not allowing for trailing newlines.\n\n4. **Verified the fix**: I ran comprehensive tests that confirmed:\n   - Valid usernames (without newlines) are still accepted\n   - Usernames with trailing newlines are now correctly rejected\n   - Usernames with newlines in the middle or at the beginning are rejected\n   - The Unicode validator still works correctly with non-ASCII characters\n   - All special characters (@, ., +, -, _) continue to work as expected\n\n5. **Created the patch**: Generated a clean git diff showing only the changes to the source file.\n\n6. **Submitted**: Used the exact command required to submit the final output.\n\nThe fix is minimal, focused, and addresses exactly the issue described in the PR description.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! I have successfully completed the task. Let me summarize what was done:\n\n1. **Identified the issue**: The username validators in Django's `contrib.auth.validators` were using the regex pattern `r'^[\\w.@+-]+$'` which incorrectly allows trailing newlines because Python's `$` anchor matches before a trailing newline.\n\n2. **Created reproduction tests**: I created test scripts that demonstrated the bug - usernames with trailing newlines were being incorrectly accepted as valid.\n\n3. **Applied the fix**: I modified `/testbed/django/contrib/auth/validators.py` to change both `ASCIIUsernameValidator` and `UnicodeUsernameValidator` to use `r'\\A[\\w.@+-]+\\Z'` instead of `r'^[\\w.@+-]+$'`. The `\\A` and `\\Z` anchors are more strict - they match the absolute start and end of the string, not allowing for trailing newlines.\n\n4. **Verified the fix**: I ran comprehensive tests that confirmed:\n   - Valid usernames (without newlines) are still accepted\n   - Usernames with trailing newlines are now correctly rejected\n   - Usernames with newlines in the middle or at the beginning are rejected\n   - The Unicode validator still works correctly with non-ASCII characters\n   - All special characters (@, ., +, -, _) continue to work as expected\n\n5. **Created the patch**: Generated a clean git diff showing only the changes to the source file.\n\n6. **Submitted**: Used the exact command required to submit the final output.\n\nThe fix is minimal, focused, and addresses exactly the issue described in the PR description.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9509,
+    "completion_tokens": 657,
+    "total_tokens": 10166,
+    "cost": 0.04550625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9499,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04550625,
+      "upstream_inference_prompt_cost": 0.03565125,
+      "upstream_inference_completions_cost": 0.009855
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 393,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

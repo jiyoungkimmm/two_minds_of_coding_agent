@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431552-AKgwkum4IrtXlk4W1dEJ",
+  "object": "chat.completion",
+  "created": 1780431552,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I need to understand the FITS Card handling issue. Let me start by creating a reproduction script and exploring the card.py file.",
+        "refusal": null,
+        "reasoning": "Let me explore the codebase to understand the issue. The problem is related to FITS Card handling of double single-quotes (''), which sometimes get transformed into single single-quotes (') when dealing with null strings.\n\nThe key file seems to be `/testbed/astropy/io/fits/card.py`. Let me first reproduce the issue and then look at the relevant code.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01TNCZJNsZTbb9RQsBwCiR3U",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nfrom astropy.io import fits\\n\\nprint(\\\"Test 1: Double quotes at the end\\\")\\nfor n in range(60, 70):\\n    card1 = fits.Card('CONFIG', \\\"x\\\" * n + \\\"''\\\")\\n    card2 = fits.Card.fromstring(str(card1))\\n    print(f\\\"{n} {card1.value == card2.value}\\\")\\n    if card1.value != card2.value:\\n        print(f\\\"  card1.value: {repr(card1.value)}\\\")\\n        print(f\\\"  card2.value: {repr(card2.value)}\\\")\\n        print(f\\\"  str(card1): {str(card1)}\\\")\\n        print(f\\\"  str(card2): {str(card2)}\\\")\\n\\nprint(\\\"\\\\nTest 2: Double quotes in the middle\\\")\\nfor n in range(50, 70):\\n    card1 = fits.Card('CONFIG', \\\"x\\\" * n + \\\"''\\\" + \\\"x\\\"*10)\\n    card2 = fits.Card.fromstring(str(card1))\\n    result = card1.value == card2.value\\n    print(f\\\"{n} {len(card1.value)} {result}\\\")\\n    if not result:\\n        print(f\\\"  card1.value: {repr(card1.value)}\\\")\\n        print(f\\\"  card2.value: {repr(card2.value)}\\\")\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me explore the codebase to understand the issue. The problem is related to FITS Card handling of double single-quotes (''), which sometimes get transformed into single single-quotes (') when dealing with null strings.\n\nThe key file seems to be `/testbed/astropy/io/fits/card.py`. Let me first reproduce the issue and then look at the relevant code.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EosECkgIDhABGAIqQGrzGgtORQusGlPEWTrgzbVq/BA24b8VDM7vqvkG1fT+N3Fqr7grRRWKM6pr3y739eDznYYaZwAicZpPEzVZcKQSDH/HULdPhVXHJwH14BoMzlGesUupO+t0k12IIjCpv0/U+37geFLctp+BSyc2YWONc9uXzRkPO7vkeDHsjhVgDggow3udWQAFkmI8Iosq8AKsQ07hnMrKQa99KeERRWX4kxKvGn3prIHkyTeQfbqMlYrurhBo4OhWsxwk3FUwSqbIJTaEsQYMYH35EfKQQVfA9NPQ2GEoLf4XKJpM4IRSylyG2eiGoQXNZdpBLzoYPxNqSOzdrk4B+ctVoEaF8/5/KizgaIFiTTMYj434crUG1X97uSGKIgFN3CH2GkqIL4qxO70Dw9PovEOfPaSsL5EOmONV/mVkfuNHrhBVRKI86OtowgdtuZlH9OE5rkysaQGm3elwGbCgfieaaeN5qx4FAYZNeXF2vFJlVYgdjfWa9ZcB3b//fhMrbT2sPcKuvguJUe7o+dcY98eebHUzTvjqCgddozrGTsBH+X9SccWFI6SBelVzeYKacXFOd3+rgQRX/rn1OJrh2ykaMqs5ZyiCRWtDiXHkyLXd95h8qum97oEnyUfPAYC8EKptbv7WjrWac42WXgv5NDkEY/ixJpgxwESrS153STqSyvoVAPiF5BgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4085,
+    "completion_tokens": 527,
+    "total_tokens": 4612,
+    "cost": 0.02321625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4075,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02321625,
+      "upstream_inference_prompt_cost": 0.01531125,
+      "upstream_inference_completions_cost": 0.007905
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 90,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

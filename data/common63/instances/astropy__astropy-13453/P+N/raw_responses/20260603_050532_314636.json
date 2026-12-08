@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430732-5MBBnWXsu0oPkWAB8WH9",
+  "object": "chat.completion",
+  "created": 1780430732,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me verify the fix by comparing it to how other writers handle this. Let me check how the basic writer does it:",
+        "refusal": null,
+        "reasoning": "Good! Now I understand the full flow. Let me verify that the _set_col_formats method actually uses the `formats` parameter that's passed in. Let's trace through the flow:\n\n1. User calls `table.write(output, format=\"html\", formats={\"a\": lambda x: f\"{x:.2e}\"})`\n2. This goes through `astropy.table.Table.write()` which uses the connect framework\n3. The connect framework eventually calls `astropy.io.ascii.ui.write()`\n4. In `ui.write()`, at line 1727, the formats are set: `writer.data.formats = kwargs['formats']`\n5. Then `writer.write(lines)` is called \n6. For HTML, this is the `HTML.write()` method I just fixed\n7. My fix adds:\n   - `self.data.cols = cols` - sets the columns on the data object\n   - `self.data._set_col_formats()` - applies the formats to each column\n\nThe `_set_col_formats()` method in core.py (line 934-938) does:\n```python\ndef _set_col_formats(self):\n    \"\"\"WRITE: set column formats.\"\"\"\n    for col in self.cols:\n        if col.info.name in self.formats:\n            col.info.format = self.formats[col.info.name]\n```\n\nSo it sets `col.info.format` for each column that has a format specified in `self.formats`.\n\nThen when `col.info.iter_str_vals()` is called, it should use the format that was just set on `col.info.format`.\n\nThis should work! Let me verify my fix is correct by looking at what other writers do.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Dg4CTq1M24dYxQMkTKfHjE",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -B 5 -A 30 \\\"class Basic\\\" /testbed/astropy/io/ascii/basic.py | grep -A 30 \\\"def write\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! Now I understand the full flow. Let me verify that the _set_col_formats method actually uses the `formats` parameter that's passed in. Let's trace through the flow:\n\n1. User calls `table.write(output, format=\"html\", formats={\"a\": lambda x: f\"{x:.2e}\"})`\n2. This goes through `astropy.table.Table.write()` which uses the connect framework\n3. The connect framework eventually calls `astropy.io.ascii.ui.write()`\n4. In `ui.write()`, at line 1727, the formats are set: `writer.data.formats = kwargs['formats']`\n5. Then `writer.write(lines)` is called \n6. For HTML, this is the `HTML.write()` method I just fixed\n7. My fix adds:\n   - `self.data.cols = cols` - sets the columns on the data object\n   - `self.data._set_col_formats()` - applies the formats to each column\n\nThe `_set_col_formats()` method in core.py (line 934-938) does:\n```python\ndef _set_col_formats(self):\n    \"\"\"WRITE: set column formats.\"\"\"\n    for col in self.cols:\n        if col.info.name in self.formats:\n            col.info.format = self.formats[col.info.name]\n```\n\nSo it sets `col.info.format` for each column that has a format specified in `self.formats`.\n\nThen when `col.info.iter_str_vals()` is called, it should use the format that was just set on `col.info.format`.\n\nThis should work! Let me verify my fix is correct by looking at what other writers do.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26259,
+    "completion_tokens": 528,
+    "total_tokens": 26787,
+    "cost": 0.10638375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26249,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10638375,
+      "upstream_inference_prompt_cost": 0.09846375,
+      "upstream_inference_completions_cost": 0.00792
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 353,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

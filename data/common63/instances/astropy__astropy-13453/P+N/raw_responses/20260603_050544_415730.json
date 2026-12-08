@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430744-PMQ994WRClVnwDMsz8z0",
+  "object": "chat.completion",
+  "created": 1780430744,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check the multicolumn case more carefully. When creating new columns from multicolumn data, the format might not be transferred:",
+        "refusal": null,
+        "reasoning": "Let me approach this differently and check how a working writer actually handles formats. Looking at my previous investigation, I know that the standard flow is:\n1. The `formats` parameter is passed to `writer.data.formats` in the UI layer\n2. The writer's data class inherits from `core.BaseData` which has a `_set_col_formats()` method\n3. When writing, most writers call the `str_vals()` method on `self.data` which internally calls `_set_col_formats()`\n\nThe HTML writer is different - it doesn't use the standard `str_vals()` flow. Instead, it directly calls `col.info.iter_str_vals()` without first applying the formats. My fix adds the call to `_set_col_formats()` before the columns are processed, which should apply the formats properly.\n\nLet me verify that my fix is complete by checking if there are edge cases, particularly around the multicolumn handling. Looking at the code:\n\n```python\nfor col, col_escaped in zip(cols, cols_escaped):\n    if len(col.shape) > 1 and self.html['multicol']:\n        span = col.shape[1]\n        for i in range(span):\n            # Split up multicolumns into separate columns\n            new_col = Column([el[i] for el in col])\n\n            new_col_iter_str_vals = self.fill_values(\n                col, new_col.info.iter_str_vals())\n            col_str_iters.append(new_col_iter_str_vals)\n            new_cols_escaped.append(col_escaped)\n            new_cols.append(new_col)\n    else:\n        col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n        col_str_iters.append(col_iter_str_vals)\n        new_cols_escaped.append(col_escaped)\n\n\n```\n\nThe multicolumn case creates a new Column object from the original column's data. This new column won't have the format applied from the original column. However, since `_set_col_formats()` is called on the original `cols` before this section, the format should be set on `col.info.format`, and when we call `new_col.info.iter_str_vals()`, it should use the parent column's info which includes the format.\n\nActually, looking at this more carefully, the multicolumn case creates a new Column from the elements of the original column. This new column might not inherit the format from the original column. I need to check if the newly constructed Column object preserves the format information from its parent, or if I need to explicitly apply the format to the new column as well.\n\nWhen `new_col` is created from sliced data of `col`, it won't have the same info object, so `new_col.info.iter_str_vals()` will use the new column's info rather than the original's. The format I set on `col.info.format` won't automatically transfer to the new column. I should verify whether the new column needs the format explicitly applied, or if there's a way to ensure it inherits the formatting from the original column.\n\n``` I need to copy the format from the original column to the new column in the multicolumn case. Since new_col is created fresh from col[i], it won't inherit the format that was set on col, so I should transfer that over as well.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01HD4Hz53ystLQJE6cMDeF6F",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '425,445p' /testbed/astropy/io/ascii/html.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me approach this differently and check how a working writer actually handles formats. Looking at my previous investigation, I know that the standard flow is:\n1. The `formats` parameter is passed to `writer.data.formats` in the UI layer\n2. The writer's data class inherits from `core.BaseData` which has a `_set_col_formats()` method\n3. When writing, most writers call the `str_vals()` method on `self.data` which internally calls `_set_col_formats()`\n\nThe HTML writer is different - it doesn't use the standard `str_vals()` flow. Instead, it directly calls `col.info.iter_str_vals()` without first applying the formats. My fix adds the call to `_set_col_formats()` before the columns are processed, which should apply the formats properly.\n\nLet me verify that my fix is complete by checking if there are edge cases, particularly around the multicolumn handling. Looking at the code:\n\n```python\nfor col, col_escaped in zip(cols, cols_escaped):\n    if len(col.shape) > 1 and self.html['multicol']:\n        span = col.shape[1]\n        for i in range(span):\n            # Split up multicolumns into separate columns\n            new_col = Column([el[i] for el in col])\n\n            new_col_iter_str_vals = self.fill_values(\n                col, new_col.info.iter_str_vals())\n            col_str_iters.append(new_col_iter_str_vals)\n            new_cols_escaped.append(col_escaped)\n            new_cols.append(new_col)\n    else:\n        col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\n        col_str_iters.append(col_iter_str_vals)\n        new_cols_escaped.append(col_escaped)\n\n\n```\n\nThe multicolumn case creates a new Column object from the original column's data. This new column won't have the format applied from the original column. However, since `_set_col_formats()` is called on the original `cols` before this section, the format should be set on `col.info.format`, and when we call `new_col.info.iter_str_vals()`, it should use the parent column's info which includes the format.\n\nActually, looking at this more carefully, the multicolumn case creates a new Column from the elements of the original column. This new column might not inherit the format from the original column. I need to check if the newly constructed Column object preserves the format information from its parent, or if I need to explicitly apply the format to the new column as well.\n\nWhen `new_col` is created from sliced data of `col`, it won't have the same info object, so `new_col.info.iter_str_vals()` will use the new column's info rather than the original's. The format I set on `col.info.format` won't automatically transfer to the new column. I should verify whether the new column needs the format explicitly applied, or if there's a way to ensure it inherits the formatting from the original column.\n\n``` I need to copy the format from the original column to the new column in the multicolumn case. Since new_col is created fresh from col[i], it won't inherit the format that was set on col, so I should transfer that over as well.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 26362,
+    "completion_tokens": 1149,
+    "total_tokens": 27511,
+    "cost": 0.116085,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 26352,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.116085,
+      "upstream_inference_prompt_cost": 0.09885,
+      "upstream_inference_completions_cost": 0.017235
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 788,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

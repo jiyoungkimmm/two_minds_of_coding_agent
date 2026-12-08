@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431222-3RJDPrhorcwROCkDc1Gq",
+  "object": "chat.completion",
+  "created": 1780431222,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me look at line 295-303 to see how commands are parsed:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue clearly. On line 63, the regex pattern `_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"` only matches uppercase \"READ\" commands. To fix this, I need to make the regex case-insensitive.\n\nAlso, looking at lines 295-303, I can see that when the command is parsed later, it uses:\n```python\nfor cline in command_lines.strip().split(\"\\n\"):\n    command = cline.strip().split()\n    # This should never happen, but just in case.\n    if len(command) < 3:\n        continue\n    err_specs[command[1].lower()] = [int(c) for c in command[2:]]\n```\n\nNotice that `command[1].lower()` is being used - which means the second token (SERR/TERR) is already being converted to lowercase. So the processing code is already case-insensitive for the error type, which is good.\n\nThe fix is simple: I need to make the regex pattern case-insensitive. I can do this by using the `(?i)` flag at the beginning of the pattern, or by passing `re.IGNORECASE` flag to `re.compile()`. However, since the regex is used within a larger regex that's compiled on line 70, I should use the inline `(?i)` flag for just the command portion.\n\nLet me trace through the code:\n1. Line 63: `_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"`\n2. Line 70: `_type_re` includes `{_command_re}` in it\n3. Line 71: `_line_type_re = re.compile(_type_re)`\n\nSo I should change line 63 to use case-insensitive matching. The pattern should be:\n`_command_re = r\"(?i)READ [TS]ERR(\\s+[0-9]+)+\"`\n\n\nI should also check the \"NO\" pattern on line 68. The QDP format requires recognizing lines with \"NO\" tokens, and the docstring shows examples like `_line_type(\"NO NO NO NO NO\")` returning 'new'. However, the PR description only mentions fixing the \"READ\" commands, so I'll focus on that for now.\n\nLooking at line 316, there's a case-sensitive check `if v == \"NO\"` when processing data values. While this could potentially have the same issue, it's not part of what needs to be addressed here. The main fix needed is making the command regex case-insensitive by adding `(?i)` at the beginning of the pattern.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_014DXVJSuZ5rr1fpYK9Qf3w9",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '295,303p' /testbed/astropy/io/ascii/qdp.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue clearly. On line 63, the regex pattern `_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"` only matches uppercase \"READ\" commands. To fix this, I need to make the regex case-insensitive.\n\nAlso, looking at lines 295-303, I can see that when the command is parsed later, it uses:\n```python\nfor cline in command_lines.strip().split(\"\\n\"):\n    command = cline.strip().split()\n    # This should never happen, but just in case.\n    if len(command) < 3:\n        continue\n    err_specs[command[1].lower()] = [int(c) for c in command[2:]]\n```\n\nNotice that `command[1].lower()` is being used - which means the second token (SERR/TERR) is already being converted to lowercase. So the processing code is already case-insensitive for the error type, which is good.\n\nThe fix is simple: I need to make the regex pattern case-insensitive. I can do this by using the `(?i)` flag at the beginning of the pattern, or by passing `re.IGNORECASE` flag to `re.compile()`. However, since the regex is used within a larger regex that's compiled on line 70, I should use the inline `(?i)` flag for just the command portion.\n\nLet me trace through the code:\n1. Line 63: `_command_re = r\"READ [TS]ERR(\\s+[0-9]+)+\"`\n2. Line 70: `_type_re` includes `{_command_re}` in it\n3. Line 71: `_line_type_re = re.compile(_type_re)`\n\nSo I should change line 63 to use case-insensitive matching. The pattern should be:\n`_command_re = r\"(?i)READ [TS]ERR(\\s+[0-9]+)+\"`\n\n\nI should also check the \"NO\" pattern on line 68. The QDP format requires recognizing lines with \"NO\" tokens, and the docstring shows examples like `_line_type(\"NO NO NO NO NO\")` returning 'new'. However, the PR description only mentions fixing the \"READ\" commands, so I'll focus on that for now.\n\nLooking at line 316, there's a case-sensitive check `if v == \"NO\"` when processing data values. While this could potentially have the same issue, it's not part of what needs to be addressed here. The main fix needed is making the command regex case-insensitive by adding `(?i)` at the beginning of the pattern.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12215,
+    "completion_tokens": 915,
+    "total_tokens": 13130,
+    "cost": 0.05952375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 12205,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.05952375,
+      "upstream_inference_prompt_cost": 0.04579875,
+      "upstream_inference_completions_cost": 0.013725
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 533,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

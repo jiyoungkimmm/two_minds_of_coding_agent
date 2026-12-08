@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434343-d6MszsSYPp1a8O0UGqWi",
+  "object": "chat.completion",
+  "created": 1780434343,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check the referenced issue #28658 to understand the context better. Let me also look at existing tests to understand current behavior:",
+        "refusal": null,
+        "reasoning": "Now I understand the situation. Looking at the aggregates.py file, I can see:\n\n1. The `Aggregate` base class has `allow_distinct = False` by default\n2. The `__init__` method checks if `distinct=True` is passed when `allow_distinct` is `False`, and raises a `TypeError`\n3. Currently only `Count` has `allow_distinct = True`\n4. According to the PR description, `Avg` and `Sum` (and optionally `Min` and `Max`) should support DISTINCT\n\nThe fix is simple: I need to add `allow_distinct = True` to the `Avg` and `Sum` classes (and optionally `Min` and `Max`).\n\nLet me first create a reproduction script to verify the current behavior and test my fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01BEU2ABGdYvAWnkGPnjscwH",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 5 -B 5 \\\"allow_distinct\\\" /testbed/django/db/models/aggregates.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the situation. Looking at the aggregates.py file, I can see:\n\n1. The `Aggregate` base class has `allow_distinct = False` by default\n2. The `__init__` method checks if `distinct=True` is passed when `allow_distinct` is `False`, and raises a `TypeError`\n3. Currently only `Count` has `allow_distinct = True`\n4. According to the PR description, `Avg` and `Sum` (and optionally `Min` and `Max`) should support DISTINCT\n\nThe fix is simple: I need to add `allow_distinct = True` to the `Avg` and `Sum` classes (and optionally `Min` and `Max`).\n\nLet me first create a reproduction script to verify the current behavior and test my fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqkGCkgIDhABGAIqQKqSeyVKD2EpBx667ol6XrjKfonWwPgFBpHmiR53FnjG0Iftb4Aw4VxiH8rSkKIJOpMd77cYWQViF1MASfiDfPcSDKrWg1V8x6LKTbdtTBoM3eAGNZ1d1HcsKvi1IjBQYDYxzzl8p5ujj378ihyJzDLvE3eCIFngQ4o5vHkdAsj9xcMeUVXqBdbb7khvYuAqjgWdQWthKg97/7DpGIGYDcWb3EfJHI7uULZB4Qp8sP3vSKY22+1+YPZQ5rcnxbpoYVOqoPovh+u65SJ8/8j6ucvz325dN+p0t/M5c/nOsFLBwZ4Y2TG1VrN6kzo+prN1P+qK5vy96DMrY+ncjruwUAmNTJYRPmrtsKVYDDBSJH+ayPokhUUT5I/2RDaQd/HTTedZleTDQ0EVNnJXS/mKpDYnlTCQYiQouvYcnaj20RDagbNNEMpo0vg6obSZKMd9ES1j54gNtU7PRJu6435HQN/xLMlpPr/xMXF7o5KfhyjR8sdHxQwoKDFrPyFATl0tbSNtLff9rAn5ViizUV8fpeJCNURNHzbTLVBf+4K3ThtecA8xg4FGjeEaTtuCttKfNFGtereN+gsndY1I3Q5st9IlMGK4sIPeHXKnWAq4NAHFiivqJy96KdA7hrxoXiJvWDD+E+3Bvhsjl9xxMqd4ifFvqLbHhiMO/zhigTJ3np27KlOdspG/vU6kKo82gYNeT2DcuYolNeTShY3Mq/AfNYZo9I4QF+747B4FHhzBU18kJ6+o5/U7vMa5CN5ncDj/CzFqHiee32Zer4kHbvKm0+f3YsYY4ShuASVfhfgfqMYBk6PIYWk4Q6wULUiK0ggq6an+g495xwN2DicTF5KDwBZK3Oa5zkSzzm8E7futmtLT1Jdh4E1ngH7bzLybtY7wtFOL8b1vTST2mmuJNyLuxC6qNlqVtRSIlZDeTItVKhVxe8jfDJyKFlRoR9DbTjPAFBMvw/LQb3Z5e9L6Zi8AkrIwFnv56y4BZdhjfXFqsRVYyVpFjWojWo1c1I6uyNda4QSK4ybk1d7vAnVdErew4OUzhSqG9NE3S1jI7xGHUz0YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5341,
+    "completion_tokens": 298,
+    "total_tokens": 5639,
+    "cost": 0.02449125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5331,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02449125,
+      "upstream_inference_prompt_cost": 0.02002125,
+      "upstream_inference_completions_cost": 0.00447
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 168,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

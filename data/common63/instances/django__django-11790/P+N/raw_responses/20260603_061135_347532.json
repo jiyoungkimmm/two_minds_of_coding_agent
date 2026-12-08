@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434695-U8E4Mvlcdx2PhJjoRiZe",
+  "object": "chat.completion",
+  "created": 1780434695,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me understand the issue better. Let me look at the commit mentioned and create a reproduction script to verify the problem:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The `CharField` has a `widget_attrs` method that adds the `maxlength` attribute to the widget when `max_length` is set. However, the `UsernameField` also has a `widget_attrs` method that returns:\n\n```python\ndef widget_attrs(self, widget):\n    return {\n        **super().widget_attrs(widget),\n        'autocapitalize': 'none',\n        'autocomplete': 'username',\n    }\n```\n\nThis should work correctly because it calls `super().widget_attrs(widget)` and merges the result with its own attributes. The problem is that `AuthenticationForm` sets `max_length` on the field AFTER it's been instantiated:\n\n```python\nself.fields['username'].max_length = self.username_field.max_length or 254\n```\n\nBut when the field is instantiated in the class definition:\n```python\nusername = UsernameField(widget=forms.TextInput(attrs={'autofocus': True}))\n```\n\nIt doesn't have a `max_length` parameter provided. However, the `CharField.__init__` should have set `self.max_length` to `None` by default if no max_length is provided.\n\nWait, let me look at the issue more carefully. The PR description mentions it's a regression from #27515 and commit 5ceaf14686ce626404afb6a5fbd3d8286410bf13. Let me search for what changed.\n\nThe issue is that `UsernameField` doesn't call the parent's `widget_attrs` correctly, or there's something wrong with how it's being called. Let me check if the issue is with how `UsernameField` overrides `widget_attrs`.\n\nActually, looking at the code again:\n\n```python\nclass UsernameField(forms.CharField):\n    def to_python(self, value):\n        return unicodedata.normalize('NFKC', super().to_python(value))\n\n\n```\n\nThe `widget_attrs` method properly delegates to the parent class and merges in the username-specific attributes like `autocapitalize` and `autocomplete`. I should create a test script to reproduce the issue and see what's actually happening with the `maxlength` attribute.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01HcaF5ZKtS8eWypyMJVdAHF",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > test_auth_form.py << 'EOF'\\nfrom django.contrib.auth.forms import AuthenticationForm\\nfrom django.contrib.auth.models import User\\n\\n# Setup Django settings\\nimport django\\nfrom django.conf import settings\\n\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        SECRET_KEY='test-secret-key',\\n        INSTALLED_APPS=[\\n            'django.contrib.auth',\\n            'django.contrib.contenttypes',\\n        ],\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        }\\n    )\\n    django.setup()\\n\\n# Test the form\\nform = AuthenticationForm()\\n\\n# Check if username field has max_length\\nprint(\\\"Username field max_length:\\\", form.fields['username'].max_length)\\n\\n# Check the widget attributes\\nusername_field = form.fields['username']\\nwidget = username_field.widget\\nattrs = username_field.widget_attrs(widget)\\n\\nprint(\\\"Widget attrs:\\\", attrs)\\n\\n# Render the form to check HTML output\\nhtml = str(form['username'])\\nprint(\\\"\\\\nRendered HTML:\\\")\\nprint(html)\\n\\n# Check if maxlength is in the HTML\\nif 'maxlength' in html:\\n    print(\\\"\\\\n✓ maxlength attribute is present in HTML\\\")\\nelse:\\n    print(\\\"\\\\n✗ maxlength attribute is MISSING from HTML\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The `CharField` has a `widget_attrs` method that adds the `maxlength` attribute to the widget when `max_length` is set. However, the `UsernameField` also has a `widget_attrs` method that returns:\n\n```python\ndef widget_attrs(self, widget):\n    return {\n        **super().widget_attrs(widget),\n        'autocapitalize': 'none',\n        'autocomplete': 'username',\n    }\n```\n\nThis should work correctly because it calls `super().widget_attrs(widget)` and merges the result with its own attributes. The problem is that `AuthenticationForm` sets `max_length` on the field AFTER it's been instantiated:\n\n```python\nself.fields['username'].max_length = self.username_field.max_length or 254\n```\n\nBut when the field is instantiated in the class definition:\n```python\nusername = UsernameField(widget=forms.TextInput(attrs={'autofocus': True}))\n```\n\nIt doesn't have a `max_length` parameter provided. However, the `CharField.__init__` should have set `self.max_length` to `None` by default if no max_length is provided.\n\nWait, let me look at the issue more carefully. The PR description mentions it's a regression from #27515 and commit 5ceaf14686ce626404afb6a5fbd3d8286410bf13. Let me search for what changed.\n\nThe issue is that `UsernameField` doesn't call the parent's `widget_attrs` correctly, or there's something wrong with how it's being called. Let me check if the issue is with how `UsernameField` overrides `widget_attrs`.\n\nActually, looking at the code again:\n\n```python\nclass UsernameField(forms.CharField):\n    def to_python(self, value):\n        return unicodedata.normalize('NFKC', super().to_python(value))\n\n\n```\n\nThe `widget_attrs` method properly delegates to the parent class and merges in the username-specific attributes like `autocapitalize` and `autocomplete`. I should create a test script to reproduce the issue and see what's actually happening with the `maxlength` attribute.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7614,
+    "completion_tokens": 989,
+    "total_tokens": 8603,
+    "cost": 0.04338,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7604,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04338,
+      "upstream_inference_prompt_cost": 0.028545,
+      "upstream_inference_completions_cost": 0.014835
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 509,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

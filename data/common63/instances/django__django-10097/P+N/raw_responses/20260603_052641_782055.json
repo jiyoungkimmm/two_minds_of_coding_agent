@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432001-FM4Jcc9rnqJbanKGixWa",
+  "object": "chat.completion",
+  "created": 1780432001,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you implement the fix for the URLValidator to reject invalid characters in the username and password fields according to RFC 1738. Let's start by exploring the codebase.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the issue:\n\n1. The PR is about making URLValidator reject invalid characters in the username and password parts of URLs\n2. According to RFC 1738 section 3.1, within the user and password field, any \":\", \"@\", or \"/\" must be encoded\n3. Currently, these characters are accepted without being %-encoded\n4. Example: `http://foo/bar@example.com` should be invalid\n5. The issue is in `core.validators.URLValidator`\n\nMy approach:\n1. First, explore the codebase to find the URLValidator\n2. Understand the current implementation\n3. Create a reproduction script to test the current behavior\n4. Fix the validator to reject invalid characters in username/password\n5. Test the fix\n\nLet's start by exploring the codebase structure and finding the relevant files.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FtMWcqBjJMdwhLKwM6wUDx",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.py\\\" | grep -E \\\"(validator|valid)\\\" | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01XGjc4B8Hn1ad9Z5tHGAYEp",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the issue:\n\n1. The PR is about making URLValidator reject invalid characters in the username and password parts of URLs\n2. According to RFC 1738 section 3.1, within the user and password field, any \":\", \"@\", or \"/\" must be encoded\n3. Currently, these characters are accepted without being %-encoded\n4. Example: `http://foo/bar@example.com` should be invalid\n5. The issue is in `core.validators.URLValidator`\n\nMy approach:\n1. First, explore the codebase to find the URLValidator\n2. Understand the current implementation\n3. Create a reproduction script to test the current behavior\n4. Fix the validator to reject invalid characters in username/password\n5. Test the fix\n\nLet's start by exploring the codebase structure and finding the relevant files.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqgHCkgIDhABGAIqQMw6pgCIms6tE+24y0TyfsA+YkO6wGAbew8e63Vzfray8uen+V9qkIU1qyEH7Ft+jpgyOWbllMToKz6bQyhqWHASDLceEi5FodvLQ8ujeBoMniFhkAM8bc50H3W5IjDhO6W2zSVhDe73Q6/SJbBEtxvMeCZC5NFX+sWfwIECnTszQIFnFpBoTHzhZ8HKBMwqjQa/7O/5Tm3yN0OUfWf+mmFwHBGqU2qzgKdJlylbDOL8Fg5y+sOgfBefkOQngsCCPJnshvIpXiW0Yy95PhTICDKN5V9xM8hux8gWnPCormgCDS7ZxdHfE0fzUXYg0peL5xDw68k+TIWvt/PejOwBOUzcgjZvxutz3zQdQp/tWFlzdmWZoxWuV8KRZqL9WjgUemya6KOXuSbMz4VgYaMoL9iuJVEWr2q1gng5miGwpRWYZIX7yk9KuVVF0DrL3DDum/ZQor9MYlg+cKcmEs5ds6/nZLayAUGe6YD6QZEC0N10h52remhTZnU/t/wk1Yd+LgrYPHrz0N8df2vgCOTC1V9DN48Y3lt3nsP9zm9uH4oUPGHVWHgVKifPo82WScy3S1eeYtUL7pHzXbLS4CRPL+2zWKuURaaLrbc3ho2L7gi/gATD28xIEuBbmYZGxsP85hzQjQQhRDYmI6bFP9xN13D1oqXldfCkHr/Rz668UhJhKOF5YWAwiT2ssjI4Cd8af01GjySB5QhIcSPQwsMJ66Y5cEqtmbp8ETF0MTMmLNnjnJkdnpOSD01gUKXQw2OLYcpiA1XJVTqEScGU4HdBy2NjMVM0id0ARypO4ooFeXlEDjoqtkJPA4lRrQ3bW490BQ/jGvcqaxc4CpwrHaxPNgqwRshaWI3NOem7SU6IGLNpm13cBgG7m9nwY+3W6qTBu5Fo9h01DsJXbDVe2NO8FbFvkeHh5n2hA37stns2MzmLyszIAM+MWeEzNU1DtfjrcrBvtGmZe8Ra2gfoYs84nG8Gcz7IXFkalHRJ9SyEYdvi1kuqHSHxfk/r7/gZEFA2hQ/tNz9CY4kCzWI7ZINLQlQMGMVkWrZwZMd2EvVZmHn6MXDJRKOymIxLF+oNdx1VMOzwTcPDbmtCvFb+xszeogxoMQKJzgzSiNJ1Tw9iZuls4lgwGMoI5HxPnXzWTAqo3Ngz5z1PX9QeC1GWH3wHrkGrkl7BAmYnw2e6q7IM9feD3CLRLRXrorbRTmngxZuIISb59XvVixVbEzcSpsmhGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2335,
+    "completion_tokens": 349,
+    "total_tokens": 2684,
+    "cost": 0.01398375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2325,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01398375,
+      "upstream_inference_prompt_cost": 0.00874875,
+      "upstream_inference_completions_cost": 0.005235
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 206,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

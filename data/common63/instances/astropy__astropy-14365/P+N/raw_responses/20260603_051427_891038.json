@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431268-at7GPcDw0PMvHQR3BrDF",
+  "object": "chat.completion",
+  "created": 1780431268,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! Now let me create a comprehensive test script to verify the fix works:",
+        "refusal": null,
+        "reasoning": "Great! Now I've successfully changed the regex pattern to be case-insensitive by adding the `(?i)` flag. Let me verify that this change works by creating a comprehensive test script.\n\nNow I need to test this change to make sure it works correctly. Let me create a test script that tests:\n1. Lowercase commands\n2. Uppercase commands (to ensure backward compatibility)\n3. Mixed case commands",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_012LPoC7BWV3nAeKcHbuvnTV",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_fix.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Test script to verify the QDP case-insensitive fix\\\"\\\"\\\"\\nimport sys\\nimport tempfile\\nimport os\\n\\n# Import the specific function to test\\nsys.path.insert(0, '/testbed')\\nfrom astropy.io.ascii.qdp import _line_type\\n\\nprint(\\\"=\\\" * 60)\\nprint(\\\"Testing _line_type function with different cases\\\")\\nprint(\\\"=\\\" * 60)\\n\\ntest_cases = [\\n    (\\\"READ SERR 1 2\\\", \\\"command\\\", \\\"uppercase\\\"),\\n    (\\\"read serr 1 2\\\", \\\"command\\\", \\\"lowercase\\\"),\\n    (\\\"Read Serr 1 2\\\", \\\"command\\\", \\\"mixed case\\\"),\\n    (\\\"READ TERR 1 2 3\\\", \\\"command\\\", \\\"uppercase TERR\\\"),\\n    (\\\"read terr 1 2 3\\\", \\\"command\\\", \\\"lowercase TERR\\\"),\\n    (\\\"ReAd TeRr 1 2 3\\\", \\\"command\\\", \\\"mixed case TERR\\\"),\\n]\\n\\nall_passed = True\\nfor line, expected, description in test_cases:\\n    try:\\n        result = _line_type(line)\\n        if result == expected:\\n            status = \\\"✓ PASS\\\"\\n        else:\\n            status = f\\\"✗ FAIL (got {result}, expected {expected})\\\"\\n            all_passed = False\\n        print(f\\\"{status}: {description:20s} - '{line}'\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {description:20s} - '{line}' - {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nprint(\\\"Testing with actual Table operations\\\")\\nprint(\\\"=\\\" * 60)\\n\\ntry:\\n    from astropy.table import Table\\n    \\n    # Test 1: lowercase\\n    print(\\\"\\\\nTest 1: Lowercase 'read serr'\\\")\\n    test_content_lower = \\\"\\\"\\\"read serr 1 2\\n1 0.5 1 0.5\\n2 1.0 2 1.0\\n\\\"\\\"\\\"\\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n        f.write(test_content_lower)\\n        test_file = f.name\\n    \\n    try:\\n        t = Table.read(test_file, format='ascii.qdp')\\n        print(f\\\"✓ PASS: Table read successfully\\\")\\n        print(f\\\"  Column names: {t.colnames}\\\")\\n        print(f\\\"  Table shape: {t.shape}\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n    finally:\\n        os.unlink(test_file)\\n    \\n    # Test 2: uppercase\\n    print(\\\"\\\\nTest 2: Uppercase 'READ SERR'\\\")\\n    test_content_upper = \\\"\\\"\\\"READ SERR 1 2\\n1 0.5 1 0.5\\n2 1.0 2 1.0\\n\\\"\\\"\\\"\\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n        f.write(test_content_upper)\\n        test_file = f.name\\n    \\n    try:\\n        t = Table.read(test_file, format='ascii.qdp')\\n        print(f\\\"✓ PASS: Table read successfully\\\")\\n        print(f\\\"  Column names: {t.colnames}\\\")\\n        print(f\\\"  Table shape: {t.shape}\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n    finally:\\n        os.unlink(test_file)\\n    \\n    # Test 3: mixed case\\n    print(\\\"\\\\nTest 3: Mixed case 'Read Serr'\\\")\\n    test_content_mixed = \\\"\\\"\\\"Read Serr 1 2\\n1 0.5 1 0.5\\n2 1.0 2 1.0\\n\\\"\\\"\\\"\\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n        f.write(test_content_mixed)\\n        test_file = f.name\\n    \\n    try:\\n        t = Table.read(test_file, format='ascii.qdp')\\n        print(f\\\"✓ PASS: Table read successfully\\\")\\n        print(f\\\"  Column names: {t.colnames}\\\")\\n        print(f\\\"  Table shape: {t.shape}\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n    finally:\\n        os.unlink(test_file)\\n    \\n    # Test 4: lowercase TERR\\n    print(\\\"\\\\nTest 4: Lowercase 'read terr'\\\")\\n    test_content_terr = \\\"\\\"\\\"read terr 1\\n1 0.5 0.3\\n2 1.0 0.5\\n\\\"\\\"\\\"\\n    with tempfile.NamedTemporaryFile(mode='w', suffix='.qdp', delete=False) as f:\\n        f.write(test_content_terr)\\n        test_file = f.name\\n    \\n    try:\\n        t = Table.read(test_file, format='ascii.qdp')\\n        print(f\\\"✓ PASS: Table read successfully\\\")\\n        print(f\\\"  Column names: {t.colnames}\\\")\\n        print(f\\\"  Table shape: {t.shape}\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n    finally:\\n        os.unlink(test_file)\\n\\nexcept ImportError as e:\\n    print(f\\\"Skipping Table tests due to import error: {e}\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nif all_passed:\\n    print(\\\"ALL TESTS PASSED ✓\\\")\\nelse:\\n    print(\\\"SOME TESTS FAILED ✗\\\")\\nprint(\\\"=\\\" * 60)\\n\\nsys.exit(0 if all_passed else 1)\\nEOF\\nchmod +x /testbed/test_fix.py\\npython /testbed/test_fix.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! Now I've successfully changed the regex pattern to be case-insensitive by adding the `(?i)` flag. Let me verify that this change works by creating a comprehensive test script.\n\nNow I need to test this change to make sure it works correctly. Let me create a test script that tests:\n1. Lowercase commands\n2. Uppercase commands (to ensure backward compatibility)\n3. Mixed case commands",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqwECkgIDhABGAIqQJozvBQFyaNcM4PrsgTYxEcHs2oiLq3NwHJ0wVtlI5T6Za1tTUPJN5gROLCMuBwCVY33S/LFk9KkZZHnSpGBxyQSDJwtS/KlELnBii2XshoMh5PkkL/hyVPBs/beIjAXOxbJFRw/8VOy1nmXYX5Za46Gq+aWzqQ5oyeNSK01bGxItgIS/aEzGXyLx6XWLK8qkQOxFV7boWnF6rWKanh5ZHiuaJfMwWxmjLTSYZwXPBb7Q91BHgI3g3B/91pAu/F0MeJxQH6wnIpYcP08wDMK8VxhwEr32ZqKTMO7WPUjj/rE4mZqzaeE/S0l0tcDHM6Bygdj+Ipc0ZwfyVhYBKdY0uE1p++hffaW3bpekA2tTnenKURy6KH8WAGkrYSl8T7fCdaroP5yINtPp60mU4q7CkCPnnKLZwC+EGKpe3w/YAFw71GGnoz4MpxApuUksu+R/Zz83gnUNp59m3gRyc4m/O43DlOCtYPnieXDpNQKSKHRAbxEkzos5m5DyIbpGbMlFoaeS0Gc+ES+mfxFbimMVgYNWOzQ/yh/ihcqGm5i72wytQgPdnxQBDn99v6ojFW9b/bIvzR5ayJ/VpWdfAQOtfl2lT6YADtpVOtiUayIBvHCh7xWVvTp33KuQ5d0nTe9eN4DAFNWYEee2xYqTcWXLYeXZe02uEVqq2at9n+uZIbRM8XeY+O7dGliLCkW9o4yep1hexCEaL2/4Ep6nO+0GamEwRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 13082,
+    "completion_tokens": 1726,
+    "total_tokens": 14808,
+    "cost": 0.07494,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 13072,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07494,
+      "upstream_inference_prompt_cost": 0.04905,
+      "upstream_inference_completions_cost": 0.02589
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 101,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

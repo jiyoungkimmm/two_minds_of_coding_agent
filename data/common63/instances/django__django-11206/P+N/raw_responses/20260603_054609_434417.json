@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433169-VKqhnvwiQnkuiOfevZzl",
+  "object": "chat.completion",
+  "created": 1780433169,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I need to configure Django settings first. Let me update the script:",
+        "refusal": null,
+        "reasoning": "I need to configure Django settings before running my test script. Let me update the script to include Django settings configuration.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01V3MGvv9b9MNRFw2XjTQJ7j",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        USE_L10N=False,\\n        USE_THOUSAND_SEPARATOR=False,\\n    )\\n\\nfrom decimal import Decimal\\nfrom django.utils.numberformat import format as nformat\\n\\nprint(\\\"Testing Django numberformat issue:\\\")\\nprint(\\\"=\\\" * 50)\\n\\n# Test cases from the issue description\\nprint(\\\"Test 1: Decimal('1e-199') with decimal_pos=2\\\")\\nresult1 = nformat(Decimal('1e-199'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result1}'\\\")\\nprint(f\\\"Expected: '0.00'\\\")\\nprint(f\\\"Match: {result1 == '0.00'}\\\")\\nprint()\\n\\nprint(\\\"Test 2: Decimal('1e-200') with decimal_pos=2\\\")\\nresult2 = nformat(Decimal('1e-200'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result2}'\\\")\\nprint(f\\\"Expected: '0.00' (but currently returns scientific notation)\\\")\\nprint(f\\\"Is scientific notation: {'e' in result2}\\\")\\nprint()\\n\\n# Additional test cases\\nprint(\\\"Test 3: Decimal('1e-5') with decimal_pos=2\\\")\\nresult3 = nformat(Decimal('1e-5'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result3}'\\\")\\nprint(f\\\"Expected: '0.00'\\\")\\nprint()\\n\\nprint(\\\"Test 4: Decimal('1e-3') with decimal_pos=2\\\")\\nresult4 = nformat(Decimal('1e-3'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result4}'\\\")\\nprint(f\\\"Expected: '0.00'\\\")\\nprint()\\n\\nprint(\\\"Test 5: Decimal('1e-2') with decimal_pos=2\\\")\\nresult5 = nformat(Decimal('1e-2'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result5}'\\\")\\nprint(f\\\"Expected: '0.01'\\\")\\nprint()\\n\\nprint(\\\"Test 6: Negative - Decimal('-1e-200') with decimal_pos=2\\\")\\nresult6 = nformat(Decimal('-1e-200'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result6}'\\\")\\nprint(f\\\"Expected: '-0.00' or '0.00'\\\")\\nprint()\\n\\nprint(\\\"Test 7: Larger number - Decimal('1e200') with decimal_pos=2\\\")\\nresult7 = nformat(Decimal('1e200'), '.', decimal_pos=2)\\nprint(f\\\"Result: '{result7}'\\\")\\nprint()\\nEOF\\npython /testbed/reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I need to configure Django settings before running my test script. Let me update the script to include Django settings configuration.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErACCkgIDhABGAIqQIpzCTxRcn4G9z5MilWkEA8kqPvzD/2SI0Dx5jhwDCUMqX4KxCuZhCujMoW8TinMBxdwqBqpN2ZTm4xuchAozMISDC3NUnX2uf5H6MHzDRoMRrzMwLhg5ImneXSMIjChcMI5tzjiMWlHaRnjk/24x/gO/UvkuTidZGwQIG1TJGCcIcUtWmXXNl09xznzH2UqlQHQGfo4i/doEAZ0/us8WTk6wRKpjeFNYxQqH+MhrqJjcxa/+Tqv0OecvPxNhNHooVoTWCmEnsrdMbRvCx6thi4TQlX//bT9pPtJl1oMERq0aponZ4mxw4VvKQXImyraToMRe+GSsZXRCEblYYYavPM7PYMsBIkJbFlfHyKDpl1ur+bAzFOJTvGXcdewW6QnNLbvN/q0ZRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4785,
+    "completion_tokens": 784,
+    "total_tokens": 5569,
+    "cost": 0.02969625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4775,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02969625,
+      "upstream_inference_prompt_cost": 0.01793625,
+      "upstream_inference_completions_cost": 0.01176
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 34,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

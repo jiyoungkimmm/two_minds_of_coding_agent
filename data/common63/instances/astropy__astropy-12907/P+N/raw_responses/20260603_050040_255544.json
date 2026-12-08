@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430440-vp6SicqL3TG6a1r2TiQv",
+  "object": "chat.completion",
+  "created": 1780430440,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! Now let me create one final comprehensive test that simulates the exact scenarios from the PR description:",
+        "refusal": null,
+        "reasoning": "Perfect! The fix is clean and simple. The bug was on line 245 where it was assigning `1` to all values instead of copying the actual `right` matrix. Let me now create a final comprehensive test to ensure this fix handles all the cases mentioned in the PR description.\n\nLet me write one more comprehensive test that simulates the exact cases from the PR description without needing astropy installed.\n\nThen I'll create the patch and submit it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_011uex7UuHwWq6b6fTRUTfb1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/final_validation.py << 'EOF'\\n\\\"\\\"\\\"\\nFinal validation test that simulates the exact scenarios from the PR description\\n\\\"\\\"\\\"\\nimport numpy as np\\n\\ndef _compute_n_outputs(left, right):\\n    \\\"\\\"\\\"Compute the number of outputs\\\"\\\"\\\"\\n    lnout = left.shape[0] if not hasattr(left, 'n_outputs') else left.n_outputs\\n    rnout = right.shape[0] if not hasattr(right, 'n_outputs') else right.n_outputs\\n    return lnout + rnout\\n\\ndef _cstack_fixed(left, right):\\n    \\\"\\\"\\\"Fixed version of _cstack\\\"\\\"\\\"\\n    noutp = _compute_n_outputs(left, right)\\n    \\n    cleft = np.zeros((noutp, left.shape[1]))\\n    cleft[: left.shape[0], : left.shape[1]] = left\\n    \\n    cright = np.zeros((noutp, right.shape[1]))\\n    cright[-right.shape[0]:, -right.shape[1]:] = right  # FIXED\\n    \\n    return np.hstack([cleft, cright])\\n\\nprint(\\\"Validating fix for nested CompoundModels separability bug\\\")\\nprint(\\\"=\\\" * 70)\\n\\n# Scenario 1: Simple compound model (from PR)\\nprint(\\\"\\\\nScenario 1: cm = m.Linear1D(10) & m.Linear1D(5)\\\")\\nprint(\\\"-\\\" * 70)\\n# Two separable 1D models\\nlinear1_matrix = np.array([[1]], dtype=float)\\nlinear2_matrix = np.array([[1]], dtype=float)\\ncm_result = _cstack_fixed(linear1_matrix, linear2_matrix)\\nprint(\\\"Result:\\\")\\nprint(cm_result)\\nexpected1 = np.array([[1, 0], [0, 1]], dtype=float)\\nprint(\\\"Expected (diagonal):\\\")\\nprint(expected1)\\ntest1 = np.allclose(cm_result, expected1)\\nprint(f\\\"Status: {'PASSED ✓' if test1 else 'FAILED ✗'}\\\")\\n\\n# Scenario 2: Non-nested compound (from PR)\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"\\\\nScenario 2: m.Pix2Sky_TAN() & m.Linear1D(10) & m.Linear1D(5)\\\")\\nprint(\\\"-\\\" * 70)\\n# Pix2Sky_TAN: 2 inputs, 2 outputs, not separable\\npix2sky = np.array([[1, 1], [1, 1]], dtype=float)\\n# Combine Pix2Sky_TAN & Linear1D first\\nstep1 = _cstack_fixed(pix2sky, linear1_matrix)\\nprint(\\\"Step 1: Pix2Sky_TAN & Linear1D(10):\\\")\\nprint(step1)\\n# Then combine with another Linear1D\\nresult2 = _cstack_fixed(step1, linear2_matrix)\\nprint(\\\"\\\\nFinal result (Pix2Sky_TAN & Linear1D(10) & Linear1D(5)):\\\")\\nprint(result2)\\nexpected2 = np.array([[1, 1, 0, 0],\\n                      [1, 1, 0, 0],\\n                      [0, 0, 1, 0],\\n                      [0, 0, 0, 1]], dtype=float)\\nprint(\\\"Expected:\\\")\\nprint(expected2)\\ntest2 = np.allclose(result2, expected2)\\nprint(f\\\"Status: {'PASSED ✓' if test2 else 'FAILED ✗'}\\\")\\n\\n# Scenario 3: Nested compound (THE BUG from PR)  \\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"\\\\nScenario 3: m.Pix2Sky_TAN() & cm (where cm = Linear1D & Linear1D)\\\")\\nprint(\\\"           This was the buggy case!\\\")\\nprint(\\\"-\\\" * 70)\\n# Use cm from scenario 1\\nprint(\\\"cm matrix:\\\")\\nprint(cm_result)\\n# Now combine Pix2Sky_TAN & cm (nested)\\nresult3 = _cstack_fixed(pix2sky, cm_result)\\nprint(\\\"\\\\nResult of Pix2Sky_TAN & cm:\\\")\\nprint(result3)\\nprint(\\\"\\\\nExpected (should match Scenario 2):\\\")\\nprint(expected2)\\ntest3 = np.allclose(result3, expected2)\\nprint(f\\\"Status: {'PASSED ✓' if test3 else 'FAILED ✗'}\\\")\\n\\n# The key test: Scenario 2 and 3 should produce the same result\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"\\\\nKey validation: Non-nested (Scenario 2) == Nested (Scenario 3)\\\")\\nprint(\\\"-\\\" * 70)\\nprint(\\\"Non-nested result:\\\")\\nprint(result2)\\nprint(\\\"\\\\nNested result:\\\")\\nprint(result3)\\nsame = np.allclose(result2, result3)\\nprint(f\\\"\\\\nAre they equal? {same}\\\")\\nprint(f\\\"Status: {'PASSED ✓' if same else 'FAILED ✗'}\\\")\\n\\n# Overall result\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nif test1 and test2 and test3 and same:\\n    print(\\\"✓ ALL TESTS PASSED!\\\")\\n    print(\\\"\\\\nThe fix correctly handles nested compound models.\\\")\\n    print(\\\"Separability is now correctly preserved regardless of nesting.\\\")\\nelse:\\n    print(\\\"✗ SOME TESTS FAILED\\\")\\n    exit(1)\\nEOF\\npython /testbed/final_validation.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The fix is clean and simple. The bug was on line 245 where it was assigning `1` to all values instead of copying the actual `right` matrix. Let me now create a final comprehensive test to ensure this fix handles all the cases mentioned in the PR description.\n\nLet me write one more comprehensive test that simulates the exact cases from the PR description without needing astropy installed.\n\nThen I'll create the patch and submit it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuMECkgIDhABGAIqQKLkN8PnGmJImurX+wZhzEkd2Yz4GOvR6YRyAHP+YLA5L1eN2TOywwkRaFhG0+YRBk0LmEeRkunaczVdDcFq9+0SDHdwdFNg2gx6cwfkVxoMa0fxkzQY/+bCPVSIIjCq4Gb9/7i44goziC+3F4I+YtwmB9q9/kXueux6Y0rQeQPUU5U0GJKDerMhjIM2L9IqyAPcfuzM4bM0YGC5Tv6PDSV5TSlFrc8uEb3r9YK9CbfmSukH/2Dnr2hg1jIkZns0EaCKs99gzRQTNHXnPKoM1DQoDKKi4FbN2k61I2uS/JMJX5gYjkDYaESvGEgHe8zBfyyFbXnzFlKBPP4xDIRPe025XISqXnD94lqL0diMupDWho0WgE/Auo3FlWOisdltnSY6hLjFxmPEF710BTt7bPVtrQ4WRHLcLmLDo/FuYADY5ynkd/BnmTdz/8B7Mk5uwaU64p/H/b5i+xuBr4He8m/4H22DacqFAJUbaQ6y+CxVUUNrZ5+df6pTau6kR23zzZUUx6uel4RpfUrC9ZK+goLiKOiGlk/EudBDG5BCEFr0AO3vmpoRLIlE09chCG/T9gCvqs0S9BVAMnmfi/+wydG+WkWF1yy+IapiTOuyRQ1On5aiBLGUthHbJFFdMhZ2GtFzBepQxCvxC6fTkselSmw6B8DLorudWGE49gTiIFiDaJw/UHUCDVKuCBANbtBN6vZbr6gfIOk+5ozFHUvJtoQ45Hcg2Zt5Zhu7h4dNBiaysas8FVVdBLgd7xXcZIyO8HyVAfl0u92uC+cmg0kb7JgGvALxnx5vjw4YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16328,
+    "completion_tokens": 1551,
+    "total_tokens": 17879,
+    "cost": 0.0844875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16318,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0844875,
+      "upstream_inference_prompt_cost": 0.0612225,
+      "upstream_inference_completions_cost": 0.023265
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 114,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

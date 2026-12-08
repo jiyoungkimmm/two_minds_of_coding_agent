@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432651-AbaxvDlOZq1Gj0u8dn5c",
+  "object": "chat.completion",
+  "created": 1780432651,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me simplify the test script to avoid Django setup issues:",
+        "refusal": null,
+        "reasoning": "I see there's a missing dependency. Let me simplify the test script to avoid Django setup and just test the regex directly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_015DRAt2dvY18R3RoWFrVmmu",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_username_issue.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Script to reproduce the username validator trailing newline issue.\\\"\\\"\\\"\\n\\nimport re\\n\\n# Current implementation (buggy)\\nold_regex = r'^[\\\\w.@+-]+$'\\n\\n# Fixed implementation\\nnew_regex = r'\\\\A[\\\\w.@+-]+\\\\Z'\\n\\ntest_usernames = [\\n    (\\\"validuser\\\", True, \\\"Valid username without newline\\\"),\\n    (\\\"valid.user@test\\\", True, \\\"Valid username with special chars\\\"),\\n    (\\\"validuser\\\\n\\\", False, \\\"Username with trailing newline (should be invalid)\\\"),\\n    (\\\"user\\\\nname\\\", False, \\\"Username with newline in middle (should be invalid)\\\"),\\n    (\\\"\\\\nvaliduser\\\", False, \\\"Username with leading newline (should be invalid)\\\"),\\n]\\n\\nprint(\\\"Testing CURRENT regex: r'^[\\\\\\\\w.@+-]+$'\\\")\\nprint(\\\"=\\\" * 70)\\nold_pattern = re.compile(old_regex, re.ASCII)\\n\\nfor username, expected_valid, description in test_usernames:\\n    matches = old_pattern.match(username) is not None\\n    expected_result = \\\"VALID\\\" if expected_valid else \\\"INVALID\\\"\\n    actual_result = \\\"VALID\\\" if matches else \\\"INVALID\\\"\\n    status = \\\"✓\\\" if (matches == expected_valid) else \\\"✗ BUG\\\"\\n    \\n    print(f\\\"{status} {description}\\\")\\n    print(f\\\"   Username: {repr(username)}\\\")\\n    print(f\\\"   Expected: {expected_result}, Got: {actual_result}\\\")\\n    print()\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 70)\\nprint(\\\"Testing FIXED regex: r'\\\\\\\\A[\\\\\\\\w.@+-]+\\\\\\\\Z'\\\")\\nprint(\\\"=\\\" * 70)\\nnew_pattern = re.compile(new_regex, re.ASCII)\\n\\nfor username, expected_valid, description in test_usernames:\\n    matches = new_pattern.match(username) is not None\\n    expected_result = \\\"VALID\\\" if expected_valid else \\\"INVALID\\\"\\n    actual_result = \\\"VALID\\\" if matches else \\\"INVALID\\\"\\n    status = \\\"✓\\\" if (matches == expected_valid) else \\\"✗ BUG\\\"\\n    \\n    print(f\\\"{status} {description}\\\")\\n    print(f\\\"   Username: {repr(username)}\\\")\\n    print(f\\\"   Expected: {expected_result}, Got: {actual_result}\\\")\\n    print()\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I see there's a missing dependency. Let me simplify the test script to avoid Django setup and just test the regex directly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqYCCkgIDhABGAIqQHv7ZmGtMEvbBmSvhy6bsDGfurPYgabCNUsZNY9WcOCtitjuDWVBFxIp/kiDILqSM2sB/sf+L/OyLi3TGZrpsq8SDCcKhnMObvf0Hl5yexoMiTdWxxQ1sKDWazLyIjC0Tm+JOIBxYWhSg46KQHS7DCwYx633cSbK4C8RSka/J/iN1q+QmAwCaGrdYA3vYi8qiwGrCqPqA14lI1c9xc0uhkUzPFm0/93+DO8hdUSBRt9D4Y+kyjhCYs/am8tH6NNZorXAQyCqEFDIqRA74et4Bz7YFIb/Iep56g7t21snhdHOoSslfYQsMkP5UFh/ww2DyO0oghQM6ssj6W6eIYvCASVA/elr1RufEfyKZygzDfeq9q/nbRT/0MHrwURbGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 4563,
+    "completion_tokens": 689,
+    "total_tokens": 5252,
+    "cost": 0.02743875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 4553,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02743875,
+      "upstream_inference_prompt_cost": 0.01710375,
+      "upstream_inference_completions_cost": 0.010335
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 31,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

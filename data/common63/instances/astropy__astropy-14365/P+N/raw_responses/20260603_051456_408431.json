@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431296-gIKLN5cDbklAZN2Gcxsa",
+  "object": "chat.completion",
+  "created": 1780431296,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The regex fix is working. Now let me verify the change is actually in the file and test the _line_type function directly:",
+        "refusal": null,
+        "reasoning": "Great! The regex pattern fix is working correctly. Now I need to verify that the actual function works properly. Let me check if I can test the _line_type function directly without importing the full astropy module, or if I need to fix the numpy version issue.\n\nLet me verify the full code works by directly loading the qdp.py module and testing that function without importing the full astropy package if possible.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013rUnnrKPueG66qx4ibtvFv",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_line_type.py << 'EOF'\\n#!/usr/bin/env python\\n\\\"\\\"\\\"Test _line_type function directly by loading only the necessary code\\\"\\\"\\\"\\nimport re\\n\\n# Inline the _line_type function with our fix\\ndef _line_type(line, delimiter=None):\\n    \\\"\\\"\\\"Interpret a QDP file line (with case-insensitive fix).\\\"\\\"\\\"\\n    _decimal_re = r\\\"[+-]?(\\\\d+(\\\\.\\\\d*)?|\\\\.\\\\d+)([eE][+-]?\\\\d+)?\\\"\\n    _command_re = r\\\"(?i)READ [TS]ERR(\\\\s+[0-9]+)+\\\"  # Case-insensitive with (?i)\\n\\n    sep = delimiter\\n    if delimiter is None:\\n        sep = r\\\"\\\\s+\\\"\\n    _new_re = rf\\\"NO({sep}NO)+\\\"\\n    _data_re = rf\\\"({_decimal_re}|NO|[-+]?nan)({sep}({_decimal_re}|NO|[-+]?nan))*)\\\"\\n    _type_re = rf\\\"^\\\\s*((?P<command>{_command_re})|(?P<new>{_new_re})|(?P<data>{_data_re})?\\\\s*(\\\\!(?P<comment>.*))?\\\\s*$\\\"\\n    _line_type_re = re.compile(_type_re)\\n    line = line.strip()\\n    if not line:\\n        return \\\"comment\\\"\\n    match = _line_type_re.match(line)\\n\\n    if match is None:\\n        raise ValueError(f\\\"Unrecognized QDP line: {line}\\\")\\n    for type_, val in match.groupdict().items():\\n        if val is None:\\n            continue\\n        if type_ == \\\"data\\\":\\n            return f\\\"data,{len(val.split(sep=delimiter))}\\\"\\n        else:\\n            return type_\\n\\nprint(\\\"Testing _line_type function with case-insensitive commands:\\\")\\nprint(\\\"=\\\" * 60)\\n\\ntest_cases = [\\n    (\\\"READ SERR 1 2\\\", \\\"command\\\", \\\"uppercase SERR\\\"),\\n    (\\\"read serr 1 2\\\", \\\"command\\\", \\\"lowercase serr\\\"),\\n    (\\\"Read Serr 1 2\\\", \\\"command\\\", \\\"mixed case Serr\\\"),\\n    (\\\"READ TERR 1 2 3\\\", \\\"command\\\", \\\"uppercase TERR\\\"),\\n    (\\\"read terr 1 2 3\\\", \\\"command\\\", \\\"lowercase terr\\\"),\\n    (\\\"ReAd TeRr 1 2 3\\\", \\\"command\\\", \\\"mixed case Rerr\\\"),\\n    (\\\"! A comment\\\", \\\"comment\\\", \\\"comment line\\\"),\\n    (\\\"1 0.5 1 0.5\\\", \\\"data,4\\\", \\\"data line\\\"),\\n    (\\\"NO NO NO\\\", \\\"new\\\", \\\"new table line\\\"),\\n]\\n\\nall_passed = True\\nfor line, expected, description in test_cases:\\n    try:\\n        result = _line_type(line)\\n        if result == expected:\\n            status = \\\"✓ PASS\\\"\\n        else:\\n            status = f\\\"✗ FAIL (got {result}, expected {expected})\\\"\\n            all_passed = False\\n        print(f\\\"{status}: {description:20s} - '{line}'\\\")\\n    except Exception as e:\\n        print(f\\\"✗ FAIL: {description:20s} - '{line}' - {type(e).__name__}: {e}\\\")\\n        all_passed = False\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\" * 60)\\nif all_passed:\\n    print(\\\"ALL TESTS PASSED ✓\\\")\\nelse:\\n    print(\\\"SOME TESTS FAILED ✗\\\")\\nprint(\\\"=\\\" * 60)\\nEOF\\npython /testbed/test_line_type.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The regex pattern fix is working correctly. Now I need to verify that the actual function works properly. Let me check if I can test the _line_type function directly without importing the full astropy module, or if I need to fix the numpy version issue.\n\nLet me verify the full code works by directly loading the qdp.py module and testing that function without importing the full astropy package if possible.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsoECkgIDhABGAIqQK+ecr5caSnOvBb6hniE7tKBZMrcxV2srqls3QuyDAuY8lESndVDpE82VUyxsSZV1FR+7cyOZE+MqUJQg52C8s4SDOAPqtGciEkowhtBmxoMhBaC4BS6jjSAiPrPIjBYAdBEzXsD3/4lUmiucVs9JIoYGJPZM2DyzLqs+QOrvUjzI/T9+Ax/0HELza2UmZ8qrwPpPZpyG/s87GTS2ZhW/nOwffPNzH+cCLYDPZhw5dwQ5h3W7UOJgQMSf7TMLkln7QxkbeLZ++8TO3a3faY9THPn+PxP2qhPcHWRHOX6jebIdj+0Evn5q+XVYFZ2+QgLMcSfIp3rL2pk4Lj/m7fpwOMrIbucqhQnajQyyC/A+5IUxPVEVKxlttA7xoAgG1UrAL1ygmW/jikhtRk2dE2jSBeUKIRf+Re4cZojRXngE8wZI9rkayZ/sYA1Z8aCwy39UPRcXADqMW5I/ZhuZgsyW2O/qdimOrPwRisjThba23IghY2AqzzNc+0BVvj545CkW/+AEdvvkjSdmUeodKE9TxtNlTDwQKj58Z7LSKddGAfq4mZQBJbjrAb14MvtCzEHYNI+UhjlXtevjBrQtdEZmXnQYG2zcHLsjeKsadIDEdKuQ8qICJiw8FVSpoZFcvcsKlZ68Vq2FhNfxwAgll2P3x2rPcSsLWq7nQ96Kc/Iu53yRaQypZEebhXSUbRxBI9Waw9AT+On3I2wy2gnC2Ine3KyjE3A/whakGII6AmmaGn5MjCOuo+TnV7hCtDY66gnNhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16032,
+    "completion_tokens": 1065,
+    "total_tokens": 17097,
+    "cost": 0.0760875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16022,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0760875,
+      "upstream_inference_prompt_cost": 0.0601125,
+      "upstream_inference_completions_cost": 0.015975
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 106,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431369-6WqMNXy1Kl7TvcdNk8PV",
+  "object": "chat.completion",
+  "created": 1780431369,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I see some differences. Let me check what the old code produces for inf/nan more carefully:",
+        "refusal": null,
+        "reasoning": "Interesting! The old function adds \".0\" to \"INF\" which makes it invalid. Let me check what the original code does with inf/nan:\n\n1. For value 0.009125 - new is better (more compact, both round-trip correctly)\n2. For value 1.2345678901234567 - new is better (maintains precision, old loses precision)\n3. For inf - the old code produces 'INF.0' which is invalid! This seems like a bug in the original code.\n\nLet me verify what the old code actually does with inf:\n\n```python\nvalue = float('inf')\nvalue_str = f\"{value:.16G}\"  # Results in \"INF\"\nif \".\" not in value_str and \"E\" not in value_str:\n    value_str += \".0\"  # Results in \"INF.0\"\n```\n\nSo the old code produces 'INF.0' which is not a valid float string! This is definitely a bug. Let me check if my new code handles this correctly.\n\nActually, I should check what happens when reading a FITS file with inf or nan values. Let me look at the FITS standard or existing tests to see how these should be handled.\n\nFor now, let me make the new code match the old code's behavior for inf/nan (even if it seems buggy) to avoid breaking existing behavior, and just focus on fixing the main issue.\n\nWait, let me reconsider. The issue is that the old code adds \".0\" to everything that doesn't have a \".\" or \"E\". But for special values like inf/nan, this creates invalid strings. This must be an existing bug! Let me check if there are any tests that cover inf/nan.\n\nActually, let me keep my new implementation as is, since it's more correct. The key change is:\n1. Try str(value) first if it fits in 20 chars and round-trips correctly\n2. Fall back to the old .16G format if needed\n\nBut I need to handle the inf/nan case better in my new code. \n\nI should refine the approach to properly handle special float values without creating invalid strings like 'INF.0'.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01FDExNk7yHzUvsEdXjMcW8G",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Check what happens with the old implementation for inf/nan\\nvalue = float('inf')\\nvalue_str = f\\\"{value:.16G}\\\"\\nprint(f\\\"inf with .16G: '{value_str}'\\\")\\n\\nif \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n    value_str += \\\".0\\\"\\n    print(f\\\"After adding .0: '{value_str}'\\\")\\n    \\n# Try to parse it back\\ntry:\\n    result = float(value_str)\\n    print(f\\\"Can parse back: {result}\\\")\\nexcept ValueError as e:\\n    print(f\\\"Cannot parse back: {e}\\\")\\n\\nprint()\\n\\n# Check with nan\\nvalue = float('nan')\\nvalue_str = f\\\"{value:.16G}\\\"\\nprint(f\\\"nan with .16G: '{value_str}'\\\")\\n\\nif \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n    value_str += \\\".0\\\"\\n    print(f\\\"After adding .0: '{value_str}'\\\")\\n\\n# Try to parse it back\\ntry:\\n    result = float(value_str)\\n    print(f\\\"Can parse back: {result}\\\")\\nexcept ValueError as e:\\n    print(f\\\"Cannot parse back: {e}\\\")\\n\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Interesting! The old function adds \".0\" to \"INF\" which makes it invalid. Let me check what the original code does with inf/nan:\n\n1. For value 0.009125 - new is better (more compact, both round-trip correctly)\n2. For value 1.2345678901234567 - new is better (maintains precision, old loses precision)\n3. For inf - the old code produces 'INF.0' which is invalid! This seems like a bug in the original code.\n\nLet me verify what the old code actually does with inf:\n\n```python\nvalue = float('inf')\nvalue_str = f\"{value:.16G}\"  # Results in \"INF\"\nif \".\" not in value_str and \"E\" not in value_str:\n    value_str += \".0\"  # Results in \"INF.0\"\n```\n\nSo the old code produces 'INF.0' which is not a valid float string! This is definitely a bug. Let me check if my new code handles this correctly.\n\nActually, I should check what happens when reading a FITS file with inf or nan values. Let me look at the FITS standard or existing tests to see how these should be handled.\n\nFor now, let me make the new code match the old code's behavior for inf/nan (even if it seems buggy) to avoid breaking existing behavior, and just focus on fixing the main issue.\n\nWait, let me reconsider. The issue is that the old code adds \".0\" to everything that doesn't have a \".\" or \"E\". But for special values like inf/nan, this creates invalid strings. This must be an existing bug! Let me check if there are any tests that cover inf/nan.\n\nActually, let me keep my new implementation as is, since it's more correct. The key change is:\n1. Try str(value) first if it fits in 20 chars and round-trips correctly\n2. Fall back to the old .16G format if needed\n\nBut I need to handle the inf/nan case better in my new code. \n\nI should refine the approach to properly handle special float values without creating invalid strings like 'INF.0'.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14925,
+    "completion_tokens": 852,
+    "total_tokens": 15777,
+    "cost": 0.06874125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14915,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06874125,
+      "upstream_inference_prompt_cost": 0.05596125,
+      "upstream_inference_completions_cost": 0.01278
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 473,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

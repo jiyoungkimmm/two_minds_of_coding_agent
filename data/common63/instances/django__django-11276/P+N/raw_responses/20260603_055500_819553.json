@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433700-Bnvnfzsvd5W0HhT2rvQE",
+  "object": "chat.completion",
+  "created": 1780433700,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me try to run the test directly:",
+        "refusal": null,
+        "reasoning": "The test runner requires extra dependencies. Let me try a different approach to run the test.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013HghPEFywE4vVdvNS7zSa1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"\\nimport sys\\nimport os\\nsys.path.insert(0, '/testbed')\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'tests.test_sqlite')\\n\\nfrom django.test import SimpleTestCase\\nfrom django.utils.functional import lazystr\\nfrom django.utils.html import escape\\nfrom django.utils.safestring import mark_safe\\n\\nclass TestEscape(SimpleTestCase):\\n    def test_escape(self):\\n        items = (\\n            ('&', '&amp;'),\\n            ('<', '&lt;'),\\n            ('>', '&gt;'),\\n            ('\\\\\\\"', '&quot;'),\\n            (\\\\\\\"'\\\\\\\", '&#x27;'),  # Changed from &#39; to &#x27;\\n        )\\n        patterns = ('%s', 'asdf%sfdsa', '%s1', '1%sb')\\n        for value, output in items:\\n            for pattern in patterns:\\n                result = escape(pattern % value)\\n                expected = pattern % output\\n                assert result == expected, f'Expected {expected}, got {result}'\\n                result = escape(lazystr(pattern % value))\\n                assert result == expected, f'Expected {expected}, got {result}'\\n            # Check repeated values.\\n            result = escape(value * 2)\\n            expected = output * 2\\n            assert result == expected, f'Expected {expected}, got {result}'\\n        \\n        # Verify it doesn't double replace &.\\n        result = escape('<&')\\n        expected = '&lt;&amp;'\\n        assert result == expected, f'Expected {expected}, got {result}'\\n        print('✅ All escape tests passed!')\\n\\ntest = TestEscape('test_escape')\\ntest.test_escape()\\n\\\"\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test runner requires extra dependencies. Let me try a different approach to run the test.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EocCCkgIDhABGAIqQBF5hqWocKLLLflpGNNFI26uWpvrK0fmxge0cmYE5woExS3SdkSKTGb2NmMGlEdCG0tk1qBfWoFGa52dprCGSM8SDAVBbomkukrxA38Q+BoM5VUZd2RY2KbbRbJ0IjA0S1nxwBNJkfSm41rGOitk5oq5v3y/7jBXx93P4hXy1+O8esG2/nAwXDIXiM1SdicqbVSl+m9GMlC5zFZ/gaPa/7+w0Xq8nsGIghYCRY879drbROs+Wo3LbF0pF2PycLnn/wuS3avIlBr/WvOPVGnB51kFCyg72njxSHIVpigAYYqIu7y+p4dPgghrQC7dev0U6xCw6kmauDDPYwtwQYkYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16771,
+    "completion_tokens": 506,
+    "total_tokens": 17277,
+    "cost": 0.07047375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16761,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07047375,
+      "upstream_inference_prompt_cost": 0.06288375,
+      "upstream_inference_completions_cost": 0.00759
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 24,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

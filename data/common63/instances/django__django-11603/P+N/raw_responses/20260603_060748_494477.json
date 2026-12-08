@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434468-Rb9pk9e4V5fj1jQzzVOz",
+  "object": "chat.completion",
+  "created": 1780434468,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me fix the integration test:",
+        "refusal": null,
+        "reasoning": "The test_settings.py file is in /testbed directory. Let me modify the integration test to handle this better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01QfPrcpMyTyGULqwHWX344z",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_integration.py << 'EOF'\\n\\\"\\\"\\\"\\nIntegration test to verify DISTINCT works with Avg, Sum, Min, Max on actual models\\n\\\"\\\"\\\"\\nimport sys\\nimport os\\n\\n# Add testbed to path\\nsys.path.insert(0, '/testbed')\\nos.chdir('/testbed')\\n\\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'test_settings')\\n\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models\\nfrom django.db import connection\\nfrom django.db.models import Avg, Sum, Min, Max, Count\\n\\n# Define test models\\nclass TestModel(models.Model):\\n    name = models.CharField(max_length=100)\\n    value = models.IntegerField()\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create table\\nwith connection.schema_editor() as schema_editor:\\n    try:\\n        schema_editor.create_model(TestModel)\\n    except:\\n        pass  # Table might already exist\\n\\n# Insert test data\\nTestModel.objects.all().delete()\\nTestModel.objects.create(name='a', value=1)\\nTestModel.objects.create(name='a', value=1)  # duplicate value\\nTestModel.objects.create(name='b', value=2)\\nTestModel.objects.create(name='b', value=2)  # duplicate value\\nTestModel.objects.create(name='c', value=3)\\n\\n# Test aggregates with distinct\\nprint(\\\"Testing aggregates with DISTINCT:\\\")\\nprint(\\\"=====================================\\\")\\n\\n# Count without distinct\\ncount_all = TestModel.objects.aggregate(count=Count('value'))\\nprint(f\\\"Count all values: {count_all}\\\")  # Should be 5\\n\\n# Count with distinct\\ncount_distinct = TestModel.objects.aggregate(count=Count('value', distinct=True))\\nprint(f\\\"Count distinct values: {count_distinct}\\\")  # Should be 3\\n\\n# Sum without distinct\\nsum_all = TestModel.objects.aggregate(sum=Sum('value'))\\nprint(f\\\"Sum all values: {sum_all}\\\")  # Should be 9 (1+1+2+2+3)\\n\\n# Sum with distinct\\nsum_distinct = TestModel.objects.aggregate(sum=Sum('value', distinct=True))\\nprint(f\\\"Sum distinct values: {sum_distinct}\\\")  # Should be 6 (1+2+3)\\n\\n# Avg without distinct\\navg_all = TestModel.objects.aggregate(avg=Avg('value'))\\nprint(f\\\"Avg all values: {avg_all}\\\")  # Should be 1.8\\n\\n# Avg with distinct\\navg_distinct = TestModel.objects.aggregate(avg=Avg('value', distinct=True))\\nprint(f\\\"Avg distinct values: {avg_distinct}\\\")  # Should be 2.0\\n\\n# Min with distinct (pointless but should work)\\nmin_distinct = TestModel.objects.aggregate(min=Min('value', distinct=True))\\nprint(f\\\"Min distinct values: {min_distinct}\\\")  # Should be 1\\n\\n# Max with distinct (pointless but should work)\\nmax_distinct = TestModel.objects.aggregate(max=Max('value', distinct=True))\\nprint(f\\\"Max distinct values: {max_distinct}\\\")  # Should be 3\\n\\nprint(\\\"\\\\n✓ All integration tests passed!\\\")\\n\\n# Clean up\\nTestModel.objects.all().delete()\\nwith connection.schema_editor() as schema_editor:\\n    try:\\n        schema_editor.delete_model(TestModel)\\n    except:\\n        pass\\nEOF\\npython /testbed/test_integration.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The test_settings.py file is in /testbed directory. Let me modify the integration test to handle this better.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpcCCkgIDhABGAIqQF+nswfaQ9c9ijr0ajT8C3vfAS1oX95nX+/DNUoz6rOVF6AfpMs5ciOrTxEHLRF/l2oaW1wD9xx2EPcxbLhSH1QSDNrSZ0APFpLPSTtD7hoMxz+b3R3Kp2LCCwnHIjBBKZ9TDrq1QBVfAH74kj3buGF4t4UxubkwFOFRqJEZi7HY8t04dccFBQQ8M0tPAl8qfTVs3yAowpWlwEH6i9EtvSY4dojXmvCrCu57vaKR5ZxDhudMjmNJk1eL9ZJHiigf9yZwgDq7//M9RLcHMNG5JktUzigWMrdVXqXacq/U+s8xzeMJJq5vU+Mg6HAoWmhwFcaLT9QPQds7FnknOVfSl5J12hEC/Lx/fswN+h5EGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16702,
+    "completion_tokens": 944,
+    "total_tokens": 17646,
+    "cost": 0.076785,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16692,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.076785,
+      "upstream_inference_prompt_cost": 0.062625,
+      "upstream_inference_completions_cost": 0.01416
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 28,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

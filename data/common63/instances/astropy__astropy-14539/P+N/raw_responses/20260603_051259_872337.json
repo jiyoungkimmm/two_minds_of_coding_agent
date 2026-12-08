@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431179-VAfJieOFepRCXfXgUhJy",
+  "object": "chat.completion",
+  "created": 1780431179,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me reproduce the issue first, then examine the diff.py file:",
+        "refusal": null,
+        "reasoning": "Great! I found the main file `./astropy/io/fits/diff.py` that likely contains the FITSDiff class. Let me first reproduce the issue, then examine the diff.py file to understand the problem.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Qp37YLTqsdmPSJgxx7PJzy",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nfrom astropy.io import fits\\nimport numpy as np\\n\\n# Create a FITS file with VLA column as described in the issue\\ncol = fits.Column('a', format='QD', array=[[0], [0, 0]])\\nhdu = fits.BinTableHDU.from_columns([col])\\nhdu.writeto('diffbug.fits', overwrite=True)\\n\\n# Compare the file to itself\\nprint(\\\"Comparing file to itself:\\\")\\nresult = fits.FITSDiff('diffbug.fits', 'diffbug.fits')\\nprint(f\\\"Identical: {result.identical}\\\")\\nprint(\\\"\\\\nFull diff report:\\\")\\nfits.printdiff('diffbug.fits', 'diffbug.fits')\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I found the main file `./astropy/io/fits/diff.py` that likely contains the FITSDiff class. Let me first reproduce the issue, then examine the diff.py file to understand the problem.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EucCCkgIDhABGAIqQMWn9fWACqVFuBw1zmeA6GsWTZlZPt4Vg+oMZ5x7u60u51JmB9fOmw5DjkkrQvemrNHwBtyLSSYTI9ngP3vR5qwSDEcsSJcOGkHDL3alTxoM64wLl2wmA8y/GpS9IjBXuMBBeanqREj20kffiQVEh6i/EptM708gEei2kxBXz571uVLXWz5bSjrp32pNr48qzAHqh49Vx+z2hxQyTaGsfhhAt+WJA/OEO79t1gsAVBJMgy6Gnyy4+EISg6xqJ9HIyOYnvx/+UyJGrQ942x2TuhGYqn/XslTXTMh+AHWKNxdQSK/kGJgAwFfv8v26eZQU2U7sEaX92hcJbGxfo3V3hDdf03A0WSPKvQpWcdyiCloAJAi9TM4VNL/DPdtdzDtUwMl/Crpe9JaLFGWa9hQ93QGri3/f3fmdLv2LfEGyY6yIkG5V3ZCpP2RahHPg3LMviHaaKKxoKF+gOvlPcqgYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2883,
+    "completion_tokens": 327,
+    "total_tokens": 3210,
+    "cost": 0.01570875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2873,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01570875,
+      "upstream_inference_prompt_cost": 0.01080375,
+      "upstream_inference_completions_cost": 0.004905
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 47,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

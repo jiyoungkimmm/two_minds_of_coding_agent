@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431944-EtRgcDjoVVL1zG56cXQw",
+  "object": "chat.completion",
+  "created": 1780431944,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The fix has been successfully applied. Let me compare our fix with the base class one more time to ensure consistency:",
+        "refusal": null,
+        "reasoning": "Perfect! The fix has been applied correctly. Let me now verify our changes are correct by:\n1. Comparing with the base class implementation\n2. Making sure we handle all the same exceptions\n3. Creating a patch file\n\nLet me check one more time that our fix matches the pattern used in the base class:\n\nBase class `__eq__` method (around line 724):\n```python\ndef __eq__(self, other):\n    if self is other:\n        return True\n\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n    ...\n```\n\nOur fixed `UnrecognizedUnit.__eq__` method:\n```python\ndef __eq__(self, other):\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n    return isinstance(other, UnrecognizedUnit) and self.name == other.name\n```\n\nThis looks correct! The exception handling now matches the base class, catching:\n- ValueError: for invalid unit strings\n- UnitsError: for unit-related errors\n- TypeError: for None and other invalid types\n\nNow let me create the patch file and submit it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_014rbCtFAAKbZuGy42pQBfJT",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '724,732p' /testbed/astropy/units/core.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The fix has been applied correctly. Let me now verify our changes are correct by:\n1. Comparing with the base class implementation\n2. Making sure we handle all the same exceptions\n3. Creating a patch file\n\nLet me check one more time that our fix matches the pattern used in the base class:\n\nBase class `__eq__` method (around line 724):\n```python\ndef __eq__(self, other):\n    if self is other:\n        return True\n\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n    ...\n```\n\nOur fixed `UnrecognizedUnit.__eq__` method:\n```python\ndef __eq__(self, other):\n    try:\n        other = Unit(other, parse_strict='silent')\n    except (ValueError, UnitsError, TypeError):\n        return False\n    return isinstance(other, UnrecognizedUnit) and self.name == other.name\n```\n\nThis looks correct! The exception handling now matches the base class, catching:\n- ValueError: for invalid unit strings\n- UnitsError: for unit-related errors\n- TypeError: for None and other invalid types\n\nNow let me create the patch file and submit it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Eu0JCkgIDhABGAIqQNEb3qKQ1j0qQ6OH/ps0ouhAO/cYfM+Rgsk27i5kTfUr+lcChPrFYoOuc9gy0TthpG2twh1yjIBIwQY6Jg5H9nISDIIW+qHgs3Kf+5ss7xoMZID8dxt2/AmTrJt2IjB1GdnIwwQwJoS0fwXTVsa8aCjsxDp6P0+fA59wjODgfsnRymVuePJTlKnE3DMkSNcq0ggUkpHuYHvZdi43I7I/ANkwNBEHDzsm4ioiv4ERVFdGB3A0hAOlPOtybZMMSXTy91AN4Cuo/Pw0C9fyd2cl772KKqT4ISIEM4O4g2GbPX82wEC2GJ64zLMeI9Gn5wN92kRh+cD1+6FrM8Xw/dwzSS6/CD6yZmySZSoN18YWgxGrzSYcLTxTZW5YBEUu3O4wVuQVyaiYSVHGAw66Gn8h7eFrPs7XJGxlEHpBW+0MPUdOjHnuC5Zsuw9nxRlhwUfPckGhMiDhKnTS4uUtE2eM847sVZM8vsWpvCUVZe2se9ocKlQdKn/NpsSKBbhsAfOr2/FSRerlJf/EaNr0ekOGu/ZB7pGnQR5Lq6fGy3rbE+gpLkCtLp4B87egTB0J6WU37n4BEBvf4VNXKTc1rCB4cwAxB3G64aUArfr8Gm/wL7LXmyvp9MbFioZwfSxpvktv2F3B8mFQTS3DkGYTcf2VXdJCPFQ4Qo2A4GSQhGz4WLchLcLnylFFB1U/jdqyw4WuEcmDIN+h+AaovSPE65qc3Mpb7womyiwfvPr4B0dmcBA3viKoVj+j+37MMm/2UvGjlprlcVdcbnei7SgOenG6QWabSbJBTiMjoQ8I/6iozIOZMBqpM8H/X2rPgFM1S6ieP3VHyQ9wCxHT+MYbM10/yXirG9nVVavp5xBFs5H6WCMj6OEXNtUUCNO4oWgSRDkMWSAJzeka8orTe+wqLZecv/SNsN+JlQWff/nAi/vtFc0fGx5RuPdr9Ol0qw3ONMKNYY1NlPnsLVA49nGSQkSOQbeudWwkVCZDv3/BoDRrbQvnr7g+6UiXWfehkfT2lniMkzaqKeziunBSl6lFlaaZr+l53wzTOrFGBOPtKgdVwt2p8iOiuZzqB5sQK1uWmZeLNuLmNf84pFzA3d2N7s7fjkaSOITjQIBknkCn4LxP+lLfWdWMoS6gELNWbVH0r/Q2vdEBUShYI2C1wNZCXvAqEzClTD+Pwd+2KxBv9x7H5mvpY+auHGNqSAf+lqpnzWW2N3nJfKHALZuvF8xorB3lyGioA25WfrBhgasTVUXvxc4BcCMZVKTCYpuM6qNAbg9AaDcHARNlc7QkCRnWxingdyk1iQV8/e1Rwnu+4PeWPgHg9ErSXmU2On3lbJ1MyWrlY5WqkZ2T/QTk/wVXVRHczMyjOiq4CL0C0e6hgNjK2a6aLDppoEbCIYLhjTOCijksp36iiN3rnx79H2RnOZqRxX7qiGu763kxctq1TMVYIlnUj3dnWyV0fBucx+jRRLI+YCLb9e7QJwREu8nLlbNHKAJAbrtbmfQqASbRtUp9IXF4q+kzkSZ2EXcFfn/2Nd8megbtHXKLmMdyjdXQmfxEq0l6vCiHPzx59oy5o20QkuLAPghZTFSPdRb2HPINZGLA+K8ceux9YTSUgLvHjDMAOiw/c8Ki9HZ8UQ7ufq0LN78adPTDBPWO9rE+TB36p4IlZTt2xhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16595,
+    "completion_tokens": 389,
+    "total_tokens": 16984,
+    "cost": 0.06805875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16585,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06805875,
+      "upstream_inference_prompt_cost": 0.06222375,
+      "upstream_inference_completions_cost": 0.005835
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 303,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

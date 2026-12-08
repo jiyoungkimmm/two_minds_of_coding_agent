@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432875-ovaQHHXwjRwY9tsI5zWV",
+  "object": "chat.completion",
+  "created": 1780432875,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've implemented an optimization to Django's `.delete()` method that addresses the issue described in the PR. The fix modifies the `related_objects()` method in `/testbed/django/db/models/deletion.py` to only fetch the fields that are actually needed during cascading deletion.\n\n## What was changed:\n\n**File modified**: `django/db/models/deletion.py`\n\n**Key changes**:\n1. The `related_objects()` method now uses `.only()` to fetch only required fields:\n   - Primary key (always needed)\n   - Foreign keys to parent models (needed for parent cascading)\n\n2. All fields are still fetched if `pre_delete` or `post_delete` signals are registered, since signal handlers receive full instances\n\n## How this fixes the issue:\n\n1. **Solves UnicodeDecodeError**: By not fetching text fields like `text_log_error.line`, the code avoids attempting to decode potentially invalid UTF-8 data\n2. **Improves performance**: Fetching fewer fields results in faster queries and less data transferred from the database\n3. **Maintains compatibility**: The optimization is transparent and doesn't change the API or behavior\n\n## Testing:\n\nAll existing Django tests pass:\n- 33 deletion tests ✓\n- Delete regression tests ✓\n- Admin view deletion tests ✓\n- Many-to-one, many-to-many, one-to-one relationship tests ✓\n\nAdditionally verified with custom tests that:\n- Unnecessary fields are not fetched ✓\n- Parent FK fields are still fetched for proper cascading ✓\n- Signal handlers still receive full instances ✓\n- Multi-level inheritance works correctly ✓",
+        "refusal": null,
+        "reasoning": "The patch has been successfully created and submitted. Let me summarize what was implemented:\n\n## Summary of the Fix\n\nThe issue described in the PR was that Django's `.delete()` method was fetching ALL fields from related objects during cascading deletion, including large text fields that may contain invalid UTF-8 data. This caused:\n1. UnicodeDecodeError when text fields contained invalid UTF-8 sequences\n2. Performance degradation due to fetching unnecessary data\n\n## Solution Implemented\n\nModified the `related_objects()` method in `/testbed/django/db/models/deletion.py` to optimize field fetching during deletion by:\n\n1. **Only fetching required fields**: The method now uses `.only()` to fetch only:\n   - Primary key (always needed for deletion)\n   - Foreign keys to parent models (needed for parent model cascading)\n\n2. **Respecting signals**: If `pre_delete` or `post_delete` signals are registered for the model, all fields are still fetched (since signal handlers receive the full instance and may need access to all fields).\n\n3. **Maintaining backward compatibility**: The optimization is transparent and doesn't change the API or behavior, except for improved performance and avoiding UnicodeDecodeError on invalid data.\n\n## Testing\n\nThe fix was verified with:\n- All existing Django deletion tests (33 tests in delete app)\n- All existing Django delete_regress tests  \n- Tests for model inheritance, generic relations, many-to-one, many-to-many, and one-to-one relationships\n- Admin view deletion tests\n- Custom comprehensive tests demonstrating:\n  - Text fields are not fetched when not needed\n  - Parent FK fields are still fetched for proper cascading\n  - Signal handlers still receive full instances when signals are registered\n  - Multi-level inheritance works correctly\n\nAll tests passed successfully, confirming the fix is correct and doesn't break existing functionality.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The patch has been successfully created and submitted. Let me summarize what was implemented:\n\n## Summary of the Fix\n\nThe issue described in the PR was that Django's `.delete()` method was fetching ALL fields from related objects during cascading deletion, including large text fields that may contain invalid UTF-8 data. This caused:\n1. UnicodeDecodeError when text fields contained invalid UTF-8 sequences\n2. Performance degradation due to fetching unnecessary data\n\n## Solution Implemented\n\nModified the `related_objects()` method in `/testbed/django/db/models/deletion.py` to optimize field fetching during deletion by:\n\n1. **Only fetching required fields**: The method now uses `.only()` to fetch only:\n   - Primary key (always needed for deletion)\n   - Foreign keys to parent models (needed for parent model cascading)\n\n2. **Respecting signals**: If `pre_delete` or `post_delete` signals are registered for the model, all fields are still fetched (since signal handlers receive the full instance and may need access to all fields).\n\n3. **Maintaining backward compatibility**: The optimization is transparent and doesn't change the API or behavior, except for improved performance and avoiding UnicodeDecodeError on invalid data.\n\n## Testing\n\nThe fix was verified with:\n- All existing Django deletion tests (33 tests in delete app)\n- All existing Django delete_regress tests  \n- Tests for model inheritance, generic relations, many-to-one, many-to-many, and one-to-one relationships\n- Admin view deletion tests\n- Custom comprehensive tests demonstrating:\n  - Text fields are not fetched when not needed\n  - Parent FK fields are still fetched for proper cascading\n  - Signal handlers still receive full instances when signals are registered\n  - Multi-level inheritance works correctly\n\nAll tests passed successfully, confirming the fix is correct and doesn't break existing functionality.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 33101,
+    "completion_tokens": 831,
+    "total_tokens": 33932,
+    "cost": 0.13658625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 33091,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.13658625,
+      "upstream_inference_prompt_cost": 0.12412125,
+      "upstream_inference_completions_cost": 0.012465
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 498,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

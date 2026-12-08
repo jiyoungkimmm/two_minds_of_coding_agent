@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433604-NQGtQadJTMUEJ5eGoB1n",
+  "object": "chat.completion",
+  "created": 1780433604,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! The performance is good. Now let me test some edge cases and ensure the decorator works correctly:",
+        "refusal": null,
+        "reasoning": "Great! The performance looks good. Now let me verify that the @keep_lazy decorator still works correctly and that our changes don't break anything. Let me run some more comprehensive tests:\n\n1. Test with lazy strings\n2. Test integration with conditional_escape()\n3. Test that SafeString is properly maintained\n\nThen I'll create the final patch.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01931EDCgYvnFeqoPv7mKLfz",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_comprehensive.py << 'EOF'\\n#!/usr/bin/env python\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.utils.html import escape, conditional_escape\\nfrom django.utils.safestring import SafeString\\nfrom django.utils.functional import lazy\\n\\nprint(\\\"Test 1: Basic escaping\\\")\\nresult = escape(\\\"Test <b>bold</b> & 'quotes'\\\")\\nprint(f\\\"Result: {result}\\\")\\nprint(f\\\"Type: {type(result)}\\\")\\nassert '&lt;' in result\\nassert '&amp;' in result\\nassert '&#x27;' in result\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 2: Empty string\\\")\\nresult = escape(\\\"\\\")\\nprint(f\\\"Result: '{result}'\\\")\\nprint(f\\\"Type: {type(result)}\\\")\\nassert result == \\\"\\\"\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 3: String with no special characters\\\")\\nresult = escape(\\\"Hello World\\\")\\nprint(f\\\"Result: {result}\\\")\\nassert result == \\\"Hello World\\\"\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 4: SafeString input\\\")\\nsafe = SafeString(\\\"<b>Bold</b>\\\")\\nresult = escape(safe)\\nprint(f\\\"Input type: {type(safe)}\\\")\\nprint(f\\\"Result: {result}\\\")\\nprint(f\\\"Result type: {type(result)}\\\")\\n# Note: escape always escapes, even SafeString\\nassert '&lt;b&gt;' in result\\nassert isinstance(result, SafeString)\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 5: Conditional escape with SafeString\\\")\\nsafe = SafeString(\\\"<b>Bold</b>\\\")\\nresult = conditional_escape(safe)\\nprint(f\\\"Result: {result}\\\")\\n# Conditional escape should NOT escape SafeString\\nassert result == \\\"<b>Bold</b>\\\"\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 6: Conditional escape with regular string\\\")\\nresult = conditional_escape(\\\"<b>Bold</b>\\\")\\nprint(f\\\"Result: {result}\\\")\\nassert '&lt;b&gt;' in result\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 7: Unicode characters\\\")\\nresult = escape(\\\"Hello 世界 & <test>\\\")\\nprint(f\\\"Result: {result}\\\")\\nassert '世界' in result  # Unicode should pass through\\nassert '&amp;' in result\\nassert '&lt;' in result\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 8: @keep_lazy decorator with lazy strings\\\")\\nlazy_str = lazy(lambda: \\\"Test <html>\\\", str)()\\nresult = escape(lazy_str)\\nprint(f\\\"Result: {result}\\\")\\nprint(f\\\"Result type: {type(result)}\\\")\\nassert '&lt;html&gt;' in result\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 9: All special characters\\\")\\nresult = escape('& < > \\\" \\\\'')\\nprint(f\\\"Result: {result}\\\")\\nassert result == '&amp; &lt; &gt; &quot; &#x27;'\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"Test 10: Already escaped content (should double-escape)\\\")\\nresult = escape(\\\"&lt;test&gt;\\\")\\nprint(f\\\"Result: {result}\\\")\\nassert result == \\\"&amp;lt;test&amp;gt;\\\"\\nprint(\\\"✓ Passed\\\\n\\\")\\n\\nprint(\\\"\\\\n✅ All tests passed!\\\")\\nEOF\\npython /tmp/test_comprehensive.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The performance looks good. Now let me verify that the @keep_lazy decorator still works correctly and that our changes don't break anything. Let me run some more comprehensive tests:\n\n1. Test with lazy strings\n2. Test integration with conditional_escape()\n3. Test that SafeString is properly maintained\n\nThen I'll create the final patch.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoAECkgIDhABGAIqQNreu+bDwH4nHjxfaNUb6L5QqbUbb3wsnWSYGaTdE54x5c2pDiU08t7Stj9c00yYjxCFm4HmLQ3sVVXWNosVHAwSDEf1Fmnejyodwn4NeBoMpJJEsxWRLDqon9yFIjBufRq862JZ0UUA4P+uHgxhvZvXr6wM8rQQJDYCSBqJ0huj+GsUAxKR/zG9RJypNDMq5QJFrBYHledE9K20JcRJuo8cnqKv7r5JKU/h/efhZOdh/1T7XI8mDX80aFCEfTVyJu2CLqx/9B9Ims6I6kPfEliEsVqEdKAOQmDZo0Is3Fufq1YkewyX6dFR+Mch3f974TJRXkdpcyYrMuZsmDoAJx9cfFwDxael2bnp1t1QnFSkKWQRvB06t3UUNE3U68rBNpX7UNnlQSy46v6F63GyBbnMVDYuZ/f+TN2dNW8HJHWpbqR6OcCFn7lKB8A9XZNInWNHqTz8KARaf0NBQHotUbIDfbxsOeEGxvAnJhbO6FYjxKnyJWJGvhfebkFPn48yP2Hw1Hv6JYjhZm8V3FkEF5x2zTBn06vnkhoJgC69wpkKPYqy6HSxXfTpi5DcEX2ohYM48PvmQyZHrxJ+ZBB7s0VA6h4H4uQx4c8qG3ofsJDa+IGL8NVhbJSiL4WMx4z9cgYtJrIZOZhsx545o1aBbZ6WVPKe1+IYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11972,
+    "completion_tokens": 1012,
+    "total_tokens": 12984,
+    "cost": 0.0600675,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11962,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0600675,
+      "upstream_inference_prompt_cost": 0.0448875,
+      "upstream_inference_completions_cost": 0.01518
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 91,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

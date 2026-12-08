@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432188-bf8ViIS9ft6GrmJlAfsC",
+  "object": "chat.completion",
+  "created": 1780432188,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me set up the environment properly:",
+        "refusal": null,
+        "reasoning": "Good, we're in /testbed which contains the Django source code. Let me try to set up the environment properly and run a reproduction script. Since we're in the Django source directory itself, I should be able to import it directly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01L8us89Uc2x1YA28V3gvfWx",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\nimport django\\nfrom django.conf import settings\\n\\n# Add testbed to the path\\nsys.path.insert(0, '/testbed')\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'django.contrib.contenttypes',\\n            'django.contrib.auth',\\n        ],\\n        SECRET_KEY='test-secret-key',\\n    )\\n\\ndjango.setup()\\n\\nfrom django.db import models\\nfrom django.db.models import Count, Case, When, Q, IntegerField\\n\\n# Create a simple model\\nclass Article(models.Model):\\n    title = models.CharField(max_length=100)\\n    status = models.CharField(max_length=20)\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Test the Count with Case and distinct combination\\nfrom django.db import connection\\nfrom django.db.models.sql import Query\\n\\n# Create aggregation with Case and distinct=True\\ncount_aggregation = Count(\\n    Case(\\n        When(status='published', then=1),\\n        output_field=IntegerField()\\n    ),\\n    distinct=True\\n)\\n\\n# Create a simple query to generate SQL\\nquery = Query(Article)\\ncompiler = query.get_compiler(using='default')\\n\\n# Resolve the aggregate expression\\nresolved = count_aggregation.resolve_expression(query, allow_joins=True)\\n\\n# Generate SQL\\ntry:\\n    sql, params = resolved.as_sql(compiler, connection)\\n    print(\\\"Generated SQL:\\\", sql)\\n    print(\\\"Parameters:\\\", params)\\n    \\n    # Check if the problem exists\\n    if 'DISTINCTCASE' in sql:\\n        print(\\\"\\\\n❌ BUG CONFIRMED: Missing space between DISTINCT and CASE\\\")\\n    else:\\n        print(\\\"\\\\n✓ SQL looks correct\\\")\\nexcept Exception as e:\\n    print(f\\\"Error: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good, we're in /testbed which contains the Django source code. Let me try to set up the environment properly and run a reproduction script. Since we're in the Django source directory itself, I should be able to import it directly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpEDCkgIDhABGAIqQGXNGcx1uIa+AatsdZeZGyRoeJO5VokMqkfZRu106/u1n6TJQs8unCJCjxOVVgv9QSyMVzVrDrItIwGYr22eUHESDP1Fwy0dDdmgfvSx5xoM6pDJa9xNQhsPHXovIjArXNg5TGBW33M0K/2sQqVr1u3g66Wu9T9GaiR5qbTXFueFmxFohGYUcn4xADAM2+oq9gFbyo4AYxvDMEm5sCw3mmtwj84REopb6Xl0AdpeTZ4jByrGIRloYbNrYWdeBSAx2RdFTyuM0/Su4mQTgd53QwMH2O0vfBGGoBejYD4kM6ah4UGYvxMab3kFAajnWWVykOLc7Yypkp75N9JtMlrL1toFYbOuFIzTbVkvEqHBmI/sd+xDhbDMDMRiYMWvhp3jjHMY5Yo1q+itY4JbLtHaMAKSVb/i4J7LKrFJ8N2+d45jruVpjzRzuPvZlaSRySpsqFztXH16zBrGx4lkOTRu7jNvOCairjQD+fQG1GYNOAi9u9czdL6aagL+41xmfqNCFCMDVfHj8iEYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6312,
+    "completion_tokens": 655,
+    "total_tokens": 6967,
+    "cost": 0.0334875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6302,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0334875,
+      "upstream_inference_prompt_cost": 0.0236625,
+      "upstream_inference_completions_cost": 0.009825
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 58,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

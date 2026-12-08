@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431638-NvrFdwMLjbXffFHDWtZH",
+  "object": "chat.completion",
+  "created": 1780431638,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the `_format_long_image` method which handles long string values:",
+        "refusal": null,
+        "reasoning": "Now let me look more closely at the `_format_long_image` method and see how strings are being formatted when they exceed the card length:\n\n```python\ndef _format_long_image(self):\n    \"\"\"\n    Break up long string value/comment into ``CONTINUE`` cards.\n    ...\n```\n\nLet me look at this method and also understand the parsing better.\n\nFrom what I can see:\n1. `_format_value(value)` at line 1265 shows that strings are formatted by replacing single quotes with double single quotes: `exp_val_str = value.replace(\"'\", \"''\")`\n2. `_parse_value()` at line 751 shows that when parsing, double single quotes are converted back: `value = re.sub(\"''\", \"'\", m.group(\"strg\"))`\n\nThe issue seems to be related to long strings that need CONTINUE cards. Let me look at the `_format_long_image` method.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Xiyzsy8rnJVD8x3BYU9HQp",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '1050,1200p' /testbed/astropy/io/fits/card.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now let me look more closely at the `_format_long_image` method and see how strings are being formatted when they exceed the card length:\n\n```python\ndef _format_long_image(self):\n    \"\"\"\n    Break up long string value/comment into ``CONTINUE`` cards.\n    ...\n```\n\nLet me look at this method and also understand the parsing better.\n\nFrom what I can see:\n1. `_format_value(value)` at line 1265 shows that strings are formatted by replacing single quotes with double single quotes: `exp_val_str = value.replace(\"'\", \"''\")`\n2. `_parse_value()` at line 751 shows that when parsing, double single quotes are converted back: `value = re.sub(\"''\", \"'\", m.group(\"strg\"))`\n\nThe issue seems to be related to long strings that need CONTINUE cards. Let me look at the `_format_long_image` method.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErIHCkgIDhABGAIqQJr8x0QTds4AjevFDtiiAcQr0iH5CbR5dqxn6c6jP/oISUTt1QinPYqaQR5+pAUyNLlRM2S6yYf3yvF0vzrJkwgSDPjCRZhodQRKVtvP3hoMW5IYBdfr49+SkUIkIjAQ7S6PfPK79rt+oF/IEh/RRWli5P9LZo8pn3s+q3hlSopwDOd7TxsX5/RHAEZDtQ0qlwb8BGZSI3JRWlODhRGMG6S5gxjBCXE9pG7hovinDaU3k8p94pDcZk1bC9dIPf9O1y3fWcXiFXIFu9KGOGl06jtS8hdCuPeT2b74Mh9VdQXy7Jk+TQZBfRQkWD1AdK3oxTC4/g4NYUVGWCiErEfy/AG0CND/uQpA0DyL8wLy3XKYb6e3lShsLhrwWpyr7NrHUAtY9Hw+UhucO5wY5i4HsDs6w9aGRDKZXCMr51RqLFxrRJe94bo1T5jZ7yvfE6eKTG05jXuA2joAfrgiDAKpx0iBEVg1NBzm5/v0oTB6MvI4bjHytox57t+xvyeeTKN95S+0HjMx0eBmeNtNAPn/NetbXkH1L2dKar0T+XRVK84zHshdKAjjEzEdszykpDqEjLki2BN3Xocm4/5C1QNv9S7vy5R3n8dcyne4ylat5Isc3NtnSJlvsKeIIAgIrzkOA/Wd+Fjo8TrT7CWCikTjwBIMNi9QVIJw9jrCkYu+5cYSdlb630n3okY+K0DPm1fYb3d4zy7u0REajP7k8KoZN8yFjsOyN/1zAhX+KwqQQYbhMkBqhI/0AaYJAdPHtBUd6KauAINOthap1UyYoU2U2cisgbadFSwkO4ls1NoKTVdNCg4CDC8Y3C6Y9sQkjWe2EIGFP3OjXrAANrdz5lXuD/auIw9yqRNNCEQ8og33/DF9V6fUWkg0jR4PnKxyO6wA/hMhZWTIdOU8kJM3/Xkc1RB1ULfU8EiID0w7PShQkdUrGYnTenFMhnQDh0uehAatVG+1nmH+pmiqwZwehGsmg1aDxlXcSTJCFK8BA+bnXywi1hMvhraU6EXdYem+4mTtCuOmAZSIfi5NLofh63cQuRoTke4kRX0URsIzd4Z1zkg6l9FDltmOVA/OpbdzCubgUEyhK34PT1JtGJcQLhXPtNLXiJPRQNKCsVseLZgHpC9gsqH8Z5pPqXq1GF1Iq1Mwwk5eAHJ/P5iAAI/xsvgjghy1kUpp/inLiaSoEYOGlmpM+3TpY2gDAYsS7dV43HD5KswgbjViD+YZljVqzHAnBxVk4A9e+FyRFRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 9755,
+    "completion_tokens": 319,
+    "total_tokens": 10074,
+    "cost": 0.04135875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 9745,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04135875,
+      "upstream_inference_prompt_cost": 0.03657375,
+      "upstream_inference_completions_cost": 0.004785
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 207,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

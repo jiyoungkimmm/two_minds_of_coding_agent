@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432178-r9bnsoUQJTyV5PI3aVI0",
+  "object": "chat.completion",
+  "created": 1780432178,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check the file_move_safe function to understand how it handles permissions:",
+        "refusal": null,
+        "reasoning": "Let me understand the issue:\n\n1. The problem is that when FILE_UPLOAD_PERMISSIONS is not set (None by default), uploaded files end up with different permissions depending on whether:\n   - MemoryUploadedFile was used (for small files)\n   - TemporaryUploadedFile was used (for large files)\n\n2. When TemporaryUploadedFile is used, it has a `temporary_file_path()` method, which returns the path to a temporary file created with `tempfile.NamedTemporaryFile`. These files typically have 0o0600 permissions for security reasons.\n\n3. The code calls `file_move_safe(content.temporary_file_path(), full_path)` for temporary files, which likely uses `os.rename()` or similar, preserving the 0o0600 permissions.\n\n4. For MemoryUploadedFile (which doesn't have `temporary_file_path()`), the code uses `os.open(full_path, self.OS_OPEN_FLAGS, 0o666)` which respects the system umask, typically resulting in 0o644 permissions.\n\nThe PR suggests setting a default value for FILE_UPLOAD_PERMISSIONS to 0o644 to make the behavior consistent.\n\nLet me check the file_move_safe function to understand how it handles permissions:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_0119nbM7Wu4x9UevVWZN2o3d",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -r \\\"def file_move_safe\\\" /testbed --include=\\\"*.py\\\" | head -5\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_018EUesQMfAf7E2y3tyPY2TR",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/core/files/move.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue:\n\n1. The problem is that when FILE_UPLOAD_PERMISSIONS is not set (None by default), uploaded files end up with different permissions depending on whether:\n   - MemoryUploadedFile was used (for small files)\n   - TemporaryUploadedFile was used (for large files)\n\n2. When TemporaryUploadedFile is used, it has a `temporary_file_path()` method, which returns the path to a temporary file created with `tempfile.NamedTemporaryFile`. These files typically have 0o0600 permissions for security reasons.\n\n3. The code calls `file_move_safe(content.temporary_file_path(), full_path)` for temporary files, which likely uses `os.rename()` or similar, preserving the 0o0600 permissions.\n\n4. For MemoryUploadedFile (which doesn't have `temporary_file_path()`), the code uses `os.open(full_path, self.OS_OPEN_FLAGS, 0o666)` which respects the system umask, typically resulting in 0o644 permissions.\n\nThe PR suggests setting a default value for FILE_UPLOAD_PERMISSIONS to 0o644 to make the behavior consistent.\n\nLet me check the file_move_safe function to understand how it handles permissions:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvgJCkgIDhABGAIqQI4U2pHWFsg7ta2931BM3hhzH1mcstBhRLSprkDcaegambbyrrZnb6LOmJBrvKsc9+5VSt8DnKCk08VZnxTAVxQSDN+kFnxG2dvyr0NwgBoMm39VPPYzFvq2ppFpIjAp77RtcAfOJBejz/mDjuc+2os3kcrnS6bjQ6gZXFDZlvTgPzY1RkZjWhjXcyCmXccq3QjWpKEoJoZ9iEx6skj1n2QjOGDBeC0Ur+Dz67Bk/F3+P4mjPdfXr9cT5vkggDmURosSx3cQpuYWLEKttHpBPmebUP1wShHEThEnsjyb9HCMrzUfykmZSlmAfnJoj47klhicK5XkQc85Tl1gJjOaweYQwSVni269b7aoTXoxPvKxn8i5xnO4KPUms/5is70sHq8fN/8gcjiPAFY2oUmaUE0Y/W8A8f6m4LU1OJFToji85J0Jn8fjWUDiDK7FtpIfY3TXEyivhusnW/sAyDHd2X+EeZZPcam3Tg/qE0cIymrXXpkMVFxzBFsuaRXYwPGQ0MP1DZKTXuxz8lsGhssaNzOck+nCz8AMj3uld2oKAFV5IMmyY1+vTpdpYAXiH8lT3mIvY6dVQ7ov1EZav7Qy/1fCE+GWEjHwqW6GzojKFv7FPvFWnACVwegsV8lBJlfFdUvhrA9KelcOnAY+BUlGH+1U/ZN7+sOA3WEPtdIrjmnCK7EqXPAAUrCW99M1rUm/IAeIJpb1QmccwDxleWfu8uo7r+zU+rStEOJlNeNkRy9rNoteIy267VtGJiHnlaOeihbnFVo1BzDTR6rFv/RgQrq3Zp91Ok8N7PfbZnOmyqAnTkQV7oZ5q7i/7b7N2QPJ/rIm0ObtQHLo41ZDb/hHL9FtsL/SPyYrZIMZirq8ekE4IblKBmq2Fa2no6CeoC6s9sf3u8J6UzzIaeGOVq1CbBSIuyXoP0Kp1zIQFL8YY1AdHI7T/H2w13NP//h2F7g1spJ83dvzDjX1Qit/fUszzd3ys/wtKlBcPT2gzQDmkl94SsWP+h3vT8UapmjxVgMEmzgn+8FbzwIjbPEH0/R+gscvWuYEeEznDTwVqDQhEBnSMtzoT5i7ewvHgB4OEA69ofyIobQwo338wqUC1pGDwimE0/sF4qpxNtz0no6GPOSz5yhcsc5DVd5012H03M3cRcSuV3g8eS07EQ/SKRyka8+1AHA5eZC0GJ23e8C6pCUPgU2jVI3R0hox09p0yWz6hq+Orb6NBZnEGcR+5w7D0g+CVlDSPcJMHzO7i5rj9CCjcokWsAYuFKUnf/+SQ0ZNqup9HiWvH1b0ShPYk4HrenaEklOH2BKiUVVsNWyd4hvyBmBvxH5bTgLLHsdmkXy1CmYe91hEEMCCe0PwDaGheLjJ3+/z8eAf1KxGZpmgORWgT701T62eI3ffUzW3F7aDuTVkYPq548sTS37F+G30fcQW0zeFowD8SN7L9z8OGLKEFMkKa/E5vjzeYCPU4tLo6uBPVARI02iMwRulsrCWNaXq/Idv5S14Bkhus0odRqiFAm3jwjzS0bgigF8xyjrkTuh0CbmvPzBt9pXSO3i05UiBKFMgKew8nMIPlHDqakWIhUa2+TWQU/JPMuXVX0rhH63rgwqxd4fdhTIlpupoD7jBlNeom7BLqVcsZ7qkSrHV6P161KsbgwPnNXDahrqEBHEMeg6UgbnmzmWcclkZGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3762,
+    "completion_tokens": 456,
+    "total_tokens": 4218,
+    "cost": 0.02094,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3752,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02094,
+      "upstream_inference_prompt_cost": 0.0141,
+      "upstream_inference_completions_cost": 0.00684
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 287,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

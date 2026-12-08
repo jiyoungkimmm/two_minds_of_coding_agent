@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431078-XiWfERb5aWXZI05v1k8n",
+  "object": "chat.completion",
+  "created": 1780431078,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I need to explore the CDS format parser and reproduce the issue. Let me start by creating a test file and reproduction script.",
+        "refusal": null,
+        "reasoning": "Great! I found the relevant file `/testbed/astropy/io/ascii/cds.py`. This is likely where the CDS format parsing is implemented. Let me first create a reproduction script to verify the issue, then explore the CDS parser code.\n\nKey observations from the PR:\n1. The input unit `10+3J/m/s/kpc2` should be parsed as `1e+3 J / m / s / kpc2` (using proper order)\n2. But it's being parsed as `1e+3 J s / (kpc2 m)` - the order is wrong\n3. Similarly, `10-7J/s/kpc2` should be `1e-7 J / s / kpc2` but comes out as `1e-7 J kpc2 / s`\n\nLet me start by:\n1. Creating a reproduction script\n2. Looking at the CDS parser code to understand how units are parsed\n3. Fixing the unit parsing logic",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01381zpQepkrxJLaXpWUeAKd",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_mrt.txt << 'EOF'\\nTitle:\\nAuthors:\\nTable:\\n================================================================================\\nByte-by-byte Description of file: tab.txt\\n--------------------------------------------------------------------------------\\n   Bytes Format Units          \\t\\tLabel      Explanations\\n--------------------------------------------------------------------------------\\n   1- 10 A10    ---            \\t\\tID         ID\\n  12- 21 F10.5  10+3J/m/s/kpc2    \\tSBCONT     Cont surface brightness\\n  23- 32 F10.5  10-7J/s/kpc2 \\t\\tSBLINE     Line surface brightness\\n--------------------------------------------------------------------------------\\nID0001     70.99200   38.51040      \\nID0001     13.05120   28.19240      \\nID0001     3.83610    10.98370      \\nID0001     1.99101    6.78822       \\nID0001     1.31142    5.01932      \\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I found the relevant file `/testbed/astropy/io/ascii/cds.py`. This is likely where the CDS format parsing is implemented. Let me first create a reproduction script to verify the issue, then explore the CDS parser code.\n\nKey observations from the PR:\n1. The input unit `10+3J/m/s/kpc2` should be parsed as `1e+3 J / m / s / kpc2` (using proper order)\n2. But it's being parsed as `1e+3 J s / (kpc2 m)` - the order is wrong\n3. Similarly, `10-7J/s/kpc2` should be `1e-7 J / s / kpc2` but comes out as `1e-7 J kpc2 / s`\n\nLet me start by:\n1. Creating a reproduction script\n2. Looking at the CDS parser code to understand how units are parsed\n3. Fixing the unit parsing logic",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsYGCkgIDhABGAIqQPm5VQFB2aaAy5tK0ztzi5reHs0Kx0OSN3OLYCPEyMfrfgcXBW7bsWjuir7kvRnM+Xca+t0vRbp+UBbop3BlUGUSDPmKch/o/nFDtTvvfBoMy3Qt/d6Ekog1CYP+IjBjANvSC6/fGidAKgnxIHiMucOAocujNpZJIw+1RZJzW25TWsPIIKzi3zUQNV3XIDcqqwXk0vcjdTjyRJjepOGyfm6IY0EGzNNHleLbhAknvTqt3BojeS1b2M62xsgcDqDaJ0kqa0mqzMkiToi0HQtKdBnqPqhvt66zIunajupmWaOPAjoCqFkWBOCdtqHUAX/a8xrexoTRwMC71x6uWSeTVHt1x4gshoNl+XtKxuXjhbKlR6RL6jecR37yxmQ2dTsFgjNsgELifbZ9Z4kZO0YmwX8KFza7y6iAxcdrre2Dp+Hi7Z+0jRcJ+2K8f3w6GJV1llFFZpaoJ+iGPNfh3Ys0FGh0MOSvRYdHxpa08BxH3kBawYAm3hkM/5X8S5V0wqWclLaTWD1xq104yNuyjEixnCy9RWOy7gvH5A6pK0/4+CpCRfGyjHCKBGBMSzyt3v+XrywPedqM79YlT0KOY9nCEKZ6kLeI/oj9eI13fQNadJ3w8r+5UC8vCMHu/Kq//kPvhzOtKf8isS0FKEnpKzum+4CKIMNapbiwozL1PQpfTL5fv1J0+rhLhN0XVhrt3UgJgj4e/7js0HE3809hYOfXNFNBD/59QfGvLybVQxXnOaW8A/RJ81ZlLc6T1B4RjZAqgBy59zQS7TWXfez1olIf8ZteLKQSElR8nFheLGsiWTp2SBnTl6iC+kVPIiTtOVRWTliukZPQbDF55UuYumn80KcRP7yj/1VhDokEnh8tqv0tEIJnWbJqwamDBkqDBMTULXwTH+WBDa1oGbd9XDgHbwOB4CSH25FJih2XM9H19xIDwKTwjTctLbAwNsav7BqyzN72nba8xCDMoUEoiWJULN519ZQzxqA510CGtz1GH1SNPDv4PChiQKGPHG63oBOvK3XyiGBPGgf0hozZ1C10HgkWia2Ch9E+JIy9EvWm0bFg1YiTakazKGxiuM4tmWNK3V0iQyfQUgZzqJqh3RgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3901,
+    "completion_tokens": 538,
+    "total_tokens": 4439,
+    "cost": 0.02269125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3891,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02269125,
+      "upstream_inference_prompt_cost": 0.01462125,
+      "upstream_inference_completions_cost": 0.00807
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 177,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

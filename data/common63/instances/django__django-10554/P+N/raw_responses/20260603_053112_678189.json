@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432272-vs6MhJNhLKrTmJHmkeuR",
+  "object": "chat.completion",
+  "created": 1780432272,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "There's an issue with nested unions. Let me investigate:",
+        "refusal": null,
+        "reasoning": "There's an issue with Test 5. Let me investigate what's happening with nested union operations. Let me trace the issue:\n\nThe problem might be that when we have nested unions, one of the combined_queries itself has combined_queries, and when we clone the outer one, we're cloning the inner queries which also have combined_queries, but those inner combined_queries might be None initially.\n\nLet me check if combined_queries could be None or if there's another issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01HYnYJiWSBiFFLYQsVRy9sJ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python -c \\\"\\nimport os\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models, connection\\n\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    class Meta:\\n        app_label = 'test_app'\\n\\nwith connection.schema_editor() as schema_editor:\\n    try:\\n        schema_editor.delete_model(Number)\\n    except:\\n        pass\\n    schema_editor.create_model(Number)\\n\\nNumber.objects.all().delete()\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\nprint('Testing nested unions:')\\nqs1 = Number.objects.filter(num__lte=11)\\nqs2 = Number.objects.filter(num__gte=17)\\nunion1 = qs1.union(qs2)\\n\\nprint('union1.query.combined_queries:', union1.query.combined_queries)\\nfor i, q in enumerate(union1.query.combined_queries):\\n    print(f'  combined_queries[{i}].combined_queries:', q.combined_queries)\\n\\nqs3 = Number.objects.filter(num=14)\\ntry:\\n    union2 = union1.union(qs3)\\n    print('union2.query.combined_queries:', union2.query.combined_queries)\\n    for i, q in enumerate(union2.query.combined_queries):\\n        print(f'  combined_queries[{i}].combined_queries:', q.combined_queries)\\nexcept Exception as e:\\n    print(f'ERROR creating union2: {e}')\\n    import traceback\\n    traceback.print_exc()\\n\\\"\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "There's an issue with Test 5. Let me investigate what's happening with nested union operations. Let me trace the issue:\n\nThe problem might be that when we have nested unions, one of the combined_queries itself has combined_queries, and when we clone the outer one, we're cloning the inner queries which also have combined_queries, but those inner combined_queries might be None initially.\n\nLet me check if combined_queries could be None or if there's another issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvwECkgIDhABGAIqQNy9LhDhvNnk7oi6uzD/ymLOzN8XyTTu5WhOJy8wcBh+xUC5kLPFkorIeTMZf/B2ufXLoMtK7ThTQJQiERk7cCcSDFmcRfE1RGbf1qI5NhoMxEtdEpLXbfrqCnp8IjDhed/OEGdalx06uepvXyAK3tO70rP+Hw/zC13xFFNm4aZ9AxDpknISsa1djd0rbe4q4QNss6eLYeJ/BCsfwBUeGOeoL+a2un9btLKpgYjq1tP/ILKqCEz2igl5Uq1P+uqTMO6g/wF1hJAt4dx2O2IJRUxG/igaEG65uAXCRFWOio9Rt2u8O1CaEtIz+on7lVynkJPiZ8OcRpiML69qKucNWml+9Y1n+NH9zOo5ZgWh38rAhT+p/a2If+h7EvWS8PplQlu05q/md5HkR6Xmt6PgLmRUu1J9QAKsgrYnY2etcqUqaFfNPaQlnQ0K/0ITJA8exuBfQWBanIAzVbr4q96xK8ef8W2/wcmcpTbMQTgKZuScgZWNrFZPV56yYl1ysTrQOqGJXaxh1t5AXCgwkkO8DuPmg8HX8FvIiO7w+Nr9KURMy9X6XU/karPpJXqsiUyDt7jdmG/9LRqxelOpvEFHbtZpjAqJeey1Wq/4JlNO2IwkDG025eo9MIEtJk9fKIdzehbJuA9yEmwlZcKk6imrylDZsqtolN1fne500YQ/CDuw13XzZiazFbXlp4RqUUSBnU32K6jF5CtuZaP8ofdXcHePuDx1bbHYzB+pPQZ4kVNVyw81F0mA0ZV8dVDpo1XWSQ2HQDjK3U2rcZnf8bL9hUJk4Ar5VDEJh9nWWr11ArNf95uxhPFQEFjnymFAg5fSGUP2GAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 25240,
+    "completion_tokens": 597,
+    "total_tokens": 25837,
+    "cost": 0.1035975,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 25230,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.1035975,
+      "upstream_inference_prompt_cost": 0.0946425,
+      "upstream_inference_completions_cost": 0.008955
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 120,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433021-vLbkj5BJ6lpV64V1bTpK",
+  "object": "chat.completion",
+  "created": 1780433021,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me test that we didn't break the normal case (with __init__.py):",
+        "refusal": null,
+        "reasoning": "Excellent! The fix works. Now let me also test with a traditional migration directory (with __init__.py) to ensure we didn't break anything:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016KsKjCJReWSnbky3WaQ4hm",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_normal_migrations.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to verify normal migrations still work with __init__.py\\n\\\"\\\"\\\"\\nimport os\\nimport sys\\nimport tempfile\\nimport shutil\\n\\n# Add Django to path\\nsys.path.insert(0, '/testbed')\\n\\nimport django\\nfrom django.conf import settings\\n\\n# Create a temporary directory structure\\ntemp_dir = tempfile.mkdtemp()\\nprint(f\\\"Created temp directory: {temp_dir}\\\")\\n\\ntry:\\n    # Create an app structure with migrations directory WITH __init__.py (normal package)\\n    app_dir = os.path.join(temp_dir, 'normal_app')\\n    migrations_dir = os.path.join(app_dir, 'migrations')\\n    os.makedirs(migrations_dir)\\n    \\n    # Create __init__.py for both app AND migrations\\n    with open(os.path.join(app_dir, '__init__.py'), 'w') as f:\\n        f.write('')\\n    \\n    with open(os.path.join(migrations_dir, '__init__.py'), 'w') as f:\\n        f.write('# Migrations package')\\n    \\n    with open(os.path.join(app_dir, 'models.py'), 'w') as f:\\n        f.write('from django.db import models\\\\n\\\\nclass TestModel(models.Model):\\\\n    name = models.CharField(max_length=100)\\\\n')\\n    \\n    with open(os.path.join(app_dir, 'apps.py'), 'w') as f:\\n        f.write('''\\nfrom django.apps import AppConfig\\n\\nclass NormalAppConfig(AppConfig):\\n    name = 'normal_app'\\n    label = 'normal_app'\\n''')\\n    \\n    # Create a migration file\\n    with open(os.path.join(migrations_dir, '0001_initial.py'), 'w') as f:\\n        f.write('''\\nfrom django.db import migrations, models\\n\\nclass Migration(migrations.Migration):\\n    initial = True\\n    dependencies = []\\n    operations = [\\n        migrations.CreateModel(\\n            name='TestModel',\\n            fields=[\\n                ('id', models.AutoField(primary_key=True)),\\n                ('name', models.CharField(max_length=100)),\\n            ],\\n        ),\\n    ]\\n''')\\n    \\n    # Add temp_dir to sys.path\\n    sys.path.insert(0, temp_dir)\\n    \\n    # Configure Django\\n    settings.configure(\\n        DEBUG=True,\\n        DATABASES={\\n            'default': {\\n                'ENGINE': 'django.db.backends.sqlite3',\\n                'NAME': ':memory:',\\n            }\\n        },\\n        INSTALLED_APPS=[\\n            'normal_app',\\n        ],\\n        SECRET_KEY='test-secret-key',\\n    )\\n    \\n    django.setup()\\n    \\n    # Try to load migrations\\n    from django.db.migrations.loader import MigrationLoader\\n    from django.db import connection\\n    \\n    loader = MigrationLoader(connection, load=True)\\n    \\n    print(f\\\"\\\\nMigrated apps: {loader.migrated_apps}\\\")\\n    print(f\\\"Unmigrated apps: {loader.unmigrated_apps}\\\")\\n    \\n    if 'normal_app' in loader.migrated_apps:\\n        print(\\\"\\\\n✓ SUCCESS: normal_app with __init__.py still works!\\\")\\n        print(f\\\"Disk migrations found: {[key for key in loader.disk_migrations.keys() if key[0] == 'normal_app']}\\\")\\n    else:\\n        print(\\\"\\\\n✗ FAILURE: normal_app with __init__.py doesn't work\\\")\\n        print(\\\"The fix broke normal migrations!\\\")\\n        sys.exit(1)\\n        \\nfinally:\\n    # Clean up\\n    shutil.rmtree(temp_dir, ignore_errors=True)\\n    print(f\\\"\\\\nCleaned up temp directory\\\")\\nEOF\\npython /tmp/test_normal_migrations.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Excellent! The fix works. Now let me also test with a traditional migration directory (with __init__.py) to ensure we didn't break anything:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErcCCkgIDhABGAIqQPH6sZ5VF9XcjFDn+shEGjQFeakv/x+6DR7qpr11zW8HApuNrDAmGDmNk8rD+9gb5XTo2R3I5l5EqBH92D9xP34SDPOwqNodrQUvXpCQdxoMRzqHBHR48qtHJLiOIjBV4jE9X2BzhCNB3jfFy/CHy28QTfC/kRkAYgo0VFLNCUz91hsS1hY0Q5jVDSo9TccqnAE19X/Bb23AyGIvBhnwW+dL0kOq+8WBGoUoxewCb7yat3FvgJoE44LtZ/SOYhHcGyr9cYPe2mkXB6DKl5wuVx7KfqRMSm4/ZhSSmKi2kA/KZ0xMz641adsMkQNLAUjeswBJUu5sE/PBw7T/gpTBi/bVueIAjLLQQwttFhoGb5EnRdjk6q26m832O+tY5XpjW46VQcX678FX+sQZQUgYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 17203,
+    "completion_tokens": 1074,
+    "total_tokens": 18277,
+    "cost": 0.08061375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 17193,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08061375,
+      "upstream_inference_prompt_cost": 0.06450375,
+      "upstream_inference_completions_cost": 0.01611
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 35,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

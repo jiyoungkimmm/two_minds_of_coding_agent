@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431455-CrGrGOUUoczPMWORPwVQ",
+  "object": "chat.completion",
+  "created": 1780431455,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! The fix is working correctly. Now let me create a more comprehensive test to ensure we haven't broken anything:",
+        "refusal": null,
+        "reasoning": "Perfect! The fix is working as expected. Now let me verify that the fix doesn't break any existing functionality by running a comprehensive test. Let me create a test that checks various edge cases to make sure nothing is broken.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Dzc4tvMoyPGbMRnb4Ev5XS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# Comprehensive test of the _format_float function\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom astropy.io.fits.card import _format_float\\nimport math\\n\\nprint(\\\"Comprehensive test of _format_float\\\")\\nprint(\\\"=\\\"*80)\\n\\n# Test cases: (value, description, check_function)\\ntest_cases = [\\n    # Main issue case\\n    (0.009125, \\\"Main issue case\\\", lambda r: r == \\\"0.009125\\\"),\\n    \\n    # Simple values\\n    (0.5, \\\"Simple decimal\\\", lambda r: r == \\\"0.5\\\"),\\n    (1.0, \\\"Integer-like\\\", lambda r: r == \\\"1.0\\\"),\\n    (0.0, \\\"Zero\\\", lambda r: r == \\\"0.0\\\"),\\n    (-1.5, \\\"Negative\\\", lambda r: r == \\\"-1.5\\\"),\\n    \\n    # Scientific notation\\n    (1e-10, \\\"Small scientific\\\", lambda r: r == \\\"1E-10\\\"),\\n    (1e10, \\\"Large scientific\\\", lambda r: r == \\\"10000000000.0\\\"),\\n    (1e20, \\\"Very large scientific\\\", lambda r: \\\"E\\\" in r),\\n    (1e-20, \\\"Very small scientific\\\", lambda r: \\\"E\\\" in r),\\n    \\n    # Large numbers\\n    (123456789012345.0, \\\"Large integer-like\\\", lambda r: True),\\n    \\n    # Many significant digits\\n    (1.23456789012345, \\\"Many digits\\\", lambda r: len(r) <= 20),\\n    (1.234567890123456789, \\\"Very many digits\\\", lambda r: len(r) <= 20),\\n    \\n    # Special values\\n    (float('inf'), \\\"Positive infinity\\\", lambda r: \\\"INF\\\" in r.upper()),\\n    (float('-inf'), \\\"Negative infinity\\\", lambda r: \\\"INF\\\" in r.upper()),\\n    (float('nan'), \\\"NaN\\\", lambda r: \\\"NAN\\\" in r.upper()),\\n]\\n\\npassed = 0\\nfailed = 0\\n\\nfor value, description, check in test_cases:\\n    try:\\n        result = _format_float(value)\\n        \\n        # Basic checks\\n        length_ok = len(result) <= 20\\n        \\n        # For normal floats (not nan/inf), check round-trip\\n        if not math.isnan(value) and not math.isinf(value):\\n            # Round-trip check\\n            try:\\n                round_trip = float(result)\\n                round_trip_ok = round_trip == value\\n            except ValueError:\\n                round_trip_ok = False\\n        else:\\n            round_trip_ok = True  # Skip for special values\\n        \\n        # Custom check\\n        custom_ok = check(result)\\n        \\n        all_ok = length_ok and round_trip_ok and custom_ok\\n        \\n        if all_ok:\\n            status = \\\"✓ PASS\\\"\\n            passed += 1\\n        else:\\n            status = \\\"✗ FAIL\\\"\\n            failed += 1\\n            \\n        print(f\\\"{status} {description}\\\")\\n        print(f\\\"   Value: {value}\\\")\\n        print(f\\\"   Result: '{result}' (len={len(result)})\\\")\\n        if not length_ok:\\n            print(f\\\"   ERROR: Length exceeds 20 characters\\\")\\n        if not round_trip_ok:\\n            print(f\\\"   ERROR: Round-trip failed\\\")\\n        if not custom_ok:\\n            print(f\\\"   ERROR: Custom check failed\\\")\\n        print()\\n        \\n    except Exception as e:\\n        status = \\\"✗ ERROR\\\"\\n        failed += 1\\n        print(f\\\"{status} {description}\\\")\\n        print(f\\\"   Value: {value}\\\")\\n        print(f\\\"   Exception: {e}\\\")\\n        print()\\n\\nprint(\\\"=\\\"*80)\\nprint(f\\\"Results: {passed} passed, {failed} failed\\\")\\nif failed == 0:\\n    print(\\\"✓ All tests passed!\\\")\\nelse:\\n    print(\\\"✗ Some tests failed\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The fix is working as expected. Now let me verify that the fix doesn't break any existing functionality by running a comprehensive test. Let me create a test that checks various edge cases to make sure nothing is broken.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpADCkgIDhABGAIqQF/mIACpX2ClpM09FcTpc35pEA2n+xvCbwoxcRBa4U/N70FbJVJlAKonuTtZHBRU/xQSqbF4YMIv5/hGsG2ZSi0SDM3FxAOgui1R2gg4CRoMlbt0YE8rMHGq99I5IjCN+P9Gxc/+At1Wll85s7VHgmKrNDeLCP7rNP3QauRmGfxVbP0StZ6o5zafmyt+OZUq9QHrKjRb3m5qfwvRbGbQP8vQDz8qmsgoW2iRBMfTNpjyr9BuGKF5iUjGkNN94GVMQn4a9ZXY6k45XmW6ddKWW4Ho+3oRYP8gJOYMKO7w/ba+E0A7YUU50XNIYRkSJu3RXXq7sOZbz7lo8GhL6FgBFuilbwx3Wwz1worM+KeqrRkb9YOHRdIn/Lt3da6Bdo0/PxPQ6zBAOFXJqpR8NfDWQ1gYi1wEhnpRbx9ScA8BBPDBMYD3WnhBVYlGJR/QMEcub2M1/5fuBVMsR/io4MTk2f6lizB5zz7gs9tauNeDYTOaVXWIIYRatruWkqRfdPQd0Yn6Ce3DcxgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 21077,
+    "completion_tokens": 1108,
+    "total_tokens": 22185,
+    "cost": 0.09565125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 21067,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.09565125,
+      "upstream_inference_prompt_cost": 0.07903125,
+      "upstream_inference_completions_cost": 0.01662
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 58,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

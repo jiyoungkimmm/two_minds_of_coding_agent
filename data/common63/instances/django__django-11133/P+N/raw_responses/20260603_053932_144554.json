@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432772-3fGzhVda0A6lLZw7Ew6P",
+  "object": "chat.completion",
+  "created": 1780432772,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. The problem is in the `make_bytes` method. When it receives a memoryview object, it falls through to the last case which converts it to a string representation like `<memory at 0x...>` instead of extracting the actual bytes.\n\nLet me first create a script to reproduce the issue:",
+        "refusal": null,
+        "reasoning": "Now I understand the problem. The issue is in the `make_bytes` method. When a memoryview object is passed to HttpResponse, it goes through the following code path:\n\n1. HttpResponse.__init__ calls `self.content = content`\n2. The content setter calls `self.make_bytes(value)`\n3. The make_bytes method checks:\n   - if it's bytes → return bytes(value)\n   - if it's str → encode it\n   - otherwise → convert to str first, then encode\n\nFor memoryview objects, it's not bytes, it's not str, so it falls through to the last case: `str(value).encode(self.charset)`. This converts the memoryview to a string representation like `<memory at 0x7fcc47ab2648>`, which is not what we want.\n\nThe fix is to detect memoryview objects and convert them to bytes properly. We can add a check before the non-string types handling:\n\n```python\nif isinstance(value, memoryview):\n    return bytes(value)\n```\n\nOR, we can check if the value supports the buffer protocol:\n\n```python\nif isinstance(value, (bytes, memoryview)):\n    return bytes(value)\n```\n\nActually, we should handle any object that supports the buffer protocol. Python's `bytes()` constructor can handle any object that implements the buffer protocol.\n\nLet me first create a script to reproduce the issue and then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01EBdtw48qXjjkggSd6xYvB5",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_memoryview_issue.py << 'EOF'\\nimport sys\\nsys.path.insert(0, '/testbed')\\n\\nfrom django.http import HttpResponse\\n\\n# Test 1: String content\\nprint(\\\"Test 1: String content\\\")\\nresponse = HttpResponse(\\\"My Content\\\")\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 2: Bytes content\\nprint(\\\"Test 2: Bytes content\\\")\\nresponse = HttpResponse(b\\\"My Content\\\")\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 3: Memoryview content\\nprint(\\\"Test 3: Memoryview content\\\")\\nresponse = HttpResponse(memoryview(b\\\"My Content\\\"))\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\\n\\\")\\n\\n# Test 4: Bytearray content (another buffer type)\\nprint(\\\"Test 4: Bytearray content\\\")\\nresponse = HttpResponse(bytearray(b\\\"My Content\\\"))\\nprint(f\\\"Result: {response.content}\\\")\\nprint(f\\\"Expected: b'My Content'\\\")\\nprint(f\\\"Pass: {response.content == b'My Content'}\\\")\\nEOF\\npython /testbed/test_memoryview_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the problem. The issue is in the `make_bytes` method. When a memoryview object is passed to HttpResponse, it goes through the following code path:\n\n1. HttpResponse.__init__ calls `self.content = content`\n2. The content setter calls `self.make_bytes(value)`\n3. The make_bytes method checks:\n   - if it's bytes → return bytes(value)\n   - if it's str → encode it\n   - otherwise → convert to str first, then encode\n\nFor memoryview objects, it's not bytes, it's not str, so it falls through to the last case: `str(value).encode(self.charset)`. This converts the memoryview to a string representation like `<memory at 0x7fcc47ab2648>`, which is not what we want.\n\nThe fix is to detect memoryview objects and convert them to bytes properly. We can add a check before the non-string types handling:\n\n```python\nif isinstance(value, memoryview):\n    return bytes(value)\n```\n\nOR, we can check if the value supports the buffer protocol:\n\n```python\nif isinstance(value, (bytes, memoryview)):\n    return bytes(value)\n```\n\nActually, we should handle any object that supports the buffer protocol. Python's `bytes()` constructor can handle any object that implements the buffer protocol.\n\nLet me first create a script to reproduce the issue and then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpcLCkgIDhABGAIqQJOnKBKuFQiLkGDjCzWrbZAaUU4wD/4u+JoiNWiNed4gAGnFkqcxjfWP1rQUM+UqdPorWGwuAJJYYBAN5E9HDMASDHqIPtJoV5VvgVCtmxoMPZ1JrTS1nlfd3UhpIjBeVf7x+PHZX5FVdA3EOUsdDRKSdnPk3Q/c5LA9SS9aO0aXSk050n1sT75Ocxd324Iq/Amh3slrgvSHOaQimlbayalcKO257GWvjKJpIpDQFmgmv4ipCrZ0d/CARiA8sbmrJhzLWBXHZrgLvzPFiPsRnluxdn+gEoDrbPit1PLTLPibsbgt0Q14DX2/5n26it7VXilSwDjLzpjcPENJhUnTl/7a88Xgry6t3IZ4eWw/Cw+zwlfpVR1hcl0gH0ltXp5PbcgTUUww4nspvkCf/6qH00wiScngN2SLUYkOvU/yvCSYTeKYZ7Oh7ra+6CJJZa4a6pzP+cvRYr7PweiEFTqmynKUfp+FAiytCOXcHf/ZBjQbR0aLMBUjpP2QhuXZCOm7UHCKLyH3hsMg7js53FAunBlFAahpWaHUg8yRDV7qL2zXRP5B+lrEfKuPKBlh8ys5hvSoqAizyAqy2H/q1a3NBLfmLehpL8ADVNsBaVf1/xXUzSW2O1IkWbNelxLdZUZVXfaCxuPmAnG/dkrjQZFKTFa8UWwVU8agIf1M+pekUdK1bcCE+jmz1UppQETvcOfeYhvxlkBDPK1rrVamcwMzgnd0TcWHHjBkyD7YV9a5INXXIX/XZvSlr95JuAn/sjHEaFBwqKW3xwJcW7XLtWxsfCdvMMZFp0m8TL4ixNvloAxU2T3/6btHzBmVIhiUr3RXSacuEpb/7DPW/G0ynqFrg4Fnv1ZQ8GXa32ddp99c0FObb8IJZsyG5W2JQjP8p/cLLAt9xhJvufkCXWDHTIqXLBStlJ7gVm6DbkUqQHgsYb7qSC+8+DXKn89lhZeyWR4zkyYCgBIYCf+JQ2Kgzf2jE/lkDtDzamTOmSgUQfieztAq+hlID40plixINiWJtPWq4UDaDoAKxRobNrw74Ucwv/RD3hulV+Za5fzEDbpfvc+51dvqoqHqie7f52tg5NWKVy9QPDG+UqtuZaq9skrijjN17/bZ4EWAtEhn71G0g404iFuN/edR73XQx4Pv+0xooB/Ay4ZV0S4ohOEfprkEUxK8usFJtqmuUb88AphRvW31Va7Wv98JNstY0FMOucvTdvIUJSR7HyY6rxBKhJycSSLZ7ufHcfbpDw3B7Qpx4EvhAlG5uZUH0WLHzn6i2IEiTB/FTli6hMi071wYk6ljeo15SmLKycULwL0kwa49M9YgLj7g2w0+1ggAIvAac+QC8nYinUNR4DUca2d4qdE3n+LACOdF+a1PVPfqBmHaCTBsJIr8XwH9MOQdvEVGlsXoFzjxu3hhe1hJwbOxblnVqypiVyIJYOyyB/0Rl8/G4micY+zhi5Gksn0ILLdar7vK/RVI7qRsHEhrEH8HV+zwplNrqpVoAQ2NfwyTo9/rk5wVe3N3WnH0Qw9EVVuQvnF+AZQP3RlPpAdVZf4+09YiJCwEnbOidTCiultFc/sPepWDj0g4GR3WYmaezwrQspaN0AAfEzXuOpmfREb2iNWM8zfKVq/945GHuzHTTAw2WA+JKOqZ8mU3vlo2W5KhzUWbV+HvFWQpBY9efcwDUlJ3ichIXQzrcX7dqdFeu91MAeXJ3Jk4POXWTHGnDDg7mKDWfO1Thle8hJdnILlTsgJ5SS12vlNIx8RREJgAMFt24qDm+mkXTKIY3hBzlnR3TbOFpIM/nlu+CTnITEIP8S1Bkf1SjflgDweMl2JEJmlx6HDWZ21OrunuIzvTiKlvZJvUiUfnLQVnuR09UJhHimJ2dPMOD6X7D1CujRWnFpBCGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 8074,
+    "completion_tokens": 837,
+    "total_tokens": 8911,
+    "cost": 0.042825,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 8064,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.042825,
+      "upstream_inference_prompt_cost": 0.03027,
+      "upstream_inference_completions_cost": 0.012555
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 337,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

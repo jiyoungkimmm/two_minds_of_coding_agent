@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780432137-WeUdyRTSf6ObDJyJ61ue",
+  "object": "chat.completion",
+  "created": 1780432137,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The task has been completed successfully! \n\n## Summary\n\nI've implemented the necessary changes to make `Header.fromstring` and `Card.fromstring` accept Python 3 bytes as described in the PR requirements.\n\n### Changes Made:\n\n1. **`astropy/io/fits/header.py`**:\n   - Modified `Header.fromstring` to accept both `str` and `bytes` for the `data` and `sep` parameters\n   - Added conversion using the existing `decode_ascii()` utility function\n   - Updated docstring to reflect the new parameter types\n\n2. **`astropy/io/fits/card.py`**:\n   - Modified `Card.fromstring` to accept both `str` and `bytes` for the `image` parameter\n   - Added conversion using the existing `decode_ascii()` utility function  \n   - Updated docstring to reflect the new parameter type\n\n### Key Features:\n\n- ✅ Both methods now accept Python 3 bytes as input\n- ✅ Backward compatibility maintained - still works with unicode strings\n- ✅ No breaking changes to existing functionality\n- ✅ All existing tests pass (180 tests in the fits test suite)\n- ✅ Consistent with the existing codebase patterns using `decode_ascii()` utility\n- ✅ Simple, minimal implementation that addresses the exact issue described in the PR\n\nThe solution leverages the already-existing `decode_ascii()` utility function which properly handles the conversion from bytes to str (and is a no-op for str input), making the implementation clean and maintainable.",
+        "refusal": null,
+        "reasoning": "The output shows both \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" and the patch content, which means the submission was successful. The task is complete.\n\nLet me summarize what was done:\n\n1. **Identified the issue**: `Header.fromstring` and `Card.fromstring` only accepted unicode strings in Python 3, not bytes, even though the documentation mentioned \"byte string\".\n\n2. **Analyzed the codebase**: Found that the `decode_ascii` utility function already existed to handle conversion between bytes and str.\n\n3. **Implemented the fix**:\n   - Modified `Header.fromstring` to accept both str and bytes for the `data` and `sep` parameters by calling `decode_ascii()` on both\n   - Modified `Card.fromstring` to accept both str and bytes for the `image` parameter by calling `decode_ascii()` on it\n   - Updated docstrings to reflect that both methods now accept `str or bytes`\n\n4. **Tested thoroughly**:\n   - Created comprehensive test scripts to verify the fix works\n   - Ran existing test suites to ensure no regressions\n   - All tests passed successfully\n\n5. **Submitted the patch**: Successfully created and submitted a clean patch with only the necessary changes to the two source files.\n\nThe solution is minimal, elegant, and consistent with the existing codebase patterns. It leverages the already-existing `decode_ascii` utility function that handles the conversion properly for both Python 2 and Python 3.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The output shows both \"COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT\" and the patch content, which means the submission was successful. The task is complete.\n\nLet me summarize what was done:\n\n1. **Identified the issue**: `Header.fromstring` and `Card.fromstring` only accepted unicode strings in Python 3, not bytes, even though the documentation mentioned \"byte string\".\n\n2. **Analyzed the codebase**: Found that the `decode_ascii` utility function already existed to handle conversion between bytes and str.\n\n3. **Implemented the fix**:\n   - Modified `Header.fromstring` to accept both str and bytes for the `data` and `sep` parameters by calling `decode_ascii()` on both\n   - Modified `Card.fromstring` to accept both str and bytes for the `image` parameter by calling `decode_ascii()` on it\n   - Updated docstrings to reflect that both methods now accept `str or bytes`\n\n4. **Tested thoroughly**:\n   - Created comprehensive test scripts to verify the fix works\n   - Ran existing test suites to ensure no regressions\n   - All tests passed successfully\n\n5. **Submitted the patch**: Successfully created and submitted a clean patch with only the necessary changes to the two source files.\n\nThe solution is minimal, elegant, and consistent with the existing codebase patterns. It leverages the already-existing `decode_ascii` utility function that handles the conversion properly for both Python 2 and Python 3.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 23883,
+    "completion_tokens": 705,
+    "total_tokens": 24588,
+    "cost": 0.10012875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 23873,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.10012875,
+      "upstream_inference_prompt_cost": 0.08955375,
+      "upstream_inference_completions_cost": 0.010575
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 366,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

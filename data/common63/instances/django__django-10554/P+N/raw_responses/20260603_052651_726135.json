@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432011-YeQ7KKi1yUMqNdai0OLP",
+  "object": "chat.completion",
+  "created": 1780432011,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I'll help you fix this issue with union querysets and ordering. Let me start by exploring the codebase structure and understanding the problem.",
+        "refusal": null,
+        "reasoning": "Let me break down the problem from the PR description:\n\n1. A user is creating a union queryset with ordering\n2. When they derive a new queryset from the union queryset (e.g., `qs.order_by().values_list('pk', flat=True)`), it works fine\n3. But after creating that derived queryset, evaluating the original queryset breaks with: `ORDER BY position 4 is not in select list`\n\nThe issue seems to be that when creating a derived queryset, it somehow modifies the state of the original queryset, causing it to try to order by position 4 when there are fewer fields in the select list.\n\nLet me start by exploring the codebase to understand:\n1. How union querysets work\n2. How order_by() works on union querysets\n3. Why deriving a new queryset would affect the original queryset\n\nLet me start by exploring the Django codebase structure.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_014EB1G1RBJkPNTqo2Rv4KbB",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed -type f -name \\\"*.py\\\" | grep -E \\\"(query|union)\\\" | head -20\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01Uu6yLNdhPDX6KthqDo3x8E",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me break down the problem from the PR description:\n\n1. A user is creating a union queryset with ordering\n2. When they derive a new queryset from the union queryset (e.g., `qs.order_by().values_list('pk', flat=True)`), it works fine\n3. But after creating that derived queryset, evaluating the original queryset breaks with: `ORDER BY position 4 is not in select list`\n\nThe issue seems to be that when creating a derived queryset, it somehow modifies the state of the original queryset, causing it to try to order by position 4 when there are fewer fields in the select list.\n\nLet me start by exploring the codebase to understand:\n1. How union querysets work\n2. How order_by() works on union querysets\n3. Why deriving a new queryset would affect the original queryset\n\nLet me start by exploring the Django codebase structure.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuAHCkgIDhABGAIqQH2KMVQYHEGLtlmAHKDbInbJ1KG2KmsAmNKOiI/w24pJbh2nxCArinQw6uNH8pu7zODUhRsaPc1rwdaIGrDBsQwSDOXb4o0/1aU3+czJzRoMpd5vb6w8vkCoKnvDIjBdE1yzi4SQ5pIPGuEou1yfhrQAEgr7Dhlxi2S1tRqHf4fxXGLqfPURfpsNmhEoc9IqxQa1OqMEuE/gTvxK9eLgY6+X6ADVgLM4v8GkN979IcmXKvgfPy4wmJgh1R7r0TcMJoCGh/cRm/IjvE/JwoBXBJHhdcG+cDACnOnVEXhugFoFSU44TEiFnzABaQuM596fv03J5RCRBnbZ68WaaxL2/HdB7uH/fNxmIQqPXXgWafJ/fgLT7HgOoMBwyIOPw+izEpC2z/ApImoywtH3cvqvuYwK+GWjNU+FG+Hjb7jXjQf0/78tWLKqZ8yo41U6mdB15ZM9b/UICKYAaFHovIBilMHLIiizlctU1Z9y8o8FfMn3ljOWHGypzIUKnWuSCqlr5apCi33uAe3xfYuOd/Jh6ERSoXBpUbGOZ58k0B8qA/x65ZpVNEWRcqaVdy1lHsrMpT/6s9fr5VKHrxWFcHyvZIi5bnpNrx6IhTLC0kUTDLgE+5dA2wbkg+DC/cHllrsXn0BQoxTyvy69GC+YKud6mzXMJussSZT5NzpPkJtLuPgEvUd0u9faCfrRoUSPeV6f+hol7W87Ikhk/1fNF7dft5XNd751pSpK8slD/92q2w/GHQYpbFt3Bx2LubVj9Z9VxRfe2j/sECY7TbbqtrzF/QZK6mZvZIMwoGHuP1CcFbBGiRuh2HsphsYL5bMJhqDX4bq5OZgQT02SbcdtoV53DYM+gddlmP7IfvXzdNwKT6XHvzj0KvYNKS5FD89eUo43tBBFnOM+osoLH7Ix6jiIGhpMyublfLJyv/DRbQF3jNJ4Lnj0i+cFOIvQG8T1K7Iwat+c7n1lbUc6bU+7AT0iowwRdw/kveo7Lb1zMyuU0g2Z266lpZmIA8r2z1pYEtaNPa0xSNqmqwDt0mKjTkaBKh5KUU+zWzUxI6+YWdW6+P0U8R3qiGQwLnx94awOl0+fnhsDUcYr9pMcxqDiA4esBimQ6FMn/Q/6u50euOAsr4bO9fQkfznUbpRIp+mL3AqkaTzGnkweNERHFfsPrlwX2ASdXfTpIO1JMs4L9OqYheMyG+1BeNMENFlhTbPye7w5TM2tZLdH1VuzL7xSRuyeyLARixYcpP7xyPJQV6OQcHIHtSQnLthc5R6FHX7L7HigbMWkPxED0hWbq22FRg5bMYl6OaO91rQYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2786,
+    "completion_tokens": 363,
+    "total_tokens": 3149,
+    "cost": 0.015885,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2776,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.015885,
+      "upstream_inference_prompt_cost": 0.01044,
+      "upstream_inference_completions_cost": 0.005445
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 217,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432083-GQXPi7PaHKmvTLBiBaNY",
+  "object": "chat.completion",
+  "created": 1780432083,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me adjust the reproduction script:",
+        "refusal": null,
+        "reasoning": "Let me try a simpler approach by using a minimal settings configuration and running the Django test infrastructure directly.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RwwGcnur5JYHyaZnx7eXtY",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > reproduce_issue.py << 'EOF'\\nimport os\\nimport sys\\n\\n# Set up Django test environment\\nos.environ['DJANGO_SETTINGS_MODULE'] = 'test_settings'\\nsys.path.insert(0, '/testbed')\\n\\n# Create a minimal Django settings file\\nwith open('/testbed/test_settings.py', 'w') as f:\\n    f.write(\\\"\\\"\\\"\\nDATABASES = {\\n    'default': {\\n        'ENGINE': 'django.db.backends.sqlite3',\\n        'NAME': ':memory:',\\n    }\\n}\\nINSTALLED_APPS = [\\n    'django.contrib.contenttypes',\\n]\\nSECRET_KEY = 'test-secret-key'\\nUSE_TZ = False\\n\\\"\\\"\\\")\\n\\nimport django\\ndjango.setup()\\n\\nfrom django.db import models, connection\\n\\n# Create a test model\\nclass Number(models.Model):\\n    num = models.IntegerField()\\n    \\n    class Meta:\\n        app_label = 'test_app'\\n\\n# Create tables\\nwith connection.schema_editor() as schema_editor:\\n    schema_editor.create_model(Number)\\n\\n# Create test data\\nprint(\\\"Creating test data:\\\")\\nfor i in range(10, 19):\\n    Number.objects.create(num=i)\\n\\nprint(\\\"All numbers:\\\", list(Number.objects.values_list('num', flat=True)))\\n\\n# Test the issue\\nqs = (\\n    Number.objects.filter(pk__in=[1, 2])\\n    .union(Number.objects.filter(pk__in=[7, 8]))\\n    .order_by('num')\\n)\\n\\nprint(\\\"\\\\n1. Initial qs evaluation:\\\")\\nresult1 = list(qs)\\nprint(\\\"qs:\\\", [n.num for n in result1])\\n\\nprint(\\\"\\\\n2. Creating derived queryset and evaluating:\\\")\\nderived = qs.order_by().values_list('pk', flat=True)\\nprint(\\\"derived:\\\", list(derived))\\n\\nprint(\\\"\\\\n3. Re-evaluating original qs (this should fail):\\\")\\ntry:\\n    # Clear the result cache to force re-evaluation\\n    qs._result_cache = None\\n    result3 = list(qs)\\n    print(\\\"qs:\\\", [n.num for n in result3])\\n    print(\\\"SUCCESS: No error occurred!\\\")\\nexcept Exception as e:\\n    print(f\\\"ERROR: {type(e).__name__}: {e}\\\")\\n    import traceback\\n    traceback.print_exc()\\n\\nEOF\\npython reproduce_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me try a simpler approach by using a minimal settings configuration and running the Django test infrastructure directly.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqcCCkgIDhABGAIqQCT07yrsVyt31T90grxyKpIQnWad1XStcTGXr+xlt4pQ0Lf1tYpI08g+ZrMXaY5bFDsOfT4QgbMOoWJMdDpmnfoSDLfLUjZTrxjBwHdTaRoMjdUepTcJyPC1j5SpIjAVa4fsw3zDHGXLBWaGXkGDJhb0T217BstBP9fhamig5YIZ9PmlmCxLqZu6YyR5sp8qjAHl5AXroS0+7k/FYrB6SMn22NNyE4F0IOXSvPy8gJ6rK/vaTiKbARo42Tp6bEPteoEimwUd2QOH2S2usxl7QyGRFqYFE44WvurhCmISg02KHPtRKt7e5xXz4QK97dr9XqJ8iPtBW4p0yPLESnjZiQeg/6TT0A8GtXeoa9fA1fGHhlcnsoaKbKsBLISRZhgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 13218,
+    "completion_tokens": 685,
+    "total_tokens": 13903,
+    "cost": 0.059835,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 13208,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.059835,
+      "upstream_inference_prompt_cost": 0.04956,
+      "upstream_inference_completions_cost": 0.010275
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 31,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

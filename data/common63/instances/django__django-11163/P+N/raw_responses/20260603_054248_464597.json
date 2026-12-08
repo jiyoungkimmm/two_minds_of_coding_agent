@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432968-EZ1VTCVW3rzzPolN3VCk",
+  "object": "chat.completion",
+  "created": 1780432968,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I can see the issue. Let me examine the exact line numbers where the `model_to_dict` function is defined:",
+        "refusal": null,
+        "reasoning": "Great! I found the issue. Looking at line 86 in the `model_to_dict` function:\n```python\nif fields and f.name not in fields:\n```\n\nThe problem is that when `fields=[]` (an empty list), the condition `if fields` evaluates to `False` because an empty list is falsy in Python. This means the condition is skipped and all fields are returned instead of returning an empty dict.\n\nThe fix, as mentioned in the PR description, should be:\n```python\nif fields is not None and f.name not in fields:\n```\n\nThis way:\n- When `fields=None` (default), the condition is `False and ...` so it doesn't skip any fields\n- When `fields=[]` (empty list), the condition is `True and f.name not in []` which is always `True`, so it skips all fields and returns an empty dict\n- When `fields=['field1', 'field2']`, it only includes those specific fields\n\nLet me first create a reproduction script to verify the issue exists, then fix it, and test that the fix works.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016mmXccPfVZYRyKfJWkoG4r",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"def model_to_dict\\\" /testbed/django/forms/models.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! I found the issue. Looking at line 86 in the `model_to_dict` function:\n```python\nif fields and f.name not in fields:\n```\n\nThe problem is that when `fields=[]` (an empty list), the condition `if fields` evaluates to `False` because an empty list is falsy in Python. This means the condition is skipped and all fields are returned instead of returning an empty dict.\n\nThe fix, as mentioned in the PR description, should be:\n```python\nif fields is not None and f.name not in fields:\n```\n\nThis way:\n- When `fields=None` (default), the condition is `False and ...` so it doesn't skip any fields\n- When `fields=[]` (empty list), the condition is `True and f.name not in []` which is always `True`, so it skips all fields and returns an empty dict\n- When `fields=['field1', 'field2']`, it only includes those specific fields\n\nLet me first create a reproduction script to verify the issue exists, then fix it, and test that the fix works.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Es8ICkgIDhABGAIqQP3p7vaOszx7ECw+Im13En805nWxoeixtZvvgSkTfrMQfeR6w4Bk0Abc3jef3NceOOAwACQwbE/moYNYbN8rFjkSDFcm4CErlEZpPHiJahoMSCF4sof2FZuqgpOKIjA3OSA7YdV9ODpvWzXYpPq7V3qYqsJaavWKd5T9/F8QwFU6d9mPoO0xaf95KLWKP00qtAe8ViLntCfmDDh1J924gNV70aZ38RK82vRbFZFjwi3S2KM7Rikb+wdDGQVkzpzn7gwdzkPJ1BOzewysbWqO1hB05EnQR72HLVlzhKKv1RVXXLsE+DSJ82XG+/wdUb8DzMdbZC6P5HQH6VZP5Qk3hcqetxGJos4jBFDdcA3X/awli8dPo6ldAUfFEIbz52zFPp+fkOkw1Yo1ZSfsCQTYwVwONs4D5H1D7+TKPgFUsKcazNF8xJCsR5HCHgMvEFxIrT/pn4FSANpoTPXX5OWfROyeEJWoLjaJZozpdozPu5fCUPpNk9bX9aIECxhEy/9vz0lP0x0ArJaVSO4CkOh5DK1dwwTM9ow3k/XCfCtGE3V6UzzG6DQSMCvX31bsN+uhB7ty2gaE1WSjyOesgh0n6EKzViIWeC5n2M761jj2zSryM/7aq+yJ0oEgUWuMt2MpjKG21dyNfthmNjDYNMfCjUXLaNoVNre1/tdIrd0USqr88IgtD5m+cNvUJ7k53qcIhkmWbzJ299tYrRDMs6PQ/9Y/Zc0j2GbC10RoDupnb5bRQ/pvQgYL1u8Xfytg8W0uiXgL3cIMIQnxZKRqCfO87iqdX1tDwTlOuPyIHwNS2MykPkxl86QLGqWONeFVsfFMIY8IGnowHhjcPapKrbvbje0D57w/8ZaRdA+I7P9aMg+6VphyVUddZ3O9NiIeL2Sv5WYFTNm0US6PkaBmsiVX37zgW5dz5HqbxLSn8uUanNMsCjf6wV+5Ne4YL/UVg18cAAKNWKF6cVsELH+2KJzJhjpCpVOFDtM2WDVtGRq5EXXseInfdwG+gZZQOZnEZnf/E1/OtrFaZPy5LbF9ECS10LjmXR1q/gLzW2Vw+7SZ7f+rEW4qJRPOnq+JJ2zJuela/btKKFT32AnUvllT4v8Q6LaLClBCF0OoFKJjWpuB2Ejjd++TS1KrRp8t6LHLKSYwzxckRkCxO4Yu8PmAPUA4GJNWnaLsxOn14cOqLxriU2Svh/tn8zepcS8XbjPE/BhugtlA+3mDgl3rK0H0Bb7oixbiKbSsYsifI7eFBMZG9lYtl8h6J0iNKerhuUeEek8KRkmKAhUZIzeuSzM/G/baKv8h439WXlnbl89qZE5KpIvKXYOhjIPFDg2bez7xFuckCgXQ1HIOAo6phkECSq+s+T5rRAF6zbzKK9R+gR6KtklrEduZFUkRtiv45QUHhtkClh7z1f/Pw1pPP+JhzJsrX4g+alnx1STxHtMqTUoRpRJJBkJ04gwYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5078,
+    "completion_tokens": 356,
+    "total_tokens": 5434,
+    "cost": 0.024375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5068,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.024375,
+      "upstream_inference_prompt_cost": 0.019035,
+      "upstream_inference_completions_cost": 0.00534
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 247,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

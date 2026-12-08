@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434280-vNImnOwojL1ZrvNbDxS3",
+  "object": "chat.completion",
+  "created": 1780434280,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me run the full mail test suite one more time to ensure everything still works:",
+        "refusal": null,
+        "reasoning": "Perfect! Let me verify this is the right fix:\n\n1. The issue: When a hostname contains non-ASCII characters and an email's encoding is set to non-unicode (like iso-8859-1), Python tries to encode the Message-ID header which includes the DNS_NAME, causing a UnicodeEncodeError.\n\n2. The fix: In the CachedDnsName.get_fqdn() method, I added logic to convert non-ASCII domain names to punycode (IDNA encoding), similar to what's already done in the sanitize_address() function for email addresses.\n\n3. The logic:\n   - Try to encode the FQDN as ASCII\n   - If that fails (UnicodeEncodeError), convert it to punycode using IDNA encoding\n   - Cache the result\n\n4. This matches the pattern already used in message.py for email addresses:\n   ```python\n   try:\n       domain.encode('ascii')\n   except UnicodeEncodeError:\n       domain = domain.encode('idna').decode('ascii')\n   ```\n\n5. All tests pass:\n   - All existing mail tests (162 tests) passed\n   - My comprehensive tests show it works for Chinese, Japanese, ASCII, and mixed domains\n   - It correctly handles the EmailMessage creation with iso-8859-1 encoding\n\nNow I need to create a patch file and submit it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01YLrPdan46SnvZJkcWhpKzb",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python tests/runtests.py mail -v 0 2>&1 | tail -20\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! Let me verify this is the right fix:\n\n1. The issue: When a hostname contains non-ASCII characters and an email's encoding is set to non-unicode (like iso-8859-1), Python tries to encode the Message-ID header which includes the DNS_NAME, causing a UnicodeEncodeError.\n\n2. The fix: In the CachedDnsName.get_fqdn() method, I added logic to convert non-ASCII domain names to punycode (IDNA encoding), similar to what's already done in the sanitize_address() function for email addresses.\n\n3. The logic:\n   - Try to encode the FQDN as ASCII\n   - If that fails (UnicodeEncodeError), convert it to punycode using IDNA encoding\n   - Cache the result\n\n4. This matches the pattern already used in message.py for email addresses:\n   ```python\n   try:\n       domain.encode('ascii')\n   except UnicodeEncodeError:\n       domain = domain.encode('idna').decode('ascii')\n   ```\n\n5. All tests pass:\n   - All existing mail tests (162 tests) passed\n   - My comprehensive tests show it works for Chinese, Japanese, ASCII, and mixed domains\n   - It correctly handles the EmailMessage creation with iso-8859-1 encoding\n\nNow I need to create a patch file and submit it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ep4KCkgIDhABGAIqQJVQ7cLhhgd+cJb5WQUW5ZUPDTqjpLe30xGqwR5kRRJQyDMXmfRF30zgq6rz/S1JIKYVp6gTm6Aw6sfJD3sB+xQSDG9dNexdN+9yKZjwQRoMWPST+rvlgSfl4WwtIjA6t1pam2CgM15KyZ03DjjWkiU1ruT0UUnmNvlGFdgJsSLv1MZ9vKoj1SlY8cnxbtsqgwlW7JiOAzt3FwbuIc7w3JtNLZ+GNRltOxi9E4SbzBd2WbPjGdYCVsxs1PXdp7J5hIKbKuSgC5VSXjTKTYYef+KkiDpUoiBchd3a+tD9TH/uTuNRFuyFkXM8pgb5tNa3AnlXTLPeA3cn5B1Kjmg4+XulzwdzHFM/FbQujVD56BAW4Ph+66I3DH2wYz5k3I9YzdXByP2pY+TzAx7v6c18DKxU0x3jXfhPZD5fSwtjDpj1rEmMOdL/jaxppdQgwVcLWsTMfjKAx3ghI8Zx0Mnuskx+FFHQmzXMdCOYQjfm4dXFJDRwY12B29+nMq9HgPfNec7sNyqpF8wyFlJ4rR4+fxrxJEw+6mEES38Um6RMqvEe5RwwrTow9FkOvkeWPFTBdYW9J9TbhO+vkjTyCAuWt8ifY4uUMoXes4jkfi2CqN4ItidcLBY1Jwn/WKkFsNIK/XwKlT/fo7OomtUXVM0MTEuFtR+4jJotQ5TUdSN9MS+pUlcSh0jY4M5jUJ7wSV0I8erHwS7oUT5GiWQGgxJjgaU9Q+9IrKB4PK/mu1hIbdzV7kDITsgIrcmgVnd4lyqc3HA5xREi2vN3dR401nd16AsehK3Xw5pxru4ABCGIPyId4vzdIfVou/a7Qqwn2E/fKrxyMlS/brlHnT8QueExIU3zEjT7Q4Pl/d+593jIujYimdPdmr6S/lwHVOA9uXPwAlZj1Mc4OUWDMdYt8l4kM7Ew/FlDc+TRRzvIYuSYH0CuVQ3jPQvi9v3DKbAWG9rQoBzkCyifiyA3Sn5rSO5YEtTE/DxKu2MdBctqYmWekFIZC3+vd+AqwaP0thXiXikE6fC05IM50CSiyaQWXIT3Ljo4/dcbo3+9lXvvaTukG5lYPdCVtChf4yzm4KwE0Lzfvv+z9IKN+WM2f6SII8d8cGvpDYbOpBD6EvbKJwzUTXcjiuJs4JgWHJfjzebslAVbej9lKJITmPXumH995AI39U212UW1M+j1JM9Dzk1Pw982NMJU9yaEAcb504FL0H7B2DT94vxouxplF5Mm9Ath5ny2ccHsTpKOTqN3AsIssaOR2KGZGiV1zAJN/ejVfZuVMkmUp8eDX7CWQcaq4aq65ODlpsKG4Pn7BPYjpS8CX9GP8TitTHGFHzU7a7b2uh4JNWbKC5kBXWNNgsfIhhnRSyVJrGhAfW9wt1/lICJOtGqYDRoJ6D360cYHecWezlg/QC/qj+2koxQ/2UrZBpzWWxU23cUSrjAMWEnsmQV81s8LMGVoF3t+xpOzqhkLvXkXZA3b9rfMHvyO4U5I4J3AsqYz6E6Ag1mxXJ6YlapIjaS8Nnq2dNfsPEhFM0XYgO1zBDJEAiunJcDQVPi4FGA4bHHkM6ldPGfM71S+fmdV6aCXrtW1flTLs/RAguCzUM8oZEQvr5mSKBis6EDlkjad39YCb9lUIlH9zvaCqZauyzsf+DmCsgGEBNc1z69iq3XF3yQLt4fNBUZWXe1PYSO9AOfoCKS9XSuRKJnC4R9CBtJcwwu9PKNkM8RQzX8NBM/bg6z2jqAYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16836,
+    "completion_tokens": 417,
+    "total_tokens": 17253,
+    "cost": 0.0693825,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16826,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0693825,
+      "upstream_inference_prompt_cost": 0.0631275,
+      "upstream_inference_completions_cost": 0.006255
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 307,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

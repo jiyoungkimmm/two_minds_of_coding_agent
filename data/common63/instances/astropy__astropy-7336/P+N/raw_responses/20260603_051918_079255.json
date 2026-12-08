@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431558-0Ri7DHbapnoJnYXxoCEL",
+  "object": "chat.completion",
+  "created": 1780431558,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me start by creating a reproduction script and examining the relevant code.",
+        "refusal": null,
+        "reasoning": "Let me start by understanding the problem:\n1. The `units.quantity_input` decorator fails when used on constructors with a type hint `-> None` for the return value\n2. The error occurs in `/usr/lib64/python3.6/site-packages/astropy/units/decorators.py`, line 225\n3. The error is: `AttributeError: 'NoneType' object has no attribute 'to'`\n\nLet me first create a reproduction script to confirm the issue, then examine the relevant decorator code.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01AoEya4eMrCe1XCjQr5Dxc3",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/reproduce_issue.py << 'EOF'\\nimport astropy.units as u\\n\\n\\nclass PoC(object):\\n\\n    @u.quantity_input\\n    def __init__(self, voltage: u.V) -> None:\\n        pass\\n\\n\\nif __name__ == '__main__':\\n    poc = PoC(1.*u.V)\\n    print(\\\"Success! Object created:\\\", poc)\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me start by understanding the problem:\n1. The `units.quantity_input` decorator fails when used on constructors with a type hint `-> None` for the return value\n2. The error occurs in `/usr/lib64/python3.6/site-packages/astropy/units/decorators.py`, line 225\n3. The error is: `AttributeError: 'NoneType' object has no attribute 'to'`\n\nLet me first create a reproduction script to confirm the issue, then examine the relevant decorator code.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuQECkgIDhABGAIqQDJWqz+qh39vP7D1jHt/O8YS+3MRzdqA9xiqe5a+93xSfTag0/YRVXMaTrP2QVrwgSU/VYT5DaY3q9dMcWTfDyUSDNSlv4tUA11d0R/VthoMOnCBmdWVoZOTGBi5IjBXrW+qQj9cxIe/N+M8QsqMIHnAxEe+pEw47N3kl+ktYRf1nOBGfdXbpqLcIexv7YUqyQPmfnR1nC0DeLkxRHiQOZuSL+KaVbkoUGw1AqPD3G9rwuFV7j0ovJmVuXt+zY6NLyoJbHXg4rYn2Bb5RDpcTC5WPH0KXveETYEQLCE7MFtE/Hx8Z9Rh3S4z4GmFJfpfzCr4Ik+gTvkxWeh9/gg2d9RF8FCBGXqpR4sXSGo8jG0FoR7oSDNLsAejsvlt1oBQ4Spona5hSMJe1cqOwHWR/Pj+0CBQEQjFm/0SzCrXnor4tQDlRGv2MrRSYnwCGA7e1tJXgVB176oGmcwmzYBH0dgarLPScdkzAo7v5c0E8FyrKnQ57HweST7MY5s2uuwUybo/afBeQdiX+1y4HjSwODJC6Lkxbuv5zX9OYQ4t7eaQnLkprlFc2mJkwvxV0Sy3iurPDEcWdWgtQbIfXTZh2GjmDYOo2k97iTBXlmKAKpL9V/H2F2syGoFDcAJUB/M0lLTgOs3swQa0bskMccDq+apIRoEmsXKZhLlJGi8jyGLW8aRZYKhcWOdn3W5o4fQVPDQv4lQAoKSP8179d1Dku2h8fUX5WvnXxfy0NxF8mLSgJOAC4rFlcZ/JdXRqPV9Gq3n0CieYxeqyiraLcuk1RN5DWL8WAxBc4eXVGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3455,
+    "completion_tokens": 291,
+    "total_tokens": 3746,
+    "cost": 0.01731375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3445,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01731375,
+      "upstream_inference_prompt_cost": 0.01294875,
+      "upstream_inference_completions_cost": 0.004365
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 115,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

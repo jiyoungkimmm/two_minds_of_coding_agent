@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433315-IqAr9tJGS562qQFgBABn",
+  "object": "chat.completion",
+  "created": 1780433315,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check how MySQL handles SSL parameters in dbshell to understand the pattern:",
+        "refusal": null,
+        "reasoning": "Now I understand the structure. The `get_connection_params` method in the PostgreSQL backend base.py merges the OPTIONS into conn_params. This means that SSL options like 'sslmode', 'sslrootcert', 'sslcert', and 'sslkey' defined in OPTIONS will be in conn_params.\n\nThe client.py file has the `runshell_db` method that receives conn_params, but it only handles a few basic parameters like host, port, dbname, user, and password. It doesn't handle SSL-related options.\n\nAccording to the PR description, I need to add support for client certificates and keys for the dbshell command. The PostgreSQL psql command supports the following environment variables:\n- PGSSLMODE - corresponds to sslmode\n- PGSSLROOTCERT - corresponds to sslrootcert  \n- PGSSLCERT - corresponds to sslcert\n- PGSSLKEY - corresponds to sslkey\n\nLooking at the issue #28322 mentioned in the PR description, this was likely a similar issue for MySQL. Let me check the MySQL dbshell implementation to see how they handled it:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01GsB2qNgM81ztU9tnDFEpNp",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/db/backends/mysql/client.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the structure. The `get_connection_params` method in the PostgreSQL backend base.py merges the OPTIONS into conn_params. This means that SSL options like 'sslmode', 'sslrootcert', 'sslcert', and 'sslkey' defined in OPTIONS will be in conn_params.\n\nThe client.py file has the `runshell_db` method that receives conn_params, but it only handles a few basic parameters like host, port, dbname, user, and password. It doesn't handle SSL-related options.\n\nAccording to the PR description, I need to add support for client certificates and keys for the dbshell command. The PostgreSQL psql command supports the following environment variables:\n- PGSSLMODE - corresponds to sslmode\n- PGSSLROOTCERT - corresponds to sslrootcert  \n- PGSSLCERT - corresponds to sslcert\n- PGSSLKEY - corresponds to sslkey\n\nLooking at the issue #28322 mentioned in the PR description, this was likely a similar issue for MySQL. Let me check the MySQL dbshell implementation to see how they handled it:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoYJCkgIDhABGAIqQFP03eE4LlUUnofj2CLki3p2ihNImd54E34MVzVQ9YIKxNIP/ScBrpEXd0YviKP3D3JQNHO4X3N7/KdJQRrXOa0SDIB23V4RqFEaKajdbRoMV/BHG5jGz6l2lJ0gIjCiQ08IRENEhYAB4vw2XtyzdYLaHevRt1l9XcMFrxAkZ+MXLCutPsZYolEqBP4rVzAq6wc65Lb4AXfpHnMkzEcbUcJnvfzVkbmzZq1SNXMW86BISX7bD6lbBSHuaqySs9JxBPMWJM21HQtSGVWtxce2IRYF4iFg+T+/12UUDE89iiYqd9x249QJIns2HhNRcd2c8ILAvKVe+27Or/ZF/V0g97ukQVITPgbRWatnfCSnXpikozAtcD/EfgDZXKVd1Ebx9AyoIhmq8d7dfZJtjjndRo+qtvM6xcNzeO25IJsGvG0vGZ385TWIko/pl88Xigi68I1bDJOABOV4fwYmhM8siu42b7WM04hwXotTXjx+nTRQ3EaDKJ0XigZny2ZA0pQ4niZn6Ejkql+GwEJfwdK41L+cPS7fnHUq9pR3RyJyemRkvPwNzJcK47ahU9hszU0bp6RuSet3PEsDhkiblTH8PJphp823ptesy/vn4KMG56zOhp/dHXXMTMNhZqcSU7zdYuyjy6M4nKL98b4SQvroh86EhiRYNUZI7RnJlOES+2B1kOgRRLI9lFu2z6TJPF4uy/wxCM27eBje08t4yv17D4Tm1qIwlNGdWB3P3WfPYCEgDRbqGIbq1ztsfzcK3EaQTF41rfx/tomZBlngTJGPxe/6E6kx0uOJfNHFHjr3yVeZzq4E/TrAdSKt60T/7bdkrlim6JJdd9gmdh9bfJKmn1DP37ft3Ws0YRoQ4knjSwoHcr1/gZ2MXLnPaEh6D+gZ1wAc4djVAoVO6JwncZAcsoQMr2x+51yjNzvV/mCAgGZ2YHqXq1bxkgLL3VeZllsJyV51eyxWr7mbU1JAqlqKimE3iF0zD23J4mncJxXXtbRul4+KYSccpF7NZ8CzyqI0H1AvkkkZsdtZmiIxUCE2CINKzgljmkTq1zbsAFJjaofUAup4nu1iq4o6gSs7BkRwB9cS3XmDKOPDdNmAjpnsy1EzJlSBLwBbA1i99GEiowBX9ZJ42By4xcjOyUokcSqr9U6iSLoXQglOGdvYI4Xn3cLgXtCi8gOrVm2ehdKyyhT1dSS4I99IHpapb0/g6Cc2+wchrEda6Crl8FxZTUYWuHqq3ysGnhrUHcK5YJBV87IFMafrKiS2XTf35q0SCv3606JTX/h7+JRkGp09K5S0Yrwn30NObjnykXzrRISgLIvtP6KDHgnYVh9QTAk97x58Gqi8aTlYJlIEws11QH3WN0IhyMPWM7TDqTOFrPCvne6Nq7vM6abwoZ3F8hkS4SjWe8itX+e6a+kCRhh+aKMBcCTJRn1/fUVM3f5Met7+kMPztcS4nGHbGIjZsMCxRBZy+Pcqqy3D+ncSHuN5+MacMzOlTq/Ko9hJO70Nq9oYdrjTwisBXXEeMAgkXuxnGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5779,
+    "completion_tokens": 358,
+    "total_tokens": 6137,
+    "cost": 0.02703375,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5769,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02703375,
+      "upstream_inference_prompt_cost": 0.02166375,
+      "upstream_inference_completions_cost": 0.00537
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 255,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

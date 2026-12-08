@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780435051-yS6gTu94xXyjr7NBgP8r",
+  "object": "chat.completion",
+  "created": 1780435051,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check if there's an attrs property on Widget:",
+        "refusal": null,
+        "reasoning": "The command failed because attrs isn't a class attribute - it's an instance attribute set in __init__. Let me check if attrs could be a property or descriptor. Actually, looking at the trace more carefully, the widget_attrs is being called DURING the deepcopy, so maybe when self.attrs is accessed in __deepcopy__, it triggers something.\n\nWait, let me re-read the deepcopy implementation. It does:\n1. obj = copy.copy(self)\n2. obj.attrs = self.attrs.copy()\n\nWhen we access `self.attrs`, if attrs is a property or descriptor, it could trigger widget_attrs. Let me check if Widget has an attrs property.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016oCZyLxfJNDLg9cQPkpq5d",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -B3 -A10 \\\"@property\\\" /testbed/django/forms/widgets.py | grep -A10 \\\"attrs\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The command failed because attrs isn't a class attribute - it's an instance attribute set in __init__. Let me check if attrs could be a property or descriptor. Actually, looking at the trace more carefully, the widget_attrs is being called DURING the deepcopy, so maybe when self.attrs is accessed in __deepcopy__, it triggers something.\n\nWait, let me re-read the deepcopy implementation. It does:\n1. obj = copy.copy(self)\n2. obj.attrs = self.attrs.copy()\n\nWhen we access `self.attrs`, if attrs is a property or descriptor, it could trigger widget_attrs. Let me check if Widget has an attrs property.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev8FCkgIDhABGAIqQDra81WF236+y9XlCi9o3GGGMZyp5D6xyw72RMbC2XkRh1epv20LgIlK2kr9bcZRt5BFmorslHkIwejaiT9azj4SDJtDg4U+5Dj+ZVuJQRoMS4MNM+PNibB1hZWkIjDBuKmuliBCW/apJ5xPBCfnwNTvPWQHHgtoWsLDfRKLY+C9IWkYWducRLSveT0BGoIq5ARw6NnSvRaswgkL7kexRIhexYTtWbwK1X1H0vNRG8x+c/WBE103AvNfEHql7D27u//I+9YL9WB+oJpFix89Z1gEZbLDFQJSAC1UrVkYHgW11MBXjsdTh/xCnXR8C9eoLn41R+B+JiZI13GcwHFMaPjAJhOU4r/e4FJ0MllXlfBAdjldmM/oi1ssR2KWbEb7VcYQD9qc/3nVKNrOZNwD5QUBbW0IBsr/oMUn9OuP31XEucnCsn5aocOe0t6QDB3QFdn5QhaktcHiO63vUxCAXws6CAt0NHIz8jSD0icuEVoyShst4UIAh0c4PB2xu546Nv3nefdddfvP68WlVLI+S3w8CYeJraHxtDYS6JHAqUQwQuTLubT3aGXLpMD9fegyRNYx2caTTfIe0Eq6C1LMNYv+n5MIJvwf9ZNfedWa0f93c7xJ5K2G4UBAOtCNTtb20G3naDEcUC7E0aDrd6ORlG3QpFqxujcw87lOfd4W+JmBcoX4zPgO2wAVRAcD8flH6lJg77I7VkZoXEdT4KjgboXAUEWbdo/UDLvU+GIQrIgxe7bvzSMK3163CDslfu5tYyNMjP879fG5IQKdMXbWTNhx097ywQM9/NAnNE4d0/r0a3WodPfvrHrrGGdYBW1cbR9FxsZHtuTriUkKtRGXElkDJJPymGitZnHSS6JW++Q1kTkITEY/BYFxj6mSvG+wiYn8Zj8wSVtasF/a89U9swZmjFXbj9m8epMgZOeS5luFTko9c/7BAekhmX0/2SyymJM9jkkaTFSyS/7UOTOGdAWMUCk8MQyFzCZfPkP8OuKkW5zIoRAYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 35454,
+    "completion_tokens": 253,
+    "total_tokens": 35707,
+    "cost": 0.13674,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 35444,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.13674,
+      "upstream_inference_prompt_cost": 0.132945,
+      "upstream_inference_completions_cost": 0.003795
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 155,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430218-MCcGFxiEfQe1yVtczdI6",
+  "object": "chat.completion",
+  "created": 1780430218,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me create a script to reproduce the issue and understand what needs to be implemented:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue. The PR description wants to add a direct ITRS to AltAz/HADec transformation that stays within the ITRS frame without going through ICRS or CIRS. Let me create the implementation based on the code provided in the PR description.\n\nThe approach should:\n1. Create a new file for ITRS to observed transformations\n2. Add the transformation functions that:\n   - Use rotation matrices to convert between ITRS and AltAz/HADec\n   - Stay within the ITRS frame (no time-dependent transforms)\n   - Handle topocentric vs geocentric positions\n\nLet me first create a reproduction script to understand the issue better, then implement the transformations.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_015LFeYZA77zPc3Qmu1JK8W6",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_itrs_issue.py << 'EOF'\\n\\\"\\\"\\\"\\nTest script to demonstrate the ITRS to AltAz transformation issue\\n\\\"\\\"\\\"\\nimport numpy as np\\nfrom astropy import units as u\\nfrom astropy.coordinates import EarthLocation, ITRS, AltAz, HADec\\nfrom astropy.time import Time\\n\\n# Create a location\\nlocation = EarthLocation(lon=-1*u.deg, lat=52*u.deg, height=0*u.m)\\n\\n# Create a time\\nobstime = Time('J2010')\\n\\n# Create an ITRS coordinate at a nearby position (e.g., an object 10 km above the location)\\n# The location itself in ITRS\\nlocation_itrs = location.get_itrs(obstime)\\n\\n# An object 10 km directly above (in the local vertical)\\n# For simplicity, just add to the z-component\\noffset = 10.0 * u.km\\nitrs_pos = location_itrs.cartesian + [0, 0, offset.to(u.m).value] * u.m\\n\\n# Create ITRS coordinate\\nitrs_coord = ITRS(itrs_pos, obstime=obstime)\\n\\nprint(\\\"ITRS coordinate:\\\")\\nprint(itrs_coord)\\n\\n# Try to transform to AltAz\\ntry:\\n    altaz_frame = AltAz(obstime=obstime, location=location)\\n    altaz_coord = itrs_coord.transform_to(altaz_frame)\\n    print(\\\"\\\\nAltAz coordinate (via current transform):\\\")\\n    print(f\\\"Az: {altaz_coord.az}, Alt: {altaz_coord.alt}\\\")\\nexcept Exception as e:\\n    print(f\\\"\\\\nError transforming to AltAz: {e}\\\")\\n\\n# Try to transform to HADec\\ntry:\\n    hadec_frame = HADec(obstime=obstime, location=location)\\n    hadec_coord = itrs_coord.transform_to(hadec_frame)\\n    print(\\\"\\\\nHADec coordinate (via current transform):\\\")\\n    print(f\\\"HA: {hadec_coord.ha}, Dec: {hadec_coord.dec}\\\")\\nexcept Exception as e:\\n    print(f\\\"\\\\nError transforming to HADec: {e}\\\")\\nEOF\\npython /testbed/test_itrs_issue.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue. The PR description wants to add a direct ITRS to AltAz/HADec transformation that stays within the ITRS frame without going through ICRS or CIRS. Let me create the implementation based on the code provided in the PR description.\n\nThe approach should:\n1. Create a new file for ITRS to observed transformations\n2. Add the transformation functions that:\n   - Use rotation matrices to convert between ITRS and AltAz/HADec\n   - Stay within the ITRS frame (no time-dependent transforms)\n   - Handle topocentric vs geocentric positions\n\nLet me first create a reproduction script to understand the issue better, then implement the transformations.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EsEGCkgIDhABGAIqQMh536DUkvj39SuNSXilHGY7mYJg/ozmUwoUx9ejE8qqA4Y/EfNHqpuY+JgC2zPMgnZrno/HWk2S+79MFKHiXS8SDESS2gZuwqdB0GzYGxoMtCgVchuPBrozBN2FIjAV+hPxv8IcNWEhrVkr6fWoMmAFC2DTa+g2QAVdFRDQ6M0UAVCkKyTya50aCHDCYMkqpgWMgEmn177k5SI1OJSav+ONb8Hls4zssUF09MtRemfgX9WmYhHzHXjcOm7y4RVu6izx3/dtdorBaBJR3nC6X6Ks4gUUKrBXE157mgS9sRrVp8liVFgC4IioeXnPeOdObwi3Z4DnEaecVBJ+WAkqoZv5whbR356CLUOmAt9Lc3XgF+YgNdZqlkmm4w7Y0y6q+9D3O1J/2o3h1bv9wwt4VHV/waIEG2QbtbFaNKXseAH83ZnaMnkh1hjdbvFSfFddpgcC4FbK2Ew5puXoRPir88VoMTYXuDn8uRIkdYPzHTk7XC2qDQfpFj7Ggtre2BvqbES2vBnMDYNaBsjS+sWl+qLU8CnJvdGU1KCrTWG4hpvqNuqswSnFGGutzAR/EmliPpZM1FEnOXnfJJ75Shp76pPkHObPSB5BcOWbHicTy92+XDjzLA/zNv9GN0J7hwAUw1bxyiVlJ7tQcSWgekRlTa0tTVZEVUuTmvhz8N7c5+bXyanJth/PjiNasXac3u24Pk0jqbFgsZT55ww+dL+pLtjF/aiSNRyrEtEOJxMGQKviY6kHEPlWusWBg67aza7hwCE2wxg5fHb5h6zefUqn8+07iBrZyXPf8UL6nl7qnQobFGr5T8/AHXu9h/6fNXQpTge+MfbCvy1anQ1IXm0AGX/iGAjsX6Eto6jpRpP5BsLNrNpl9VyeI7VZAZe0Um3fZFjI4J66h1vP8aY6b5VCtKrCmAFtsPU0EaSwv3LfpJwWc8SKK7cI4EgVI46OCbhXyfF9nCulRqBKe9m1qU9mO+w5YeSohvPqzuXvVxw/PZcAcxtznT7UHbjZAJkKYwWhc2BUFRBZ8mEAZGzqVRrhIirNvn+2FG/gaqV0DR03HRLB5Oyb34mQ4k7IoY6MK8SZvV3EWwWBENcYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20525,
+    "completion_tokens": 802,
+    "total_tokens": 21327,
+    "cost": 0.08899125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 20515,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08899125,
+      "upstream_inference_prompt_cost": 0.07696125,
+      "upstream_inference_completions_cost": 0.01203
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 174,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

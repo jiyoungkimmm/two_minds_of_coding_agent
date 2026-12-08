@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431685-JlT7v5BoZIY34g6EVjyO",
+  "object": "chat.completion",
+  "created": 1780431685,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! Now let's test with some edge cases and verify backward compatibility:",
+        "refusal": null,
+        "reasoning": "Great! The fix is working correctly. Now let me verify that the fix doesn't break anything with existing usage of InheritDocstrings. Let me check how it's used in the codebase, especially to ensure backward compatibility.\n\nLet me also test edge cases like multiple inheritance and making sure we're not breaking existing functionality.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_017RbToNSxAzrHbJNVCJ2xhw",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_edge_cases.py << 'EOF'\\n\\\"\\\"\\\"\\nTest edge cases for InheritDocstrings fix\\n\\\"\\\"\\\"\\nimport sys\\nimport inspect\\n\\n# Read and execute just the InheritDocstrings class from misc.py\\nwith open('/testbed/astropy/utils/misc.py', 'r') as f:\\n    content = f.read()\\n    start = content.find('class InheritDocstrings(type):')\\n    end = content.find('\\\\nclass ', start + 1)\\n    inherit_class = content[start:end]\\n\\nexec(inherit_class)\\n\\n# Test 1: Multiple inheritance\\nprint(\\\"Test 1: Multiple inheritance\\\")\\nclass A(metaclass=InheritDocstrings):\\n    def method(self):\\n        \\\"\\\"\\\"Docstring from A\\\"\\\"\\\"\\n        pass\\n\\nclass B(metaclass=InheritDocstrings):\\n    def method(self):\\n        \\\"\\\"\\\"Docstring from B\\\"\\\"\\\"\\n        pass\\n\\nclass C(A, B):\\n    def method(self):\\n        pass\\n\\nassert C.method.__doc__ == \\\"Docstring from A\\\", \\\\\\n    f\\\"Expected 'Docstring from A', got {C.method.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: Inherits from first base class\\\")\\n\\n# Test 2: Property with setter\\nprint(\\\"\\\\nTest 2: Property with setter/deleter\\\")\\nclass Base(metaclass=InheritDocstrings):\\n    @property\\n    def prop(self):\\n        \\\"\\\"\\\"Property with getter.\\\"\\\"\\\"\\n        return self._val\\n    \\n    @prop.setter\\n    def prop(self, val):\\n        \\\"\\\"\\\"Property setter.\\\"\\\"\\\"\\n        self._val = val\\n\\nclass Derived(Base):\\n    @property\\n    def prop(self):\\n        return self._val * 2\\n    \\n    @prop.setter\\n    def prop(self, val):\\n        self._val = val\\n\\nassert Derived.prop.__doc__ == \\\"Property with getter.\\\", \\\\\\n    f\\\"Expected 'Property with getter.', got {Derived.prop.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: Property with setter inherits docstring\\\")\\n\\n# Test 3: Existing docstring should not be overridden\\nprint(\\\"\\\\nTest 3: Existing docstrings should not be overridden\\\")\\nclass Base2(metaclass=InheritDocstrings):\\n    def method(self):\\n        \\\"\\\"\\\"Base docstring\\\"\\\"\\\"\\n        pass\\n\\nclass Derived2(Base2):\\n    def method(self):\\n        \\\"\\\"\\\"Derived docstring\\\"\\\"\\\"\\n        pass\\n\\nassert Derived2.method.__doc__ == \\\"Derived docstring\\\", \\\\\\n    f\\\"Expected 'Derived docstring', got {Derived2.method.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: Existing docstring not overridden\\\")\\n\\n# Test 4: No base class with the method\\nprint(\\\"\\\\nTest 4: Method not in base class\\\")\\nclass Base3(metaclass=InheritDocstrings):\\n    pass\\n\\nclass Derived3(Base3):\\n    def new_method(self):\\n        pass\\n\\nassert Derived3.new_method.__doc__ is None, \\\\\\n    f\\\"Expected None, got {Derived3.new_method.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: No inheritance when method not in base\\\")\\n\\n# Test 5: Method chaining across multiple levels\\nprint(\\\"\\\\nTest 5: Multi-level inheritance\\\")\\nclass Level1(metaclass=InheritDocstrings):\\n    def method(self):\\n        \\\"\\\"\\\"Level 1 docstring\\\"\\\"\\\"\\n        pass\\n\\nclass Level2(Level1):\\n    def method(self):\\n        pass\\n\\nclass Level3(Level2):\\n    def method(self):\\n        pass\\n\\nassert Level3.method.__doc__ == \\\"Level 1 docstring\\\", \\\\\\n    f\\\"Expected 'Level 1 docstring', got {Level3.method.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: Multi-level inheritance works\\\")\\n\\n# Test 6: Special methods should work\\nprint(\\\"\\\\nTest 6: Special methods\\\")\\nclass Base4(metaclass=InheritDocstrings):\\n    def __str__(self):\\n        \\\"\\\"\\\"String representation\\\"\\\"\\\"\\n        return \\\"base\\\"\\n\\nclass Derived4(Base4):\\n    def __str__(self):\\n        return \\\"derived\\\"\\n\\nassert Derived4.__str__.__doc__ == \\\"String representation\\\", \\\\\\n    f\\\"Expected 'String representation', got {Derived4.__str__.__doc__!r}\\\"\\nprint(\\\"  ✓ PASS: Special methods inherit docstrings\\\")\\n\\nprint(\\\"\\\\n\\\" + \\\"=\\\"*50)\\nprint(\\\"All edge case tests passed! ✓\\\")\\nprint(\\\"=\\\"*50)\\nEOF\\npython /testbed/test_edge_cases.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix is working correctly. Now let me verify that the fix doesn't break anything with existing usage of InheritDocstrings. Let me check how it's used in the codebase, especially to ensure backward compatibility.\n\nLet me also test edge cases like multiple inheritance and making sure we're not breaking existing functionality.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EvoDCkgIDhABGAIqQAMMEuZcTdnzLVpfk+uwh9L6DRtOJScfofdM3f5HpLP7+6KwYF4v1uWHS89yH+Y+ERr2XJd30/35PvVJow5W9AASDIiqM2KjtTR+NSFzfhoMThRo3dnR6ZNffQKxIjCO6AKJSGqycaW5wicmRgwcqNV+fluV1LY9KiUzWUKDIWSm378lxt5Zft9ujLSY3TIq3wJQqKdREDlbLCIy7p4++D4MxXEnauPVtVLvW+bQ3rfviMxeQG7/CET2/Ij3/2B7klrMGSFsJYQCKix/VcuyztdjfVlK/XA4A1SWwrr0yTduehZrDl/giNKe+K2tPE4di1sc6uDuRO34kYCPLTQtN5J2/sq/rOeQ7c7tX7g/dbKJ0gYBDy1PJlCON4qv/P1IMNDFeKJX5NtWaGpuhAO4Y0XBWrhHa3YD757BAz3fEWSAZ77vpeddvijpVH1/QoA/7OKviISXUcYCmSItEAdhipKu1POcd748ogU/faJreFEFEmE8nGY46gH76/GQkx3i5PazChi9oXgUnTu0viIexskcZ569+9BFyxkFs1KBJoR1LBwBK4y3NswEKGtIJmNDeqVEopFYRCx0WINzYx0mJ/CKkrr5lZAaSOnwQHBgAjAlVp2vPH7p7Lg0avo5E8Uuc/sIm9LS368QFWkPmU/A46gYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 18053,
+    "completion_tokens": 1274,
+    "total_tokens": 19327,
+    "cost": 0.08680125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 18043,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08680125,
+      "upstream_inference_prompt_cost": 0.06769125,
+      "upstream_inference_completions_cost": 0.01911
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 86,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

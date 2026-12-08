@@ -1,0 +1,84 @@
+{
+  "id": "gen-1780434033-HRqZjlLKWkbcULOaOXV1",
+  "object": "chat.completion",
+  "created": 1780434033,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me understand the structure better by looking at the query classes:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue. Lines 428-433 show the condition:\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values((\n        *self.query.extra_select,\n        *self.query.values_select,\n        *self.query.annotation_select,\n    ))\n```\n\nThe problem is that this only sets the values if `compiler.query.values_select` is falsy (empty). However, if the query has already been evaluated with a previous set of values, the `compiler.query.values_select` will have the old values, and this code won't update them.\n\nThis is why the issue described happens:\n1. First call: `qs1.union(qs1).values_list('name', 'order').get()` - This works correctly\n2. Second call: `qs1.union(qs1).values_list('order').get()` - This still shows `('a', 2)` instead of just `(2,)` because the combined query's values_select was already set in the first call and won't be updated.\n\nThe fix should be to update the condition to also update when the values_select is different from what's needed.\n\nLet me look at more of the codebase to understand the structure better and find out where this is happening.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_015RKjrGePRE779U24QXfDyv",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"class.*Query\\\" /testbed/django/db/models/sql/query.py | head -10\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01ASHpeF57es8hjkEzoB98PM",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"def set_values\\\" /testbed/django/db/models/sql/query.py\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 2,
+            "id": "toolu_bdrk_01TRjtGyRff8ri5pYCNrQvn4",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"values_select\\\" /testbed/django/db/models/sql/query.py | head -20\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue. Lines 428-433 show the condition:\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values((\n        *self.query.extra_select,\n        *self.query.values_select,\n        *self.query.annotation_select,\n    ))\n```\n\nThe problem is that this only sets the values if `compiler.query.values_select` is falsy (empty). However, if the query has already been evaluated with a previous set of values, the `compiler.query.values_select` will have the old values, and this code won't update them.\n\nThis is why the issue described happens:\n1. First call: `qs1.union(qs1).values_list('name', 'order').get()` - This works correctly\n2. Second call: `qs1.union(qs1).values_list('order').get()` - This still shows `('a', 2)` instead of just `(2,)` because the combined query's values_select was already set in the first call and won't be updated.\n\nThe fix should be to update the condition to also update when the values_select is different from what's needed.\n\nLet me look at more of the codebase to understand the structure better and find out where this is happening.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoYKCkgIDhABGAIqQIiHxv1sJWpOEpTKXOpG7eqBYsxbPbOcnq5CBxhcCcLpJQOQUzGp3CUDwDOGzSJOEaC65Lz26VaSUKa5l3xK0hQSDIT+dNk3vOIc3Lz8WBoMoY0z2SDOOyum2wxIIjDfUPEEMBSY7vPlu23f1PX9wUowNYqaB1MJKyJl/XaDuDodKV1VnTtlh+oR7sTHlLQq6wjMbcbKRJRJ/PwSLLQYS1DOddbDkdaJHgnChHcdhs47nOcQZYTejq+H9mJeZLqI4OjJhOFf3NHbLxXbA/ZnKW+feObIEVVhAWxWkF59QEh5SGXlkYTYWDBdBZGD4RMemE3UasusqTXoDDwIEQapmMpqNgG3w7TPwaTupQuswZdvCgYxax2lhM32gAWtMk/T+PE9/GxwreID3LxJr6CaWHiGbm3YDDss3Xv/eflbZQjfvOzdQABUhMStLYi7d2d0QodgVT2PmHL4x/IVRrGJk+42AYotJbs7sxSPoZnOEKmIMQ4frqK3ESdG24x6P8ZMXs6euLz9Iq9Xj4wVa5DQmwOh2QmEILzP2gBNFzQsEIxXFtqmSWCc63XoRKiCOxS49Y3ow5ESgyHqhRTiaTejadxz8Id8cqHTuiVTZgLTrVKKUGBp6sxoxCfaP3Y9DFAO3KQN7XDNhwq7Nh8Y677Dc/yde3ulaG0CP2T7QPTeJp3lhofLYeJj2ZwIw3oWxRnF+ooWjf8Fil7nlPdzWgkNKnBq+mZX+kV0TDfmjAGpNPVmiNOuTOVFysZa6+SCLbSAOPYzmyMez1jG0BlsQG8wDmgEaIE95+q1Bk6VxHcTTo/3NXFowEo2eAFvmdzI7wl3Q+ItyEtiBaDnd95/RolDzNBNt1rRvgufmJIDpdBiI4MKX2bsN45Z9klYOBf/Umk0RYjY6ht378sEQoZi+lIqVydKQxCGkJhFHC6JuD/3sv8Wf0EPu1r2p6Fhv/CGu/xoe1K2LLTdOeFAHYTpD5y/zckaHH7CxpCkme3McCWpaS1DnHippxaJy61Qq+VP6Q9ehscwIjy14FGnjuSE5QtWeAI/GgWh9CATp24R6TSs2BtPArn9x7zHHDDeqhMcqrbrckbTHdhlGGEcV4H7riyhqU6HVAwVcnrALubOgIZAoToAh7mWWdPisKwS0kcusprtIh433uAI6f+vkY5OIQGQYlg73wElnrDkovIDRHrvPQ3ejVl2vmcvA+bNSNZ1Qf5vbRLvQn2OZoy9PS3gDwuDEzm0R3trlSErqdWkmI0Lz3g2xYrDkKCXnUR7JB4/0pXrPn/1JL+Ns0Y0qtqhMIi5wWh/HVGzmdr5XMJ3Vz70L7qH7W0Dbq4t4EUpBR83mQzFxjeu8IVhbGyVx+TP4EgOwuzE/rgG1PegjMFlEVf1FMv2FMg2Cu0N7nzGb3Ew9CC0KdAeZBwx7LurUl3ST7YJ/SOuz6UCe9JWKi2gqL9ojPWzCt2E2BP0kyllnVrRcJW5VGBv5PZcn8Fd0Q7rcewOjzWlUgdSD+FIdj/4zko8rKMEeBKd+udgFyy/a5ehCx/kJwUoJbWfyp2XMRwkr3huy7jOFDLY0dHxPQjIjoJEECFRFoNv4GyDUCT7ok5xURbWEo+s0iwJhoPPGa2IIjCQEUPFxbrkgI2x7gXLTfGn+VU+95F3Q3rPwZe695vH88yj9x4a06GiTjSDGPk4HcgtIOaHSe/Q98Jg0JGWCnoYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3643,
+    "completion_tokens": 529,
+    "total_tokens": 4172,
+    "cost": 0.02158875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3633,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02158875,
+      "upstream_inference_prompt_cost": 0.01365375,
+      "upstream_inference_completions_cost": 0.007935
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 295,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

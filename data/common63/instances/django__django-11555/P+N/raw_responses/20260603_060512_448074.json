@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434312-4N7WDIBdsnHSKtfv79Md",
+  "object": "chat.completion",
+  "created": 1780434312,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the specific place where the issue occurs - in the compiler where ordering is processed:",
+        "refusal": null,
+        "reasoning": "Now I'm getting the picture. Let me check the issue more carefully:\n\n1. The PR description mentions that `get_order_dir` is called with an `OrderBy` object instead of a string\n2. The function `get_order_dir` expects a string (it does `field[0]` to check for '-')\n3. Meta.ordering can contain expressions which are `OrderBy` objects\n4. This happens during multi-table inheritance\n\nLet me look at where `get_order_dir` is actually called and understand the context better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_017G1mAQNt5QGYcJH9s2tBom",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/db/models/sql/compiler.py | grep -A 50 \\\"def get_order_by\\\"\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I'm getting the picture. Let me check the issue more carefully:\n\n1. The PR description mentions that `get_order_dir` is called with an `OrderBy` object instead of a string\n2. The function `get_order_dir` expects a string (it does `field[0]` to check for '-')\n3. Meta.ordering can contain expressions which are `OrderBy` objects\n4. This happens during multi-table inheritance\n\nLet me look at where `get_order_dir` is actually called and understand the context better.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Ev4ECkgIDhABGAIqQH3l0CQxibfiE5w6ZP6xN+B1tjL35PHe6bA8XlCfYUgtY6TEt2eLsGlm0DfTXJ3u3crOkYXQRutXxd5ph47eyXASDN5RMX8cw2Crbt72RxoMq40+lG0hxdmL48ENIjB0jQEfBCaFvWZmB2rRO0FutcPMkdbckRUztEciYiE5fP3oYREefJx7aJ8jbRAYEVsq4wO3okqXxp613TEsmDAy6w0+4tULa7BMYboWtsrc2i162zPjktpGphPOBSt7yKlPGf+N9Rd5ctPOZBFoTWvU1PD7PMGyi4wwcWusY4s5r4GcrgJvwtdLcMC+UnPECxY+8RiI9ranC4ocYwfmYWUhqqFaiCdyuutgAx3Jw5t1SrjAYodcN1CByQmR0Sw/lBRg0+yyBN3+CrR2/l+IQFVf3RVDeqik1Lmcgjba7TLfDutm6FtIfsYZraQsQZgMVdExhKkx3vAMqjg/L9oI9MXF0EPYHn5LXV5ZVfHWhqQe49WP029pJCxyUOV8mmwVwcp4E4EFWTpc0JO2xuZ031Q1hPJ1B1MtcXaeDHUOu+iEzZEyIrfHmmfDwzFxEWAnSsRC5aL0icFb2ACoDvNQZ5YWMjcoT7PXYwvIeKvLaV06kbJz9YZDiM2t0N1i54IsagdOgJTZxtNPAbVJnznHbCRIjt9+KFTD03fujXIHDP6ok/qcD0R0oZfW4YXgD19NC7A7QblarXZPb9/ajm5OoT9DrF3OIaT9kl6pvbB9aQuHan/QUoiNmpiqToqdaq8O1bYSod0n9s2hG8alTlDsNGHDML+DZCXaIOvG5T01eUn2qDHtF2aOcnK0Bws450Ry7QvWKcH4NW4YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7169,
+    "completion_tokens": 230,
+    "total_tokens": 7399,
+    "cost": 0.03032625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7159,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03032625,
+      "upstream_inference_prompt_cost": 0.02687625,
+      "upstream_inference_completions_cost": 0.00345
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 123,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

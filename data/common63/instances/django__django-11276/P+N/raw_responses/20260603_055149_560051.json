@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433509-un7lT7gXxUD4Nll0ffnG",
+  "object": "chat.completion",
+  "created": 1780433509,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me check how Python's stdlib html.escape() behaves:",
+        "refusal": null,
+        "reasoning": "Good! Now let me check the Python stdlib's html.escape() function to understand its behavior:\n\n1. According to the PR description:\n   - html.escape() has been available since Python 3.2\n   - It's faster than Django's version\n   - One concern: html.escape() converts ' to &#x27 rather than &#39 (both are functionally equivalent)\n\nLet me create a test to see how Python's html.escape() behaves and what parameters it accepts.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_018gk5LtHDSadH5yHMmXghva",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_html_escape.py << 'EOF'\\n#!/usr/bin/env python\\nimport html\\n\\n# Test basic escaping with stdlib html.escape()\\ntest_cases = [\\n    \\\"Hello & World\\\",\\n    \\\"<script>alert('XSS')</script>\\\",\\n    'Test \\\"quotes\\\" and \\\\'apostrophes\\\\'',\\n    \\\"Normal text\\\",\\n    \\\"\\\",\\n    \\\"&lt;already escaped&gt;\\\",\\n]\\n\\nprint(\\\"Testing Python stdlib html.escape function:\\\")\\nfor test in test_cases:\\n    # html.escape() has a 'quote' parameter, default is True\\n    result = html.escape(test, quote=True)\\n    print(f\\\"Input: {repr(test)}\\\")\\n    print(f\\\"Output: {result}\\\")\\n    print()\\n\\n# Check what character code is used for apostrophe\\nprint(\\\"Apostrophe encoding:\\\")\\nprint(f\\\"html.escape(\\\\\\\"'\\\\\\\", quote=True) = {html.escape(\\\\\\\"'\\\\\\\", quote=True)}\\\")\\nprint(f\\\"html.escape('\\\\\\\"', quote=True) = {html.escape('\\\\\\\"', quote=True)}\\\")\\nEOF\\npython /tmp/test_html_escape.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! Now let me check the Python stdlib's html.escape() function to understand its behavior:\n\n1. According to the PR description:\n   - html.escape() has been available since Python 3.2\n   - It's faster than Django's version\n   - One concern: html.escape() converts ' to &#x27 rather than &#39 (both are functionally equivalent)\n\nLet me create a test to see how Python's html.escape() behaves and what parameters it accepts.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Es4ECkgIDhABGAIqQIriKwfOMzderXRAUoch5nejZpbu8/3ON9orw35QISUFFAqJjIy36VvwD9rmb2G/uF9K3ozXB2noI3AlX21G3egSDIhncWYXXHmcEkG/ChoMaRRTJKU1HBMdd0vMIjCvWn+kNaFrOWeACQhTbHHK8IfRh+uAfIqhHOKSxb9myhbU83YhDuYwRoDPBKz9W/YqswMW0j5cm9Cnx4D5kM6WTeDzJv1yxcoYM5oZA68fYr5G65++5x6WadLQlFY9ZljQ6kPFrdJttBFyFwwMYgqBN2dNLA6vsJRWOBlLJz2AYMmuvUfejDnzMBESnUPhVYiNa52ggKF/DdsT79MK7m8EG8z81iBsVeINdc1ib08aYZNhUdrMLQLudhhr8E+aD7gEr1ktFMtmvHTSj/eKDTuambdWFXb1obLiNnw3MTt11OYOZz0o2+zllWYChCC7NIO5dY2W6NG9iEUOBRi/C8n4VOTAbARdwwLFcQ6L7iY950Ulk7Ee0W1DEPvOkuUKg3nDHJsN8NymEKzBLpUU3v84Xn2idmJYJ//FR3fJrY393Bg4bXPj+sRMmwHhEjTpUkoLaaGU2w0sVjE48qSxmacKpwLdmNIHLo4FGcXKrlLy2QMQ7+l4j18NeRcwUZkS4FuDZzlBaoO09Rl6Z+QSceiV8HM3yi8qpd0HUeOoduef7c379g5QztWCg4AiilULCjzMOd0KYR/AirueIrcWbSQ7cirJb8saNZJEWDL8xS5mZla6ug+3G3Cmz50UQIGgjDkmmfxOcQkYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6514,
+    "completion_tokens": 461,
+    "total_tokens": 6975,
+    "cost": 0.031335,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6504,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.031335,
+      "upstream_inference_prompt_cost": 0.02442,
+      "upstream_inference_completions_cost": 0.006915
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 112,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

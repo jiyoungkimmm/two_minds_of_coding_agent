@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433263-0c2Cknp5fGMU9OPcAFLG",
+  "object": "chat.completion",
+  "created": 1780433263,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! The fix is working. Now let me create a more comprehensive test to ensure it handles all edge cases:",
+        "refusal": null,
+        "reasoning": "Great! The fix is working. Now let me verify that it handles all edge cases properly. Let me create more comprehensive tests to make sure:\n\n1. Test case 1 (1e-199 with decimal_pos=2) - works ✓\n2. Test case 2 (1e-200 with decimal_pos=2) - fixed ✓\n3. Test case 3 (1e-5 with decimal_pos=2) - works ✓\n4. Test case 4 (1e-3 with decimal_pos=2) - works ✓\n5. Test case 5 (1e-2 with decimal_pos=2) - works ✓\n6. Test case 6 (-1e-200 with decimal_pos=2) - Returns '0.00' which is acceptable\n7. Test case 7 (1e200 with decimal_pos=2) - Still uses scientific notation for large numbers, which is correct\n\nLet me test a few more edge cases to make sure the fix is robust:\n- What about large numbers that should use scientific notation?\n- What about numbers that are exactly at the threshold?\n- What about without decimal_pos?",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01S2M4uZDijnLqYTFXb8FWF1",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/comprehensive_test.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        USE_L10N=False,\\n        USE_THOUSAND_SEPARATOR=False,\\n    )\\n\\nfrom decimal import Decimal\\nfrom django.utils.numberformat import format as nformat\\n\\nprint(\\\"Comprehensive tests for numberformat fix:\\\")\\nprint(\\\"=\\\" * 80)\\n\\ntest_cases = [\\n    # (input, decimal_sep, decimal_pos, expected_result, description)\\n    (Decimal('1e-200'), '.', 2, '0.00', 'Very small positive number'),\\n    (Decimal('-1e-200'), '.', 2, '0.00', 'Very small negative number'),\\n    (Decimal('1e-199'), '.', 2, '0.00', 'Small number just at boundary'),\\n    (Decimal('1e200'), '.', 2, '1.00e+200', 'Large positive number - scientific notation'),\\n    (Decimal('-1e200'), '.', 2, '-1.00e+200', 'Large negative number - scientific notation'),\\n    (Decimal('1e-2'), '.', 2, '0.01', 'Number exactly representable'),\\n    (Decimal('5e-3'), '.', 2, '0.01', 'Number rounds up'),\\n    (Decimal('1e-3'), '.', 2, '0.00', 'Number rounds down'),\\n    (Decimal('1e-5'), '.', 4, '0.0000', 'Very small with 4 decimal places'),\\n    (Decimal('1e-4'), '.', 4, '0.0001', 'Number at precision boundary'),\\n    (Decimal('1e-250'), '.', 5, '0.00000', 'Extremely small number with 5 decimals'),\\n    (Decimal('0'), '.', 2, '0.00', 'Zero'),\\n    (Decimal('123.456'), '.', 2, '123.46', 'Regular number'),\\n    (Decimal('1e-200'), '.', None, '1e-200', 'Very small without decimal_pos'),\\n]\\n\\npassed = 0\\nfailed = 0\\n\\nfor number, decimal_sep, decimal_pos, expected, description in test_cases:\\n    result = nformat(number, decimal_sep, decimal_pos=decimal_pos)\\n    status = \\\"✓\\\" if result == expected else \\\"✗\\\"\\n    if result == expected:\\n        passed += 1\\n    else:\\n        failed += 1\\n    print(f\\\"{status} {description:45s} | Result: {result:15s} | Expected: {expected:15s}\\\")\\n\\nprint(\\\"=\\\" * 80)\\nprint(f\\\"Passed: {passed}/{len(test_cases)}, Failed: {failed}/{len(test_cases)}\\\")\\nEOF\\npython /testbed/comprehensive_test.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The fix is working. Now let me verify that it handles all edge cases properly. Let me create more comprehensive tests to make sure:\n\n1. Test case 1 (1e-199 with decimal_pos=2) - works ✓\n2. Test case 2 (1e-200 with decimal_pos=2) - fixed ✓\n3. Test case 3 (1e-5 with decimal_pos=2) - works ✓\n4. Test case 4 (1e-3 with decimal_pos=2) - works ✓\n5. Test case 5 (1e-2 with decimal_pos=2) - works ✓\n6. Test case 6 (-1e-200 with decimal_pos=2) - Returns '0.00' which is acceptable\n7. Test case 7 (1e200 with decimal_pos=2) - Still uses scientific notation for large numbers, which is correct\n\nLet me test a few more edge cases to make sure the fix is robust:\n- What about large numbers that should use scientific notation?\n- What about numbers that are exactly at the threshold?\n- What about without decimal_pos?",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtgHCkgIDhABGAIqQIwCCFA0FJXUV+zODGO2CF6ZD/Gl5CNQvg9wS1wqPPrF1pg8Pok7NNXg8atsmzfc5BxXI3d0l+C26THhGccXsi0SDMZOQj7V8xsOEpvOVRoMtbKrePwkLXdxdZhOIjDcxQkptxaSdmm8VrZTfTCNDMULBTro22wsyzjzn+9zmrqxQ/IssxRY5LS97A97b+IqvQbGNb5F7r2bT0LHzh6IfDLAC0/3EnKCxqKKsQyaZp1JOrcE5eDedm468ULzaae7G93rgG45I4pOZNeZGkCkWIhPock2+uthw5hdc/DM9BmkO5O9g0fJMenED3WWcZ8EecObasLqoQlDwlrkrQwagmUZIMryCBXwQJPMGM3yejUy1XVieMnf0BWmMJPg67d9mO+w12QJcZCINCWf85Rz9TttkC042mHOCIFInlOm4ha7MOGlhKwZDcGaWyIYPjRbgf6Rxh9Dbk587sbjdXYX24Anqp7H4EU/Pb+i5mKvlq2qqUllYE8aiqOnhIt+VBPGTpw0EYjJNSwt0ZzutewzAMcBMYKMnYBjyelOEJ8WEcqJoUo/b/FCX6EZ/1/MYeEpYuPEnXke3bUaCSymCSlMdfKEVR6FOFBfs3+ieZTaeKRPIUkC8AukIw9V01jqSPvO4wEPTIMIM0C42H6r/Y26S+P1jfp1dgtTGVu+Hs86gjtGJBaWxjmoOsjLBBMW1L2gryngRXAD554AzsJdvqkMwDgUOJhtaeFGw1bYGTCe7tdLN5BpVOcRA1ym1wYtW4zs2b+ozE7/YxVHCvHRiqy4T3MzMopRsn5vGLjcTo/Brv0WgFhOA77L0JRcr3maAt5xqSaj6nTmIfmuFeKMXhMtTqL7HP2GVcRv5OsywGtLlArP9MyySJJJYKWHUnqKIx05UjrEGxYIsnL0IxizLwGS8XW4ZDtN445wIZq6V5G6T1VuJnSWh4QTSF35z3H5Cur1Sd+MPwjqyDK24xrByuk67M2inSR4kvZrfZ4tJdaarRZk4vwrXP+FV+mO0I1hvq94Q2PJP+1rEsWkrCII/jkqP52vZJJ/jRCh6NkuqX3yrXRroxIfoH8fI7l7g9RiqsrOHnUdt5wODAuh8pY/Me12Sdn+IKSReVIDM+q1kPyyQ67BMHaIscG55pzSjuH/xcU2QoQymJ6AL3Rlx+1uGqt8hklkYz2KVIV+e0fRcKpYez6RYoSrT9QASVDRL6hdHBZNAK9i/azWCnntA5nzg1Kxw9SGPAKTm8Wed64e01Kq9ZPsCXQbKePrQqvmGWX+1TAsRHZY4uciC8HG/GZ1P8jQGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11640,
+    "completion_tokens": 1070,
+    "total_tokens": 12710,
+    "cost": 0.0596925,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11630,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0596925,
+      "upstream_inference_prompt_cost": 0.0436425,
+      "upstream_inference_completions_cost": 0.01605
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 217,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

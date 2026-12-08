@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430198-B0Ei8UKbHRW6Pi3W4iB3",
+  "object": "chat.completion",
+  "created": 1780430198,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check the test file to understand the issue better:",
+        "refusal": null,
+        "reasoning": "Now that I understand the codebase structure, let me understand what the PR is asking for:\n\n1. The PR wants to add a direct ITRS<->AltAz and ITRS<->HADec transformation that stays within the ITRS frame\n2. This avoids the issues with geocentric vs topocentric aberration when dealing with nearby objects (satellites, airplanes, mountains, etc.)\n3. The transformations should treat ITRS positions as time-invariant - the obstime of the output frame is simply adopted\n4. The PR provides example code showing the approach\n\nLooking at the code:\n- Currently, ICRS<->AltAz and ICRS<->HADec transformations exist in `icrs_observed_transforms.py`\n- CIRS<->AltAz and CIRS<->HADec transformations exist in `cirs_observed_transforms.py`\n- There are no direct ITRS<->AltAz or ITRS<->HADec transformations\n\nThe PR proposes adding these transformations. Let me create a new file `itrs_observed_transforms.py` in the `builtin_frames` directory to hold these new transformations.\n\nThe key points from the PR code:\n1. `itrs_to_observed_mat(observed_frame)` - creates the rotation matrix from ITRS to the observed frame (AltAz or HADec)\n2. For AltAz: uses rotation by geodetic longitude, then by (90° - latitude), with a left-handed coordinate flip\n3. For HADec: uses rotation by geodetic longitude with a left-handed coordinate flip\n4. The transformation is topocentric - it subtracts the observer location from the ITRS coordinates\n5. The reverse transformation adds the observer location back\n\nLet me implement this:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01CDMuJFv5knvzBnjRpeuKwR",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -A 30 \\\"def test_straight_overhead\\\" /testbed/astropy/coordinates/tests/test_intermediate_transformations.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now that I understand the codebase structure, let me understand what the PR is asking for:\n\n1. The PR wants to add a direct ITRS<->AltAz and ITRS<->HADec transformation that stays within the ITRS frame\n2. This avoids the issues with geocentric vs topocentric aberration when dealing with nearby objects (satellites, airplanes, mountains, etc.)\n3. The transformations should treat ITRS positions as time-invariant - the obstime of the output frame is simply adopted\n4. The PR provides example code showing the approach\n\nLooking at the code:\n- Currently, ICRS<->AltAz and ICRS<->HADec transformations exist in `icrs_observed_transforms.py`\n- CIRS<->AltAz and CIRS<->HADec transformations exist in `cirs_observed_transforms.py`\n- There are no direct ITRS<->AltAz or ITRS<->HADec transformations\n\nThe PR proposes adding these transformations. Let me create a new file `itrs_observed_transforms.py` in the `builtin_frames` directory to hold these new transformations.\n\nThe key points from the PR code:\n1. `itrs_to_observed_mat(observed_frame)` - creates the rotation matrix from ITRS to the observed frame (AltAz or HADec)\n2. For AltAz: uses rotation by geodetic longitude, then by (90° - latitude), with a left-handed coordinate flip\n3. For HADec: uses rotation by geodetic longitude with a left-handed coordinate flip\n4. The transformation is topocentric - it subtracts the observer location from the ITRS coordinates\n5. The reverse transformation adds the observer location back\n\nLet me implement this:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19875,
+    "completion_tokens": 519,
+    "total_tokens": 20394,
+    "cost": 0.08230875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19865,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.08230875,
+      "upstream_inference_prompt_cost": 0.07452375,
+      "upstream_inference_completions_cost": 0.007785
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 392,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

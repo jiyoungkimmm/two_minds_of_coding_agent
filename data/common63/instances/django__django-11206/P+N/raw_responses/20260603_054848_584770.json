@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433328-EujgJxVxOaS8RHQwi0cT",
+  "object": "chat.completion",
+  "created": 1780433328,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check if there's a specific test case that might be affected by my change:",
+        "refusal": null,
+        "reasoning": "Good! I can see that the existing tests include very small numbers like '1e-9', '1e-10', '1e-11' with decimal_pos=8, and they expect '0.00000000', which indicates they should format as zeros. But these are already passing.\n\nLet me check the specific test that the PR describes - '1e-200' with decimal_pos=2. Looking at the tests, I see there's:\n- `('9e-999', None, '9e-999')` - without decimal_pos, should use scientific notation\n- `('1e-7', 8, '0.00000010')` - with decimal_pos, should format as fixed point\n- `('1e-8', 8, '0.00000001')` - with decimal_pos, should format as fixed point\n- `('1e-9', 8, '0.00000000')` - with decimal_pos, should format as zeros (too small)\n\nThese are all passing now, which is great! My fix is working correctly.\n\nLet me also check if there are any tests that check extremely small numbers (around 1e-200) or if my fix needs to handle the large numbers correctly.\n\nLooking at the test cases:\n- `('0.{}1234'.format('0' * 299), 3, '1.234e-300')` - this is a case where the number is extremely small and should use scientific notation, but look at this:\n  - It expects '1.234e-300' with decimal_pos=3\n  - This is a case where the number's absolute value is LARGER than the threshold (10^-3 = 0.001), so it should use scientific notation\n\nLet me verify this test case with my fix to make sure my logic is correct.\n\nActually, wait. `'0.{}1234'.format('0' * 299)` is a string like '0.0000...01234' with 299 zeros after the decimal point. \n\nThis would be 1.234e-300. With decimal_pos=3, the threshold would be 10^-3 = 0.001. Since 1.234e-300 is far below 0.001, my fix would format it as '0.000' instead of '1.234e-300'. But the test expects scientific notation. I need to verify whether this test is actually passing with my current implementation.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_013wSwjtD6ckCE3VxZQ5hoZz",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /testbed/test_specific_case.py << 'EOF'\\nimport django\\nfrom django.conf import settings\\n\\n# Configure Django settings\\nif not settings.configured:\\n    settings.configure(\\n        USE_L10N=False,\\n        USE_THOUSAND_SEPARATOR=False,\\n    )\\n\\nfrom decimal import Decimal\\nfrom django.utils.numberformat import format as nformat\\n\\n# This is from the test case - let's see what it does\\nvalue = '0.{}1234'.format('0' * 299)\\nprint(f\\\"Value string: {value[:50]}...{value[-10:]}\\\")\\ndecimal_value = Decimal(value)\\nprint(f\\\"Decimal value: {decimal_value}\\\")\\nprint(f\\\"In exponential: {decimal_value:e}\\\")\\n\\n# Check with decimal_pos=3\\nresult = nformat(decimal_value, '.', decimal_pos=3)\\nprint(f\\\"Result with decimal_pos=3: {result}\\\")\\nprint(f\\\"Expected: '1.234e-300'\\\")\\n\\n# Check the threshold\\nthreshold = Decimal(10) ** -3\\nprint(f\\\"\\\\nThreshold (10^-3): {threshold}\\\")\\nprint(f\\\"abs(decimal_value) = {abs(decimal_value)}\\\")\\nprint(f\\\"Is decimal_value < threshold? {abs(decimal_value) < threshold}\\\")\\n\\n# Let's also check the condition that triggers scientific notation\\n_, digits, exponent = decimal_value.as_tuple()\\nprint(f\\\"\\\\nDigits: {digits}\\\")\\nprint(f\\\"Exponent: {exponent}\\\")\\nprint(f\\\"abs(exponent) + len(digits): {abs(exponent) + len(digits)}\\\")\\nprint(f\\\"Triggers scientific notation (>200): {abs(exponent) + len(digits) > 200}\\\")\\nEOF\\npython /testbed/test_specific_case.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! I can see that the existing tests include very small numbers like '1e-9', '1e-10', '1e-11' with decimal_pos=8, and they expect '0.00000000', which indicates they should format as zeros. But these are already passing.\n\nLet me check the specific test that the PR describes - '1e-200' with decimal_pos=2. Looking at the tests, I see there's:\n- `('9e-999', None, '9e-999')` - without decimal_pos, should use scientific notation\n- `('1e-7', 8, '0.00000010')` - with decimal_pos, should format as fixed point\n- `('1e-8', 8, '0.00000001')` - with decimal_pos, should format as fixed point\n- `('1e-9', 8, '0.00000000')` - with decimal_pos, should format as zeros (too small)\n\nThese are all passing now, which is great! My fix is working correctly.\n\nLet me also check if there are any tests that check extremely small numbers (around 1e-200) or if my fix needs to handle the large numbers correctly.\n\nLooking at the test cases:\n- `('0.{}1234'.format('0' * 299), 3, '1.234e-300')` - this is a case where the number is extremely small and should use scientific notation, but look at this:\n  - It expects '1.234e-300' with decimal_pos=3\n  - This is a case where the number's absolute value is LARGER than the threshold (10^-3 = 0.001), so it should use scientific notation\n\nLet me verify this test case with my fix to make sure my logic is correct.\n\nActually, wait. `'0.{}1234'.format('0' * 299)` is a string like '0.0000...01234' with 299 zeros after the decimal point. \n\nThis would be 1.234e-300. With decimal_pos=3, the threshold would be 10^-3 = 0.001. Since 1.234e-300 is far below 0.001, my fix would format it as '0.000' instead of '1.234e-300'. But the test expects scientific notation. I need to verify whether this test is actually passing with my current implementation.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 19964,
+    "completion_tokens": 1166,
+    "total_tokens": 21130,
+    "cost": 0.0923475,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 19954,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0923475,
+      "upstream_inference_prompt_cost": 0.0748575,
+      "upstream_inference_completions_cost": 0.01749
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 460,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

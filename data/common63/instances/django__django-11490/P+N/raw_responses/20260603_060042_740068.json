@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780434042-XluwHEWDHDTMHumqufYo",
+  "object": "chat.completion",
+  "created": 1780434042,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the set_values method to understand what it does:",
+        "refusal": null,
+        "reasoning": "Let me understand the issue:\n\nThe problem is that when you call `.union(qs1).values_list('name', 'order')` and then later call `.values_list('order')`, it still returns `('a', 2)` instead of just `(2,)`.\n\nLooking at the code around lines 428-433 in compiler.py:\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values((\n        *self.query.extra_select,\n        *self.query.values_select,\n        *self.query.annotation_select,\n    ))\n```\n\nThe issue is that this code only sets values_select when `not compiler.query.values_select` is True. Once values_select has been set on the compiler.query, it won't be updated even if self.query.values_select changes.\n\nSo when you first call `.values_list('name', 'order')`, it sets the values_select on the combined queries. When you then call `.values_list('order')` on the same query object, the combined queries already have values_select set (to the old values), so the condition `not compiler.query.values_select` is False and they don't get updated.\n\nThe fix should be to always set the values if self.query.values_select is set, not just when compiler.query.values_select is empty. Let me first create a reproduction script to verify the issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RuHPiYiYQyN8VBctCfbmVG",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '2030,2070p' /testbed/django/db/models/sql/query.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me understand the issue:\n\nThe problem is that when you call `.union(qs1).values_list('name', 'order')` and then later call `.values_list('order')`, it still returns `('a', 2)` instead of just `(2,)`.\n\nLooking at the code around lines 428-433 in compiler.py:\n```python\nif not compiler.query.values_select and self.query.values_select:\n    compiler.query.set_values((\n        *self.query.extra_select,\n        *self.query.values_select,\n        *self.query.annotation_select,\n    ))\n```\n\nThe issue is that this code only sets values_select when `not compiler.query.values_select` is True. Once values_select has been set on the compiler.query, it won't be updated even if self.query.values_select changes.\n\nSo when you first call `.values_list('name', 'order')`, it sets the values_select on the combined queries. When you then call `.values_list('order')` on the same query object, the combined queries already have values_select set (to the old values), so the condition `not compiler.query.values_select` is False and they don't get updated.\n\nThe fix should be to always set the values if self.query.values_select is set, not just when compiler.query.values_select is empty. Let me first create a reproduction script to verify the issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EoALCkgIDhABGAIqQOPMy3BngO8zYtpBgQZMg5CKYyNg4nWLRIw37mnUSFxB8cUzbmvKUzcZU28ZOrY+7TN9insftKdD4WHJL+zzpQoSDCb6YBH1ZK5KlrFR6hoMoY5+iX2mSeI0uU71IjBMVWkphOP8XqL/+Z2Mb3VQKrqZ6hV5Qr64IanqchD8i9hh2ZG5CLdgO8umFToKurQq5QmSu+ystvPBgN8P2bMRGkjybm5m58ZaSbnmQQOB8D6VNQO4dHWfAubYAR74my2Pq+0eCzzd++SttfBZXOqdYJKKl25Ixi1KzCn6ek39sy58EZlTwOM6mSGLH/RfauZQ1vTELJJF3BQHd8qNL5+bD6eJYMhYfuuPp1EwCKFD773pqjw26c5N5401APSaeIhrc9hJWWRxr2oW0y7FRvySHRlzvoHfWxoLRRjz7DEnypa0l4Di1DySwz8hEnDLBwuMb0qdItwU8ddipzsTvmgNXKpgFaCngTxvTzWhcyrXKlcuapkfJo2ynRBV8Y17y5RlXN82RGCKWJTffN4bSkTtIXnBjbbcwpYuKT7oleSkz0TYTtohCzuRmzZdY9gFguMTKo9ZICccSz+WhIFfVUj9o5Lwp3RWCfkHAaoBnAHwzxTikvDUz7VVA+MfN7y6y9+NjKgBjwIofk3kPJoGQ7qdvc4oQ/38I/SqtS+V4lv953HWDE8TIJePwlIGJyYp3uORWA+YfrHpRTPVBpLWn34NdK/Woe0g32fnYI+gRMVbNikxXtmjfPdUobTeelWmxeOSGs0DrFisO0BJxZV87rWgfMI284sosOEeoBBi3tMPXjkL7S0DIauZ0PeGifSLevKC96wHMqOuGa7zYi+wBzRS32IQuJor7jRGlbCDQfpR6KN/djiq5AuQx6oLpmTmchOA0MNDeJ0aGQsZIFV8YPl994T1dQu/SCoF/4R8ALF8cA5MD3XOv0ncA858O97EVpBsYHEtys7qDoGw8P2QVQwH0xfd/4k0HLFTaHDMWmQoWoSg/LVrTqeAGMhKyUD4+ySOUPnpmQBDwujr+/7HzDAJ8j/PkNCX0vXR7h2r9nGsF1wZCwNMha/L2FGtEgVFQa6iNyrtgut4CiuBs8evwnsyH1b31m7BRfA47FnjwG1/EAOAkyO0uWx14oYaQBTMQTddhjAz4AO2JI98VHrQeTc13MwJ77hIYPznvHwu/p3/FvadNeVgccl8upw525wLU/WHcnKg07Q0qVbyI4lM/bfFgcohgT9RvD64L8BcDqHVQ91r7urcJ+yB4uJF1e0jsHFULNlLWccA//E5Arb2LSCWkA52GhrJ7ZYi+aM8QxEpsVIf0EYIAPylL5m8tqhQZzGOvJLo7wlXqBwtONC55YVouYLum5+rQPh0FY+OIQ5JPqlW6DgyiHsz1SCGxoLhTtGi03nZpO0wrOtqolIdgFQFjpb8rBU5dzPFRPqFyveIsECHSQJwOvtNer/DpSO68XQ04Jxnk7JuFuPvqdrCm6VDuUAf3mPcHvJsyIveK7pGcI9dxxgVvhOI44idxzgdKlyz09FPU29/+hfqRoiaPoOfXcVqFxwo4A2fyOTV8fI4bXuG+L8eIsQF/kLKFlgwVubIdbJcDbeAVmQKTYQkaCf0lSpei94c6oJGOrhdGPSs6OyJKjdWJGxCfyft9kT+fTARlSUrkQxDAf/SBpaVRH0EA2Xjki4xS421NcegTSQziQYhMzQEAOeIk2L2gRxwRAfj1W1X4eCotTxnDn1UHgCqFLZq34ugcpEq4jGZeWn+t2a93qNkJRi8qp4v/+fXkS4VjGNHtkwJh88LHR2ZY1bqESoKMvRMZJhGUQydWhmzLHSmHRD9AUqn+YtOK4Zad8TfFSWuV37S2RgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3908,
+    "completion_tokens": 436,
+    "total_tokens": 4344,
+    "cost": 0.0211875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3898,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0211875,
+      "upstream_inference_prompt_cost": 0.0146475,
+      "upstream_inference_completions_cost": 0.00654
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 324,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

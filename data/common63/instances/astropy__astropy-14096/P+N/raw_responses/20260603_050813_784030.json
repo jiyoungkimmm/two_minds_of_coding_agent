@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430893-4ed76b707ZGkt5mSOqFe",
+  "object": "chat.completion",
+  "created": 1780430893,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me check if we can access the exception context:",
+        "refusal": null,
+        "reasoning": "I see the issue now. When `__getattr__` is called for `'prop'`, and we just `raise AttributeError()` with no message, the error is empty. What I need to do is check if there's already an exception being handled, and preserve that.\n\nActually, I think I need to understand the flow better:\n1. User calls `obj.prop`\n2. Python finds `prop` as a property and calls its `__get__` method\n3. Inside the property, `self.random_attr` is accessed\n4. This triggers `__getattr__('random_attr')`\n5. `__getattr__` raises `AttributeError(\"... no attribute 'random_attr'\")` \n6. The property's `__get__` method raises this AttributeError\n7. Python sees the property raised an AttributeError and calls `__getattr__('prop')`\n8. `__getattr__('prop')` sees that `prop` exists, so it should not mask the error\n\nThe problem is that at step 8, we don't have access to the original error from step 5.\n\nWait, let me think about this differently. In Python 3, when an exception is raised from within an exception handler, the original exception is stored as `__context__`. Let me test this.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01WYCSVFG45gAs2urTGutFrJ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat > test_exception_context.py << 'EOF'\\n# Test exception context\\nimport sys\\n\\nclass TestClass:\\n    def __getattr__(self, attr):\\n        # Check if we have exception context\\n        exc_info = sys.exc_info()\\n        print(f\\\"__getattr__ called for: {attr}\\\")\\n        print(f\\\"  exc_info[0]: {exc_info[0]}\\\")\\n        print(f\\\"  exc_info[1]: {exc_info[1]}\\\")\\n        \\n        # Check if this attribute exists as a descriptor\\n        for cls in type(self).__mro__:\\n            if attr in cls.__dict__:\\n                print(f\\\"  '{attr}' exists in class as descriptor\\\")\\n                # If there was a previous exception, that's the real error\\n                if exc_info[1] is not None:\\n                    print(f\\\"  Re-raising previous exception\\\")\\n                    # Don't mask the original error\\n                    raise\\n                break\\n        \\n        # Standard case - attribute doesn't exist\\n        raise AttributeError(f\\\"'{self.__class__.__name__}' object has no attribute '{attr}'\\\")\\n\\nclass SubClass(TestClass):\\n    @property\\n    def prop(self):\\n        return self.random_attr\\n\\nobj = SubClass()\\nprint(\\\"Accessing obj.prop:\\\")\\ntry:\\n    obj.prop\\nexcept AttributeError as e:\\n    print(f\\\"\\\\nFinal error: {e}\\\")\\nEOF\\npython test_exception_context.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "I see the issue now. When `__getattr__` is called for `'prop'`, and we just `raise AttributeError()` with no message, the error is empty. What I need to do is check if there's already an exception being handled, and preserve that.\n\nActually, I think I need to understand the flow better:\n1. User calls `obj.prop`\n2. Python finds `prop` as a property and calls its `__get__` method\n3. Inside the property, `self.random_attr` is accessed\n4. This triggers `__getattr__('random_attr')`\n5. `__getattr__` raises `AttributeError(\"... no attribute 'random_attr'\")` \n6. The property's `__get__` method raises this AttributeError\n7. Python sees the property raised an AttributeError and calls `__getattr__('prop')`\n8. `__getattr__('prop')` sees that `prop` exists, so it should not mask the error\n\nThe problem is that at step 8, we don't have access to the original error from step 5.\n\nWait, let me think about this differently. In Python 3, when an exception is raised from within an exception handler, the original exception is stored as `__context__`. Let me test this.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EskJCkgIDhABGAIqQIeeQDsWNR3OyAkuADGxEVnQitPGs8gFV9aOEFp1VaChwM6AHl0MAcXbyr0YIt3XhaK5xkQuVee3t2VOqZRV4vsSDPIuAnTn8hByAOD1lxoMR8dEYRMcTmvg6Hs2IjBKbxtCUX8IoMpvmpxOAMhcM5GmR8MB1eHeGiTKEQwr8VPMEWMXflezE9LNgU8NL5Yqrgj3X6v2tT6XlrrRmLVe0zcXhE5K66jWflh3urcr3a8tk/E2STS3d7tWag6yV/LPE0E9siIoIhIshJyCBy2TldHrgwA908kF1BQxzzrnSGc2Mm8Z6hYrdCLrJ9PR1Sd9BNYx/GZFrmEy2u4dhRFy6P9oa7W8Dn+YGHGnUJOlUDPm4h8Mz3JYjBtJ8F07xhEJN/A3EnuGKZv20i0taCs/mCwmskVfCtQ3sNnS+Kqom8OJUM9CaQbegEMhLNJH0YRAVnogiBi/dRf55tBepDOqlyuyOH25JYXoNSSu37zKVIPr2xZ8UV5DPzFC1+pCOtf5HvZB7xGXRXFiocVHQ/BugqbA4GjETx7ESio6WdJ+dkzUoL/9FgsOHS737fCQ6A7OKMhs35zlrtt0hpMzxHBZqoB79i/pzy47FaEbUzspFBl1OrRw7QExcPfVTiZGUeUFy0Q8CQ4RE5+Ej6shRNe9J6lwrzbychLmgawmFdu8HwjwB2qEUVp6AMQ/3+hU8J83ImYsC/BQYqjnHDdFitNH/OhfqKnfRSVXG+EGlZbCNylKwhxHHK6PvTvJ6bzgF5h1JPm767m+u6E7TzMNZnPX5dxL2bT5zbH1qTqUQLeB2/MpYXE0HRJ0DdfhzQvYqfsfo5FONSUgwSQDt5b96brM8f9t9RksiRH4iewzgJpiJkGo/PPUN0lHUZJ2jK2y73cA2UZhOOLW5elzD2XMANRkZlUjxKu4hYKrrCX7YWhlmS4CoGxaaj3+hTOtpx+EXFfsku4qoNCC8MiZbq1QwH6a2JBlSBqHBzcLEK8pr/SM+nwNgxkK/y3Y/2ItgU38lqOtc3SUmGB+Wldz8SMOzywKRp66iAMZrSIVa7Lc0+1YzBAuj1GX06OobjqEMdfB2Azv+E1FQlBxd665XYMdxvG96kYRxmanQ4kVAUbx4RfmtV17plziyvJuQCZpMef121jhm+WUn4i9wykG+5l9GQ/+ChJJ1zsRmvmah4SRmkmGKij5rMJzqw/WquxUAOPWCcn4nKrB6xuilxoDuqZUKnsXTl+NSjqLAnoscreEuOyPkTInD7lPcpWpBx9Ygv+ZaCCqlwu21L/ojRsX5Hurlwkg6ZwAVLayZodwJJsBh3ZoGb3xdVxKWCCKTvBsV5ZC3CI6F/nE3usZ9YfBWR6Qw2azC27eqsZnAMhipTGwQYhbNFHbyBRcucAqs7L8uw4hQRiIi+bkzwjFhCnQ7sNiRcQoTd6h8KRz+wN4mRyuWWj4TSOGoBUEu7oR922LkFaqiRRMQasDspG5aXbwBNemVk3MDori0pI4P2zzQDDbqWe34WjNNBB9dZFh5l23APfzSrNt9rTRTGgggrYQZMfvV3Nlau8KMxKJPSXwHpTTyi+VH83a4oZw5vIRPAJDG7vYyJmM5UquEXVz+qOGMmde45+7LBgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 10291,
+    "completion_tokens": 721,
+    "total_tokens": 11012,
+    "cost": 0.04939875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10281,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.04939875,
+      "upstream_inference_prompt_cost": 0.03858375,
+      "upstream_inference_completions_cost": 0.010815
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 276,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780432433-ZsitxmvSAkfJlucmp9Ey",
+  "object": "chat.completion",
+  "created": 1780432433,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the file mentioned in the PR description to understand the issue better.",
+        "refusal": null,
+        "reasoning": "Let me read the relevant file to understand the issue:\n\nThe PR description mentions that the file is in `/testbed/django/contrib/contenttypes/management/__init__.py` and the specific lines around line 27 need to be fixed.\n\nThe issue is that:\n```python\nwith transaction.atomic(using=db): \n    content_type.save(update_fields={'model'})\n```\n\nShould be:\n```python\nwith transaction.atomic(using=db): \n    content_type.save(using=db, update_fields={'model'})\n```\n\nThe problem is that even though the save call is wrapped in a transaction context manager that specifies the database, the actual save operation needs to explicitly specify which database to use via the `using=db` parameter.\n\nLet me first examine the file to understand the full context.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01RC6zzkmjxRRNEbSBboqYQS",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat /testbed/django/contrib/contenttypes/management/__init__.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Let me read the relevant file to understand the issue:\n\nThe PR description mentions that the file is in `/testbed/django/contrib/contenttypes/management/__init__.py` and the specific lines around line 27 need to be fixed.\n\nThe issue is that:\n```python\nwith transaction.atomic(using=db): \n    content_type.save(update_fields={'model'})\n```\n\nShould be:\n```python\nwith transaction.atomic(using=db): \n    content_type.save(using=db, update_fields={'model'})\n```\n\nThe problem is that even though the save call is wrapped in a transaction context manager that specifies the database, the actual save operation needs to explicitly specify which database to use via the `using=db` parameter.\n\nLet me first examine the file to understand the full context.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpAHCkgIDhABGAIqQKq6ogtPh5eI7msMki5xBjFqqX6Ca96/S2rzybO4fb5gVd5boisvdaRyAdL7FKdW+I4TuhIpLxJBdFIHZVlaTQgSDKqX4prnGnz8LnPVwhoMPXqnD8OCxRjWLw0UIjD+o5hd+fmNGJn2PKSZqvbiqlUus3X+o8PdBBkwi9PcEKU+Bjby6Jyntmk9tsF0eYsq9QWLoP3G+Dthp5o6yVPTPKOFHo9GUJjm4kOo9Wlw3ZiA4Z/tg18Vqplp1bK+IRnvdz1vnpIU/FYSz+r+oys/sDH6s4C1E28VGs1LSQPbiB3ZAOjdIdWJvIuYPAT8vJ/ZS85aH70PnXSIIgFc/fgOD6FtvTaQ650XP3JsoEH4FcM0xa4saVzorhGhX+Z68PoZNSFxV0WAUAw+7u8IozT2yt1Z3uMusgGlpBTNUVTfztpcLuobQJuAkCJOndcnGl1L7Idx0cLxS8SAa/tGdfU3WwSF7SoxTzRXt3tbg48+68BoCcgEB+VoNR+Kp7+lpsi+SMA+05ryPDmzYGdNdtfZt5U1tDXlqrpUGObNJZyCUYzR6qokbsKe6umSeOh5ujvsabIs2O9Zu1JvIuT7XGt/TUxxImxtshH5qdnSlxNxjwcLRpPn7PW7dWZUiukyjSPWRJh6B8ri4OXYHaQ71MNpy0QezUov0w7x/ino/zGLqmxE17rHmt0UBFoHf8OAsHXe5qXULjTzh+sJemJXU9jmI6Qsv3GeWGIh6UrqiXIvbyPSHRKvt3b44gjhAH5FUWSKcq2gECO3D2AgJvfLZZ2JWruZSzyisCrgJZNNV4aVM5c/3WF0qB05K3+D5ZZAZKgmKlNBaDrGOjFskgoZkEKJewEuIYcc78kxG/n5VCk8GBpItJHyW+kVE1Qtp2rYji5V3Adx0A7/4o3oaUb0tyy+doBv//pKBkRg15L3v9yPPdNcu/OtDzrrLYjzZWK0E6Lp9NtsFgWi+NqjcQ0+E1EOMQBZNznSEev55b0aRcQmUEdQ9iUOtTiCoMvbGsEQhCfa5X6DLPfq+YaKyO0U/hd8BK9AdeU8CLQkPkpwMHIrEopwRDEmkDSpzr113QCIMXgrq/LGd2J3zH5Tei2gj6BiVVfpfZgW1qwAE2oePhkBwjvQnWW47Cgt1mpDhfkg0ZCANjP2bKssYTDXeXxLZ0ZUT8LCfgJHK4urf+0JAC9N+/1Oyv2VIN6qGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 2476,
+    "completion_tokens": 279,
+    "total_tokens": 2755,
+    "cost": 0.0134625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 2466,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0134625,
+      "upstream_inference_prompt_cost": 0.0092775,
+      "upstream_inference_completions_cost": 0.004185
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 200,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

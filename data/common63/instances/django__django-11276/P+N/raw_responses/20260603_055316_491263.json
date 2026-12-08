@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433596-GsMvctDwQqk57bndnyt7",
+  "object": "chat.completion",
+  "created": 1780433596,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Excellent! The changes work correctly. Notice that apostrophes are now encoded as `&#x27;` instead of `&#39;`, which is expected and mentioned in the PR description. Let me run a few more tests to ensure everything is working:",
+        "refusal": null,
+        "reasoning": "Great! The changes are working. Now I can see that:\n1. The function correctly escapes HTML characters\n2. The only difference is that `'` is now encoded as `&#x27;` instead of `&#39;`, which is mentioned in the PR description as a known backwards incompatible change (but they are functionally equivalent)\n3. SafeString types are preserved (the decorator handles this)\n\nLet me now run some additional tests to make sure everything works correctly:",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01Y9rvwsSLxfsrEBRnWkzWCt",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cat > /tmp/test_performance.py << 'EOF'\\n#!/usr/bin/env python\\nimport sys\\nsys.path.insert(0, '/testbed')\\nimport timeit\\n\\n# Test performance\\nsetup = \\\"from django.utils.html import escape\\\"\\nstmt = \\\"escape('Test with <html> & \\\\\\\"quotes\\\\\\\" and \\\\\\\\'apostrophes\\\\\\\\'')\\\"\\n\\nresult = timeit.timeit(stmt, setup=setup, number=100000)\\nprint(f\\\"Time for 100000 iterations: {result:.4f} seconds\\\")\\nprint(f\\\"Average per iteration: {result/100000*1000000:.2f} microseconds\\\")\\nEOF\\npython /tmp/test_performance.py\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Great! The changes are working. Now I can see that:\n1. The function correctly escapes HTML characters\n2. The only difference is that `'` is now encoded as `&#x27;` instead of `&#39;`, which is mentioned in the PR description as a known backwards incompatible change (but they are functionally equivalent)\n3. SafeString types are preserved (the decorator handles this)\n\nLet me now run some additional tests to make sure everything works correctly:",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EuYECkgIDhABGAIqQOgPZUXXUALCpcVwUDm+vS+Q0ESsWHKf8tLzgcDVg7iEM7kA360HxJo/2JnqIkzTmCf9nWcf26eRBjZUoB/j6gMSDEtb6+Ic/O8X4y/umhoM906lbszrVo/Fiz2FIjAzA+v2dcOZ6aPAjRaz7peLoSyljkbjY3rKFcG8hXiN1iTxXVreeTiVm6QUizAjTWEqywODZiKAj05MvcS9hZHJk/kdqt7uKr5IvaNaxwtja1mD7BIIYfvAeUhnKdQT3WUhMtMT0ak9wQPsslGYOdxydotIwrFV4U3x6HUGtCQeTqP/JzI6LvMDLiID0adW8s/RMbOBCN+KqePysRy8fAi/lWdCXNbgNReBX7nj4Y3Hqgx5XfEJnrvIZhwwMS4oj1LbkI2EQSIn8P+MMa9Gr6hfj1czCltuwkYUc+GPU8sENvuitvw9uyK9g7PA5wYFSFRTtPKrbxvr+buk/9CWGY7ah0cEGSgPgnw6NnBbCdzeHArMdsVoSBKmbrB4MbbkxjBWV1QkyIzO7qpbYLp0EQvryW1QCRG0OItja6/Sut+E4arVCuvimqRGMQIWORGJDaZx0CTf7r00HlXdKu9F0+gqbL96i/7ANHqnhidGOlwNzeuZlubEp79l0zskbRKau8yoLMCLmg5MVxYYDDzLVzzq9lVvgCg4u9JfxGvW8i4+oVmX1NW6TfCgGJIFoOisMofrxrvb7ciO6HhOdTRJ42nDjlqnmqm+rdd+Zy3ooEBLdyuJHJ1j0Kmo2uPN+dNzSePCFRTlQq2X48cBtX4G6OS6RA/UNwXVBaa7KvnJhI4YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 11692,
+    "completion_tokens": 379,
+    "total_tokens": 12071,
+    "cost": 0.0495225,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 11682,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0495225,
+      "upstream_inference_prompt_cost": 0.0438375,
+      "upstream_inference_completions_cost": 0.005685
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 116,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

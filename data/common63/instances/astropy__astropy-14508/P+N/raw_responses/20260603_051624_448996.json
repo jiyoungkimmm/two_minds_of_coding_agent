@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431384-zOgnrJkknqcG7mUBGCRl",
+  "object": "chat.completion",
+  "created": 1780431384,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "I can see the old code has a bug with inf/nan producing non-parseable strings. But let me focus on the main issue - normal floats. Let me refine my solution to be more conservative:",
+        "refusal": null,
+        "reasoning": "Interesting! The old code has a bug where it produces 'INF.0' and 'NAN.0' which cannot be parsed back. But we need to maintain backwards compatibility, so I should keep that behavior. However, looking at the actual code, maybe the old code doesn't use these special values in practice? Let me check if FITS even supports these values.\n\nActually, let me look for tests or other code that might use special float values. But the PR description is specifically about normal float values like 0.009125, not about inf/nan. So I should focus on fixing that specific issue while maintaining backward compatibility for all normal cases.\n\nLet me refine my approach:\n1. Try str(value) first if it fits in 20 chars\n2. If not, fall back to the original .16G method\n3. Make sure I handle all the edge cases properly\n\nThe key insight is that I should prefer str(value) when it:\n- Fits in 20 characters or less\n- Properly round-trips (which it should for normal floats)\n- Follows FITS conventions (uppercase E for exponents, has decimal point)\n\nLet me revise my solution to be more conservative and maintain exact backward compatibility for edge cases while fixing the main issue.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01N5DyWqTVamw1T1JFFEUSJ4",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && python3 << 'EOF'\\n# More conservative approach - preserve exact old behavior for edge cases\\n\\ndef _format_float_new(value):\\n    \\\"\\\"\\\"Format a floating number to make sure it gets the decimal point.\\\"\\\"\\\"\\n    # First, try using Python's str() representation if it's compact enough\\n    # and accurately represents the value\\n    value_str = str(value)\\n    \\n    # FITS requires uppercase E for exponents, Python uses lowercase e  \\n    if 'e' in value_str:\\n        value_str = value_str.upper()\\n    \\n    # Check for special values (inf, nan) - handle them with original logic\\n    lower_str = value_str.lower()\\n    is_special = 'inf' in lower_str or 'nan' in lower_str\\n    \\n    if not is_special:\\n        # FITS requires a decimal point for floats\\n        if \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n            value_str += \\\".0\\\"\\n        \\n        # If the string representation fits in 20 characters, use it\\n        if len(value_str) <= 20:\\n            # For scientific notation, normalize the exponent padding\\n            if \\\"E\\\" in value_str:\\n                significand, exponent = value_str.split(\\\"E\\\")\\n                if exponent[0] in (\\\"+\\\", \\\"-\\\"):\\n                    sign = exponent[0]\\n                    exponent = exponent[1:]\\n                else:\\n                    sign = \\\"\\\"\\n                value_str = f\\\"{significand}E{sign}{int(exponent):02d}\\\"\\n            \\n            # Check again if it still fits after normalization\\n            if len(value_str) <= 20:\\n                return value_str\\n    \\n    # Fall back to the original .16G format\\n    value_str = f\\\"{value:.16G}\\\"\\n    if \\\".\\\" not in value_str and \\\"E\\\" not in value_str:\\n        value_str += \\\".0\\\"\\n    elif \\\"E\\\" in value_str:\\n        # On some Windows builds of Python (and possibly other platforms?) the\\n        # exponent is zero-padded out to, it seems, three digits.  Normalize\\n        # the format to pad only to two digits.\\n        significand, exponent = value_str.split(\\\"E\\\")\\n        if exponent[0] in (\\\"+\\\", \\\"-\\\"):\\n            sign = exponent[0]\\n            exponent = exponent[1:]\\n        else:\\n            sign = \\\"\\\"\\n        value_str = f\\\"{significand}E{sign}{int(exponent):02d}\\\"\\n\\n    # Limit the value string to at most 20 characters.\\n    str_len = len(value_str)\\n\\n    if str_len > 20:\\n        idx = value_str.find(\\\"E\\\")\\n\\n        if idx < 0:\\n            value_str = value_str[:20]\\n        else:\\n            value_str = value_str[: 20 - (str_len - idx)] + value_str[idx:]\\n\\n    return value_str\\n\\n# Test the main use case from the PR\\nvalue = 0.009125\\nresult = _format_float_new(value)\\nprint(f\\\"Main issue case: {value}\\\")\\nprint(f\\\"  Result: '{result}' (len={len(result)})\\\")\\nprint(f\\\"  Round-trips: {float(result) == value}\\\")\\nprint()\\n\\n# Test that inf/nan match old behavior\\nprint(\\\"Special values (should match old .16G behavior):\\\")\\nfor val in [float('inf'), float('-inf'), float('nan')]:\\n    result = _format_float_new(val)\\n    old_result = f\\\"{val:.16G}\\\"\\n    if \\\".\\\" not in old_result and \\\"E\\\" not in old_result:\\n        old_result += \\\".0\\\"\\n    print(f\\\"  {val}: new='{result}', old='{old_result}', match={result == old_result}\\\")\\nEOF\\n\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Interesting! The old code has a bug where it produces 'INF.0' and 'NAN.0' which cannot be parsed back. But we need to maintain backwards compatibility, so I should keep that behavior. However, looking at the actual code, maybe the old code doesn't use these special values in practice? Let me check if FITS even supports these values.\n\nActually, let me look for tests or other code that might use special float values. But the PR description is specifically about normal float values like 0.009125, not about inf/nan. So I should focus on fixing that specific issue while maintaining backward compatibility for all normal cases.\n\nLet me refine my approach:\n1. Try str(value) first if it fits in 20 chars\n2. If not, fall back to the original .16G method\n3. Make sure I handle all the edge cases properly\n\nThe key insight is that I should prefer str(value) when it:\n- Fits in 20 characters or less\n- Properly round-trips (which it should for normal floats)\n- Follows FITS conventions (uppercase E for exponents, has decimal point)\n\nLet me revise my solution to be more conservative and maintain exact backward compatibility for edge cases while fixing the main issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "ErMKCkgIDhABGAIqQEdhbX3T+JNTmCYffT5ujP2mGblJqTMGI79htHGyiDyqA09LveuJ5JV3nfMXOPsMi169PLUXlC5Fk60lhSqad3cSDDMrpOTmLIhdUjtHaBoM4o2OSrFD4R8ZeH9xIjBV4UyU+cvs733tlfzfDrv2qjBzV69Hvt1+AGihTrPM5mJCpc2sJUFMMP4IqB51deMqmAnUtI858Y9j3wSeqJ/EOksXBQaQArQp4ijA/0FoAQBCrqLiZqYgQwY71TyWFeyLBDubYUZrJUxpOh9wru4ntShdXs4Xr498cqEnjHmC7+ugddtAyXvieOjB7T8AMpMdZ9/FajKRbKkZx87azW1zxqayfiGBWr4Qs6lek/QoUWAqLr9iNx/YEawY/5ps+lYtzEgDc0XIYkovbm3vpoWX38d6DxxJLu/0BnttGAX8cr4DOgM+1Nvf8HrIHlBhx7PPueQcUkctHTeOMn4dHSKqzAHD5qCXfDPwUfi0njOAuZkqhPm+tZD7QAAwrsEvEbW2Es/SeEcIhNxpoWrfoqnnLDgjjsMKjLjoyptvWT0ER4dGzOfy0Xflng0B0iI/jUTbQkunK/cOGuRAQFeeTVq7EPY6ZU0+yYS4+DeokNHCIPJxVuBBQk8/F0httd+qqHxDq9X35ZHGnJUpEdz/rQNyeW0Tbrxa1rnrOY0xsCctfMn+NwhHtvMBmiVT8qk0No3cgiB1Yea/SAzqgVC9sg4eklPfQ5qmU1kiv9W5xnH3aMMN+qWPKoiVPZlVUY5bPKT9BLqNjO46mixN5/zpKPFfIjMr5sdPOR+SVuUHfrUi1RIDftnafP5XApAwpeUIr0d3iBpK6e5oWdnPoq5VerWvSqtPuVpjEa6bczce1tbWDNF7i+wpPw03f51pVS4NaN3cXv8b7svjg3u/QfSjB9j1XLPyrghO+NrC4g4inxBjy2Z5Y/G/cnZCMv0ORPd5RpaP8obvox4CWI811buGfuZyxwVx7HpOIxtRGideenJHbrMY6N45V5DK8NLY2lk9Wr1g3uBH8Q8erBnFFWKmabYa/foqJk0yNN7F4RuTW6iIy+QjV4wz+9ZlkCUXaaBgkz+NxE1ahUZoAIAPBcsvOtU+IWQDpqd7H5XTB2QclQF0cUBBKfwuJRctehQ+TpyXrNz9LS0dVYfbokxTCROA4oVtpxYn7ACG4mnB66O+T5T4+E2fdvAUV0zp868e5J/DE8wzItXZAi+iNFv48rXafeLiIsgelgM6R5k0moqzq/iMFmYEf6NXDxDHw5ryg4ZUbrZegu04W7DmZ3KRQP5bmWs2ZpQdfmN9kkLhU/w+4SjRjDyfrrC9c4Un/i9BFMA2eF4TwEj7KJ3IA4mIZ5tkQzwrd2EJXBlOY9BXmSo2Xmadjiz1vfmXg8lqUO+4hNAbP9tAtEQKnihHlgIbyKv4wLkqHTr/U8wCABzslf5lT2lKw2HY/xFxT0AY1GdNOq34g0i83+QZqYIaI/srQZM1skCB6HUEIR+rk2l8QToPX8tlEqyRTfFpwEPcZoOg2DYsa5di+nbUsfdzmT07u1Au9PuoarwZW0AytGlSQy1pdNSwVihi3BcTXLO9gvcp627CLZQ+8AknFcVEkAr6f+oC2pIrNwCnGD+hg0Qtg0wqdYBgUKuVuiaLEO4tc8FpXtMgrFqA8qnMgB21TuGsrtPa0CHM9engnRTuJCaJpF3f2Pd4rUHVT0nzJplR0V52YoSoYMM5CbL0aRhMV3edFhaV1J0UAmb4JCLwXwtAOWUYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 15374,
+    "completion_tokens": 1311,
+    "total_tokens": 16685,
+    "cost": 0.07731,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 15364,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.07731,
+      "upstream_inference_prompt_cost": 0.057645,
+      "upstream_inference_completions_cost": 0.019665
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 302,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

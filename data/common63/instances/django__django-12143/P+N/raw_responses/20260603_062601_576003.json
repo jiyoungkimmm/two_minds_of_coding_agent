@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780435561-vB7gJZIYYnTRYHwym1sV",
+  "object": "chat.completion",
+  "created": 1780435561,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me examine the admin options file to understand the issue better.",
+        "refusal": null,
+        "reasoning": "Good! I found the file. Now let me look at the specific line mentioned in the PR description (line 1634) and understand the issue.\n\nThe PR describes that:\n1. There's a line in `admin/options.py` that uses string formatting to create a regex pattern\n2. The issue is: `pk_pattern = re.compile(r'{}-\\d+-{}$'.format(prefix, self.model._meta.pk.name))`\n3. The problem is that the `prefix` parameter can contain regex special characters, and when used directly in the regex pattern without escaping, it can cause issues\n4. The fix is to use `re.escape()` on the prefix\n\nLet me examine the file to see the exact context.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01P67o5ZDk11hVFScha5BHbm",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -n \\\"pk_pattern = re.compile\\\" ./django/contrib/admin/options.py\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_0124eqdTBFdiLB1JBLoBPyfr",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '1620,1650p' ./django/contrib/admin/options.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Good! I found the file. Now let me look at the specific line mentioned in the PR description (line 1634) and understand the issue.\n\nThe PR describes that:\n1. There's a line in `admin/options.py` that uses string formatting to create a regex pattern\n2. The issue is: `pk_pattern = re.compile(r'{}-\\d+-{}$'.format(prefix, self.model._meta.pk.name))`\n3. The problem is that the `prefix` parameter can contain regex special characters, and when used directly in the regex pattern without escaping, it can cause issues\n4. The fix is to use `re.escape()` on the prefix\n\nLet me examine the file to see the exact context.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EosGCkgIDhABGAIqQBNt0raMLfYZfGFz+30OyrPI0yFqhaQ9WlW5s/lvvWf8VvmPolrrhhDVBJPOqHNFxeAuoN85Ix+nnzH8YLoOhxQSDIkJNMcmUe+tmDGgcBoMwI9PCj4pl3WV10pAIjBn6X8VscKjN33blLXdXKm4MOQS2qZAvevBWAg83YFE3HbiU+IXyjJeTq2aoQvgEc0q8AQsIZ85T+DSB6vYnCvUAJQX+PVjIgbO4D9FQh2A6FvM0cqOLTIiRtguGT7FWHSRDmBTbUk7q94cahOa7fZD6ZkiOt+AmtbSIQqLquKSZMaRX0uJxelFtTX9cCMG+kBtHzrvYmKTyO9MR2L8rzo7H7f/4wJs670luwmfXCvLlGrTJhBcHAUbGxd0cj10jH4JozFpesdL8e05UbCTU1qjG/dvjrqx/ENc2qXel1+uTYu3MKMmH2smAhwOEKR7pBwX1rSrz6ldZx5fr4MuW4/3jjRiphJU16wRg8WKjLACq/dzUY2XuZUtrBjQme24NBhiBEKRbveJYGFrNMurDWbJqF39LKOKgoz8GfGl2eJE40Q+z2dFanaKKpXX604a91ujjwwDm9oouPW5RsU9gNSjCIXwet2vQaMy6+f8fbDHxlsSLe4wyrLYNZfhqBLI+/Sx7y7qOHSEcN7LyK9LHT4exbVoKHy3cTjLIh3JNqgnIO+WQ4KDUVZnSPcGT6K7WKQ0tve/6nSe1bhxPaVQPmOWUUrmugdnotq7eCk/jVYs4xag3GvFwV0fmBSMp3Rx2Q1O7PMl3/UdADjGjvoQRChn37rIauW5LyT8+ZBzjAOagGgi4wUDek10kd3GmCzqYQqViHYyG6Q4/DP11WBNt9uSWqf4sQIlkvHRgUs4jYFyFOfvsoT0JTBb0zzfnqYn9aVdN1eOidsm1pUkJFbUxRUHsvalUL6I5nlrmGsFcm6uJQqVW0YWlA8x4o0wkYTlYVudj4ALxDd4nJvrWinjujY7B2W38RkxC+Q/DUXZsTGWrLJCRjcanx3sCFBZWVB7MCIvwK0YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 3097,
+    "completion_tokens": 312,
+    "total_tokens": 3409,
+    "cost": 0.01628625,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 3087,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.01628625,
+      "upstream_inference_prompt_cost": 0.01160625,
+      "upstream_inference_completions_cost": 0.00468
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 160,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

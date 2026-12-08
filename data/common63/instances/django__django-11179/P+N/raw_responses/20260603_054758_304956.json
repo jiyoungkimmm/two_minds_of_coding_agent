@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780433278-Nji8lx2pm22ybPVsIG95",
+  "object": "chat.completion",
+  "created": 1780433278,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "Perfect! I have successfully completed the task. Here's what was accomplished:\n\n## Summary\n\n**Issue Fixed**: Model instances without dependencies weren't having their primary keys cleared after calling `.delete()`\n\n**Root Cause**: The fast delete optimization path in `django/db/models/deletion.py` (lines 275-281) was returning early without clearing the instance's PK, while the normal deletion path correctly cleared PKs.\n\n**Solution**: Added a single line to clear the PK in the fast delete path:\n```python\nsetattr(instance, model._meta.pk.attname, None)\n```\n\n**Verification**:\n- ✅ Created reproduction scripts confirming both the bug and the fix\n- ✅ Tested multiple scenarios (simple models, cascading deletions, edge cases)\n- ✅ All 25 existing Django deletion tests pass\n- ✅ All 4 deletion regression tests pass\n- ✅ The fix is minimal, consistent with existing code, and maintains backward compatibility\n\nThe patch has been successfully submitted!",
+        "refusal": null,
+        "reasoning": "The user's task has been completed. I successfully:\n\n1. Identified the issue in `/testbed/django/db/models/deletion.py` at lines 276-281 where the fast delete path wasn't clearing the primary key\n2. Created reproduction scripts to verify the bug\n3. Applied a minimal fix by adding `setattr(instance, model._meta.pk.attname, None)` after the delete operation in the fast delete path\n4. Verified the fix works with comprehensive tests\n5. Ran Django's existing test suite to ensure no regression\n6. Created and submitted the patch file\n\nThe patch has been successfully submitted with the command `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt` as shown in the output.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The user's task has been completed. I successfully:\n\n1. Identified the issue in `/testbed/django/db/models/deletion.py` at lines 276-281 where the fast delete path wasn't clearing the primary key\n2. Created reproduction scripts to verify the bug\n3. Applied a minimal fix by adding `setattr(instance, model._meta.pk.attname, None)` after the delete operation in the fast delete path\n4. Verified the fix works with comprehensive tests\n5. Ran Django's existing test suite to ensure no regression\n6. Created and submitted the patch file\n\nThe patch has been successfully submitted with the command `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && cat patch.txt` as shown in the output.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "Es0GCkgIDhABGAIqQJ0OTsvpelift1JhpFIMv5durWLY/iE7+81JvB99DiMBzRKGXhKqULPdz//CrZXCSZGfDUtSlubiytTyeTzgEwwSDJ+JMt34X1xtvh6q6hoMq7u/cIddvm2xm9eXIjAie+4d+ytUJTR4631FRNHjBC2HU+ncY/C6GWjBynDd5ygMzqg+O5pZLqtWCpHnjJIqsgUJcXDZtmbqBfxuqTgMZNlOsDpDntxIRWopM/zoYit6vQHXP6GVxSWnHdOpZD90Nuy7wIW6UPr3hwu2hxFC1xxqCaE6gkvVSNkMZRtMF4GaSGQDkYP0GavI7pzv8kR5ZpJCq5QersJU5Kh1xM0MJhJp/mrHAq67L3T1mVymsxuzMeNRMYEgeSKWba6q9RRLqe7ZhDFX70JnArE4znuV0a1QK00RpryHK0txSVgFrC3khFpsSA91xQsFyU29HFSGw5vFpRx/ErCKDAGwuN5KuN+JxTclFCK8KSmIik6CnAM+DAduxQ6jh9yPYlFx/Y8+SI3BKCjLA6JtONq6zzvEIcVIABlmMM4bUxUEHTr/FNpHHySkFB86vsHOoC3F0PvuMbCE8uPZXuRZaRLeX4JAQurReGja59Rf8xyXJWR0TQkgP5lY6x/TTnax1TStoIHMkWSbnHkCCAChkKq+7D6Aj1uvMdk86XD4WObVp8DlXQsCAlsejw78ZOnddaD1z5YgEK2yAPkNEh+GadOeKxFxVNeSYeQZ+Ador1bTbfOJv6a4HyJUBVaCDlCL5afomBABocsyn2573E99gq+USyZuYsdNvsa6wZ5e8FZ2Jcy+izv8JKc7H/ANPnUo5WXfbLIAsQNr6RKbDltPZGM8EyT4vZEPvgdLHSZRBvI5Myb+9Lw/16GWyQlqSaAgLWBcBwHuCdVl7WheJNteEX998AllzTjUEA5ctE/D7Qh2KSJn2r2FpZrqa3Wn7uIoR6wEQl/BuJIZjeK6MsJAr2tvZsVErDiaBBN0246h3idGEp8A4vJSjUwwpyWS/hTFPXR9e2AnrsSl5ECHCHH/A9mSx9LgIk5qOg23Ds2IBKCzjloCUSYbsL/akqXNoC2KXHJcal0H8d0xsmb63VY2ds7QueunAaeu7E4YAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 16530,
+    "completion_tokens": 415,
+    "total_tokens": 16945,
+    "cost": 0.068205,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 16520,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.068205,
+      "upstream_inference_prompt_cost": 0.06198,
+      "upstream_inference_completions_cost": 0.006225
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 177,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

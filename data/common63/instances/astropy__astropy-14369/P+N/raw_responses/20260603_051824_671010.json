@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780431504-xSrJfCWcjbQRhGmXUKHH",
+  "object": "chat.completion",
+  "created": 1780431504,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now let me verify the patch is correct and submit it:",
+        "refusal": null,
+        "reasoning": "Perfect! The patch looks correct. Let me verify it one more time by checking:\n\n1. The change is minimal and focused on fixing the issue\n2. It only touches the necessary source file\n3. All tests pass\n4. The fix addresses the root cause (making division left-associative instead of right-associative)\n\nThe fix changes the grammar rule from:\n```\ndivision_of_units : DIVISION unit_expression\n                  | unit_expression DIVISION combined_units\n```\n\nTo:\n```\ndivision_of_units : DIVISION unit_expression\n                  | division_of_units DIVISION unit_expression\n                  | product_of_units DIVISION unit_expression\n```\n\nThis makes division left-associative, so:\n- `A/B/C` is parsed as `(A/B)/C` = `A/(B*C)` ✓\n- Instead of `A/(B/C)` = `A*C/B` ✗\n\nThe fix handles:\n1. Simple divisions: `J/s` works correctly\n2. Multiple divisions: `J/m/s/kpc2` now parses to `J/(m*s*kpc2)` instead of `J*s/(m*kpc2)`\n3. Mixed operations: `kg.m/s2` still works correctly\n4. All existing tests pass\n\nLet me now submit the patch.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01EaXhqzSZDS414NirMwHxoQ",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"cd /testbed && cat patch.txt\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Perfect! The patch looks correct. Let me verify it one more time by checking:\n\n1. The change is minimal and focused on fixing the issue\n2. It only touches the necessary source file\n3. All tests pass\n4. The fix addresses the root cause (making division left-associative instead of right-associative)\n\nThe fix changes the grammar rule from:\n```\ndivision_of_units : DIVISION unit_expression\n                  | unit_expression DIVISION combined_units\n```\n\nTo:\n```\ndivision_of_units : DIVISION unit_expression\n                  | division_of_units DIVISION unit_expression\n                  | product_of_units DIVISION unit_expression\n```\n\nThis makes division left-associative, so:\n- `A/B/C` is parsed as `(A/B)/C` = `A/(B*C)` ✓\n- Instead of `A/(B/C)` = `A*C/B` ✗\n\nThe fix handles:\n1. Simple divisions: `J/s` works correctly\n2. Multiple divisions: `J/m/s/kpc2` now parses to `J/(m*s*kpc2)` instead of `J*s/(m*kpc2)`\n3. Mixed operations: `kg.m/s2` still works correctly\n4. All existing tests pass\n\nLet me now submit the patch.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EqAJCkgIDhABGAIqQI16UFiqonLvb0uN4oE8U1UXsKTIH7kgf5XIYblfUZW7mP6LW/PG0PypYFLOGosoRqlBCBB6LmFVQuPgNqombFcSDHxhOaUsSq8+uMLVVxoMIVFq/tEVttQg88IiIjAZoIwHfxwQ968+hUvq6cJ1rUa6aTq1FUecCU+zBvJ2iu3Nl6ugry8TuL29d7Ok5EQqhQhtYMNjAAS5rXLufs8NxGgVmI++yjoChKzEYXDb7q5DoH1y+eSDgayHdrHmBP9niseQ0WMk2byce5otyb7LleF8Kto21ydveZ3XZexElQCMMfcQ3odlabTNzQb4qwuJY4dp8IqKBEe10uQoKDtJ4ve8of1XsnlVXX8GRUPKnDEwfnZMTbi2/ZKJH9AynvX9qYXXdqBG44eLqlJwPtn4NcF6a2kTQ21ni0rVHIee6llsStyYFRnOE3NDuu/RyYrvtGOpgAASYTX7PaCrNxctz9Mcrb39KCspXi4eWmE0xwnePtjFnrdR97g4p8q4VM+wcwutc71QQ4jVBfm1qNNZPylQBzgBFL5d0b/zmPG8Sh2y1rOnmqH8TZWwi3AohuqlEw1W3AiFwv0KovBSYd5fk/x1qUVSS1I69lvbTF/cdwLXDfn+LQctRExZ17BlGBQxssNEMOckkc6uPdeXCjOFAHTRA4vfMhkjB1yXFQY5USZHGymbf6GB8/VJq32Sjk2cFIYag0b+okhiuY/8VRYWa/eAa92hzumVpZB1O47i4c4xhChbbBqp82g/qPR97tQqDETUz5ECv3CrvT7YaUDM42QFvphbtOhewnufBAjUObWaKm7UPimnK+we+X56eg27kCATk7gpcgp36SXIhrWklPbOs0TD4k8zdSxwmlz5Pgv8L+Mn9ZkT1HEoOVW4z1/MViT2rkpdeHaOeJO1I5dwwt3WRhjLBkiEpNzxWmibp1q8sSi6SpKQ62pZ/1UsHi5QbJEqvBBUlLRT4+FYyLC1KD3eXA388q5d6XAQj49UR50V3fUbwhqtCSh2nnB7WSnRMAZ0oNoLWhpQWtvetTL7Z/jQAfMjaFcNp6AHOflTJvemeSnS60Ff0wodYn4A3v0PEnW5SWTTJYzqkKYPw7my7zUKiOfy1PgVa3KjH+cN/CUdiYNvsDw2pSHfkdy6HbNkhQ9KwE3TOYqrC1DUe8lrcjCZkANkXu/tQcVi/s1LKee6HSCTOqjq2UaBECPIWCUBQuxC3pX2lpKDOdvCl5XrwyQ9n91fJ0BgcPfIwdk5n2VlSeoniG8CDbTeBf/tmhMWlKaQL9xptFbAY/wZed3hpTy+AmQnZtZ1yMmVI6v1Q5vMyVZZSCgjjJWuByKmlJ5Xa1VIPs7CZSw0wcK9lut28sKP6vnF67v8yIUHHZl9bm1xOLov53NaNpS76vAbmkl243S/WfTLHpJj3CoUrhG5yYBO1keUaj1xbCcvX+Wsy2g9S2cp5rIit+519SPEsqJk3iezRdcqRrRY0faAUx+3/+Hmm3GWXprresLMixsbDIqqkXArS+vqTKBNnqZjMBv7nIl+zTaX0BqC3A4jMwrQvcHkwADKO+IYAQ=="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 28406,
+    "completion_tokens": 395,
+    "total_tokens": 28801,
+    "cost": 0.11244,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 28396,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.11244,
+      "upstream_inference_prompt_cost": 0.106515,
+      "upstream_inference_completions_cost": 0.005925
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 280,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

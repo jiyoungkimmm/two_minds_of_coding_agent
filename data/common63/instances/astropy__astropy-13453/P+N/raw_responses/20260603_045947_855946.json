@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780430388-Fzg0918dGJ7UnLg0UpKr",
+  "object": "chat.completion",
+  "created": 1780430388,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I need to understand where the `formats` parameter is processed. Let me look at how the writer is initialized:",
+        "refusal": null,
+        "reasoning": "Now I understand the issue! The HTML writer is not calling the `_set_col_formats()` method before iterating over the column values. Let me look at the HTML write method more carefully.\n\nIn the HTML writer's `write` method around line 350-450, I can see:\n1. It gets the columns from the table\n2. It sets data.header.cols\n3. It sets fill_values\n4. Then it uses `col.info.iter_str_vals()` to get string values\n\nThe key issue is that the HTML writer is NOT calling `self.data._set_col_formats()` before using `col.info.iter_str_vals()`. Other writers that work correctly (like CSV, RST) presumably call `self.data.str_vals()` which calls `_set_col_formats()` internally.\n\nLooking at the code around line 434-437:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\ncol_str_iters.append(col_iter_str_vals)\n```\n\nThis is where the issue is. The `col.info.iter_str_vals()` is being called without setting the format first.\n\nLet me check how the formats are passed into the writer. From line 1726-1727 in core.py:\n```python\nif 'formats' in kwargs:\n    writer.data.formats = kwargs['formats']\n```\n\nSo the formats are being set in the `writer.data.formats` dictionary. And the `_set_col_formats()` method in the BaseData class applies these formats to individual columns.\n\nThe fix should be to call `self.data._set_col_formats()` before iterating over column values in the HTML writer.\n\nLet me create a test script to reproduce the issue first, then I'll implement the fix.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01GD6HPqaRrJmU31HAnuDYzR",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -B 5 -A 15 \\\"if 'formats' in kwargs\\\" /testbed/astropy/io/ascii/core.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I understand the issue! The HTML writer is not calling the `_set_col_formats()` method before iterating over the column values. Let me look at the HTML write method more carefully.\n\nIn the HTML writer's `write` method around line 350-450, I can see:\n1. It gets the columns from the table\n2. It sets data.header.cols\n3. It sets fill_values\n4. Then it uses `col.info.iter_str_vals()` to get string values\n\nThe key issue is that the HTML writer is NOT calling `self.data._set_col_formats()` before using `col.info.iter_str_vals()`. Other writers that work correctly (like CSV, RST) presumably call `self.data.str_vals()` which calls `_set_col_formats()` internally.\n\nLooking at the code around line 434-437:\n```python\ncol_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())\ncol_str_iters.append(col_iter_str_vals)\n```\n\nThis is where the issue is. The `col.info.iter_str_vals()` is being called without setting the format first.\n\nLet me check how the formats are passed into the writer. From line 1726-1727 in core.py:\n```python\nif 'formats' in kwargs:\n    writer.data.formats = kwargs['formats']\n```\n\nSo the formats are being set in the `writer.data.formats` dictionary. And the `_set_col_formats()` method in the BaseData class applies these formats to individual columns.\n\nThe fix should be to call `self.data._set_col_formats()` before iterating over column values in the HTML writer.\n\nLet me create a test script to reproduce the issue first, then I'll implement the fix.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 14743,
+    "completion_tokens": 542,
+    "total_tokens": 15285,
+    "cost": 0.06340875,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 14733,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.06340875,
+      "upstream_inference_prompt_cost": 0.05527875,
+      "upstream_inference_completions_cost": 0.00813
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 393,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

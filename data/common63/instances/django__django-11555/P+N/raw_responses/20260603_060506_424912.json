@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780434306-EHhWz6zOIqBnhBdd0UNb",
+  "object": "chat.completion",
+  "created": 1780434306,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at how ordering is processed from Meta:",
+        "refusal": null,
+        "reasoning": "Looking at the issue, it seems that when `Meta.ordering` contains expressions (like `OrderBy` objects), and the code tries to call `get_order_dir()` on them, it fails because `get_order_dir()` expects a string and tries to access `field[0]` (checking for a '-' prefix).\n\nLet me look at the code path where Meta.ordering is accessed and how it's used. The issue is likely in the compiler code where it processes the ordering.\n\nLet me look for where the ordering from Meta is accessed and processed.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_01A8cYWp22CV4zuUbSdW1YiH",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -r \\\"get_meta\\\\(\\\\)\\\\.ordering\\\" /testbed/django/db/models --include=\\\"*.py\\\" -B 5 -A 5\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_01W4w8R7dk1wmJYV1Gi2k2Cm",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"grep -r \\\"meta.ordering\\\" /testbed/django/db/models --include=\\\"*.py\\\" -B 5 -A 5\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Looking at the issue, it seems that when `Meta.ordering` contains expressions (like `OrderBy` objects), and the code tries to call `get_order_dir()` on them, it fails because `get_order_dir()` expects a string and tries to access `field[0]` (checking for a '-' prefix).\n\nLet me look at the code path where Meta.ordering is accessed and how it's used. The issue is likely in the compiler code where it processes the ordering.\n\nLet me look for where the ordering from Meta is accessed and processed.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EpoFCkgIDhABGAIqQO2P4p/mSyncn6e2EPHSl7MzmfMyeyWRSfhewT8hK5ALiYlBzVUcZvCpxHWpIOgpvsftHEniS9vVGm2R4j/edjESDAF5+V5ljI17lQD//hoMbOfcwnDUjpa4haI8IjAqqfleAiy3uKFfwqBYuwfSBSMMFzS1yqf4ZyHLnQ70jBK039xq6/+zKvYA8w7z/z0q/wPaIFB6SEWgG66fziLIi5ZyLHhRHi0meGYaM3QNyukGPQpaYzc0VjggnahXjPmX9cHQTPNYaQGNtdS7L5hOUjN00MJIVq18WUmOdKFlY6swRuYt/UEK1R7zE7XmFNwfpMI0y210FOwzNbhtsb6uHFcj2LwGfJ8PYPKhbVBXl0MDDdZ5e25h75/SyeYpDo03NQx3NxnM+eGf6kFMqgsexUJYoP9sRuJjd5thYXXKStXs65aB8QJ/Mj0z2ArnnILzDk2nF0xi+Mld2SlJAcZd5Aq25UR2uPQ0Oy0GYKt7OThwU0Seg9IVqxMpxZ7fuHaVp1k2a5uSE/c0lz41X22rKRW5e9CHPLZUVzeRGG+GD0Gxz8OoglgJ5Cx5RNkganDozRNR3d5TSU7NDn+CrfXl9BgaE//CedZm1/EsUq/m1JU/8KdMPdosd71FTiWbVmEaBkhld2oGV5d1FRlsBEV+1Xgqz/5kL7U1A65J0tUXv4X0soOZLn/ewm0tsrci372wX+7rSpl5lymA9nyUMacijNr8xHI9VQXL6I6+gLlF9P3HWxMCYTk3uSEvYPO8y4y4Q6HLSFilH5xBtyusf+0c5g4bJrDXnJcjHWdQPMPAFx5bqTrjvlf4sxd1z/dHymlGIb8MWgyTUWWAFLmF0P6LxCoQ5H5hsRfHntiOKwEENNjPGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 5058,
+    "completion_tokens": 294,
+    "total_tokens": 5352,
+    "cost": 0.02337,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 5048,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.02337,
+      "upstream_inference_prompt_cost": 0.01896,
+      "upstream_inference_completions_cost": 0.00441
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 128,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

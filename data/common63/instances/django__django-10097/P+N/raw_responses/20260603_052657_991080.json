@@ -1,0 +1,75 @@
+{
+  "id": "gen-1780432018-KfkWvffDEX9r6MASdhAi",
+  "object": "chat.completion",
+  "created": 1780432018,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Let me look at the test files to understand the expected behavior:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue. In the URLValidator regex on line 97, the user:pass authentication part is defined as:\n\n```python\nr'(?:\\S+(?::\\S*)?@)?'  # user:pass authentication\n```\n\nThe problem is that `\\S+` and `\\S*` allow any non-whitespace characters, including `/`, `@`, and `:` which should be percent-encoded according to RFC 1738 section 3.1.\n\nAccording to RFC 1738 section 3.1:\n\"Within the user and password field, any \":\", \"@\", or \"/\" must be encoded\"\n\nSo the user and password fields should not contain unencoded `:`, `@`, or `/` characters.\n\nThe example URL that should be invalid is `http://foo/bar@example.com`. This would match the current regex because:\n- `foo/bar` matches `\\S+` (user part)\n- `@example.com` is recognized as the separator\n\nLet me check what tests exist for validators to understand the expected behavior better.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_017qCw2vb2vR8BT7kvj3eRbe",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"find /testbed/tests -name \\\"*.txt\\\" | grep -i url | head -10\"}"
+            }
+          },
+          {
+            "type": "function",
+            "index": 1,
+            "id": "toolu_bdrk_011N3do3djAhsoyjMsPWKGeV",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"ls -la /testbed/tests/validators/\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue. In the URLValidator regex on line 97, the user:pass authentication part is defined as:\n\n```python\nr'(?:\\S+(?::\\S*)?@)?'  # user:pass authentication\n```\n\nThe problem is that `\\S+` and `\\S*` allow any non-whitespace characters, including `/`, `@`, and `:` which should be percent-encoded according to RFC 1738 section 3.1.\n\nAccording to RFC 1738 section 3.1:\n\"Within the user and password field, any \":\", \"@\", or \"/\" must be encoded\"\n\nSo the user and password fields should not contain unencoded `:`, `@`, or `/` characters.\n\nThe example URL that should be invalid is `http://foo/bar@example.com`. This would match the current regex because:\n- `foo/bar` matches `\\S+` (user part)\n- `@example.com` is recognized as the separator\n\nLet me check what tests exist for validators to understand the expected behavior better.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EusHCkgIDhABGAIqQH5aitoLi25YcxWYF8rKeHumB4v7ozqRCpPXxsnb0bO58DkURYUkI9dJPr3HyZQSgNenSgHkxJ39LHZjscthaPgSDKaQhtlV6uwFROuixxoM9Z7zerbCwPgNCX4hIjBzQClSYht6e4TWu73+vtcuJNHvgm66KW/IYBd/dNdM2Yjyh3P445dCRjpImTxnneYq0AbZZ+ACYJcihWhISToBr90cnSRp5x1fjPuDaJUuDVXVmExDS+aTsySUcsWLaoq206G4BsvhDFMN68jsC4hf4VYwOqmZLEHuOU4TMGGMdTQ2qc2hwFkAWcOH8BgHpjWxVWtBWbWb2l00TQVotalZ/nlU3n7PL9B9KvlLj1dVELbasfLHkZPgQfmgh9V98tYyOyC8p9IvqdVvjq5QRIUsWYGvK4PQVWy92Cq+XM1hdy1MMzT/rYjsRexzi2QLWzt63Zo75xl+HAsBTSF4ni3nJOl1261I74DG54c+XzkmCCLxIXkVg6/dz95v71GGxLNEgwoW0iQgoNocufuFBQ1jytX0GBNtYPztqmrmuOq4mAVrNqKsVnRrLOGIbltfcRICdKP+DgThV0P7hS9NFTuPcpMxGHpP4lgRfdojJnrtW4yepoXctNiffGmqpHRBcsnYLqfb7kATJXlvkaC06NGDtdJZe9hpXawoHudpRRtwkpVCtv8iOx0XqWYOOYj/cLZ7hE5tNzTx0m+TweQQ6ZNhobSDUNKF1fP7n/vrii9nAWx167PIeRHfyDOYhaGSJt8e+QspwXGnriMU4XQWbQLbE9qlfpzhTf7tPKl/r+o/41avWD3ZCkrwesStzIKowKT6UmHDjKaIBZe2WYi+sxu91mAVb1+6CENjiUZk+8X9a8H8rBHiMdUqCbNxBSuxFsASZBEP99hRH04s3a664erZF3ZZAvLTPLhT4AHjyKxWzC0EVhGkqzN45Q4D7+1wWz5h1hcMAWqpSZPLnGQM6JywEVjePhpoUVhdxmxaJjy9IOtODtimpgg5or8WVRNCUnsnyZs8u7cbE9M5N7znTtXixfH0U3JatZY3jmp0HhSsJVcW37/LMoXhgQjUPj7vemYgIVsfO8jPdfVZo3LxrmCk241vbzD8wflPAsfeEUoCP7HGH6RTygH99tM8v89Vuwmom1FNRmdC9d6EYMqGyapXa+/N2pngyfgR4QoPaN+5ooAWUv3sGAs0ENrJb/a8A2QMpFZvmKj7M+MbqDrfCKP44H/t1cH59XNz4TE1HRh6nJCWGVfS7XklMgbsfNoUiZOvOwCwWScO2/yM01DtwQAJ+sAR2IEToZvsop2tr7Vkj85jKRgB"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 7893,
+    "completion_tokens": 376,
+    "total_tokens": 8269,
+    "cost": 0.03523125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 7883,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03523125,
+      "upstream_inference_prompt_cost": 0.02959125,
+      "upstream_inference_completions_cost": 0.00564
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 223,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

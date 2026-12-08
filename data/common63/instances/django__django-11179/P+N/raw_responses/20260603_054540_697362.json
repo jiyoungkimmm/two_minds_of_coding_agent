@@ -1,0 +1,66 @@
+{
+  "id": "gen-1780433140-8nS7f9f0CzeGlKOo9XkA",
+  "object": "chat.completion",
+  "created": 1780433140,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "tool_calls",
+      "native_finish_reason": "tool_use",
+      "message": {
+        "role": "assistant",
+        "content": "Now I understand the issue. Let me examine the code more carefully around the problematic lines:",
+        "refusal": null,
+        "reasoning": "Now I can see the issue. Let me analyze the problem:\n\n1. Looking at lines 270-281 (approximately), there's an optimization path for models with no dependencies:\n```python\n# Optimize for the case with a single obj and no dependencies\nif len(self.data) == 1 and len(instances) == 1:\n    instance = list(instances)[0]\n    if self.can_fast_delete(instance):\n        with transaction.mark_for_rollback_on_error():\n            count = sql.DeleteQuery(model).delete_batch([instance.pk], self.using)\n        return count, {model._meta.label: count}\n```\n\n2. At the end of the regular deletion process (around line 320+), the PKs are properly cleared:\n```python\nfor model, instances in self.data.items():\n    for instance in instances:\n        setattr(instance, model._meta.pk.attname, None)\n```\n\nThe issue is that when the fast deletion path is taken (lines 276-281), it returns early without setting the PK to None, while in the regular deletion path (lines 318+), the PKs are properly cleared.\n\nThe fix is to add `setattr(instance, model._meta.pk.attname, None)` after line 280 (before the return) in the fast delete optimization path.\n\nLet me first create a test script to reproduce the issue, then fix it.",
+        "tool_calls": [
+          {
+            "type": "function",
+            "index": 0,
+            "id": "toolu_bdrk_016hk9EDRoLY2ZoME21EyH9P",
+            "function": {
+              "name": "bash",
+              "arguments": "{\"command\": \"sed -n '270,285p' /testbed/django/db/models/deletion.py\"}"
+            }
+          }
+        ],
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now I can see the issue. Let me analyze the problem:\n\n1. Looking at lines 270-281 (approximately), there's an optimization path for models with no dependencies:\n```python\n# Optimize for the case with a single obj and no dependencies\nif len(self.data) == 1 and len(instances) == 1:\n    instance = list(instances)[0]\n    if self.can_fast_delete(instance):\n        with transaction.mark_for_rollback_on_error():\n            count = sql.DeleteQuery(model).delete_batch([instance.pk], self.using)\n        return count, {model._meta.label: count}\n```\n\n2. At the end of the regular deletion process (around line 320+), the PKs are properly cleared:\n```python\nfor model, instances in self.data.items():\n    for instance in instances:\n        setattr(instance, model._meta.pk.attname, None)\n```\n\nThe issue is that when the fast deletion path is taken (lines 276-281), it returns early without setting the PK to None, while in the regular deletion path (lines 318+), the PKs are properly cleared.\n\nThe fix is to add `setattr(instance, model._meta.pk.attname, None)` after line 280 (before the return) in the fast delete optimization path.\n\nLet me first create a test script to reproduce the issue, then fix it.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "EtIKCkgIDhABGAIqQM3CQFZcq9h07yEe2/GQM6i0CXJAgXe5iUS1KJxYUG9NV7gsNxXXjVNqHqTeC3SwoBVl7iy5tZbPRGIM+iI4Im4SDFIma9XLSVRFdW1AmhoMut0Mo3L2pKls2uD0IjCQcIjnejXkbYF/kDftKOuvKZb+anRCF80DweVbttEbDD6PskX3DB5P2O9a6b8WFuUqtwmKYUXU4EprJ5IlWOSp2GFCb7Bhx6vnzWtGX2HkhHxa/8azfBgP3voej0UoII6akZRY7geE8DnBX2/VnzdFNyZn+g7A+drXT+K8G3ZqKdbyrK0gphkCZeY2/QorkcYOeIdGoaD3D0sqT95hv1jRDQRuqfbYYS8TK2f3mM7EVoj+7Plyw1veVF3v5lv3BilT4UOJvhZIHe9gdjogdvfipgEOOg+Rqr866h802XoGTFub7QP0dWLZMggl5xxCWjYw22SLjkdkAXMNNcVQoiiiRMODjaHgdiZSrw6KlZMNxok4Zb3qYJ75zzr+3lfs6MeT6GfI8CrL9x2/49qhG/MS5xk/mFAfGim3nuqo5ZwCxmoiu6BsjOLyNDqoR8KTGEaZSG9Ogm/3Z8GC8b1Nuq4S/7bZ60UbjR5DAAFNz61FHeiNymtYbZx9A//Wzy+8boREBadGZ7v6fNEVKGGiHBZOE06igHIQ7x8fR2Qf8nPtaISxT3w7PvkpQFVomy4XwfZpKTwPNmcHp1wRgXiXUDu5qe9JQvy1t8kTFmrPuMOiQRaX1FBIAE1auSbGncJ+Qoq0PhlMt/dUiNt4nSXbUYIe9EdPGonDLnCKNzw+rJYLBAQKSFIi9eN39D6u8g0c3B8SykyfgeHygbx9OwitICiE9UL6lTUTzwL9p28wKRusqD/1WNTeKK4f4rnZNPSghadPB82dKkZqP45iQsu7UKfYHkqQwQKq1ns7ykxNIwt34k7CvH5yhGbuvwBM5aymBw2S6osCBsADzXehg71FIx5O7T03SRYjA7oWHH/sWbMocdO21E/Cw9rT1QtpEHWLrbTTE0JbipRGSV1IdFC8D6ZyGy4jbYv7jYV6nMLGdGi/TW4pz+TA2YXqCMy99aTmYwiKhRm3zk03gyldRG9QE4uMBl02HjGAAe0s7ryP7753NytH3JcFbeAXZW+xrDItJLY5Fx/4c+Ql9tTM1INii8SYJ2FXgLFNMsJVoPoaRVRbbylE87eqBo54EfWM+YRBKrh61DamO4XvbZRz4LB5URRWkJPIb8eERhFgyVy1q0XpXMMubaLBiNjdakjVfuGKVI7zN0wy4WAlzwPWhSxfyN3ENUDFYlOZl+cWKF3H1fhIBma+g9/kU0XRCTiab8jNn5W28rORlndhIzI+9Hnq2Q8L5lcn4ymlgMbNuk1MwPhQzZv2CR8bffWlLViM4eckN2UhUpCIqxQbGs8gqpBua3D7ev/9T5M7QMM3331Ec4oCXWsm9jumx5IyhYbldJaLxpta07NcN+e+lCrcxGclcy7S5cSWLd1+mAbMObJ2fsplJIwJDw8PjD+4ey83hxhf5F5FuWWBbH6ADnfaEoposkCdzd8WyPUSlcTdPpHJ/ACREme4aro/AwV3b5BXM/IIiYVVFeqHxYmjzFiY8wNvJERUPuRLFUqfMw3KIRK95UfCDEsqDS9WRghvvNL93sLnysrS/eZlM59rx2yXewDVB2vpInIsqJoZseHgMizsjYQnNmZ3yYJbxD2nSv0B/2j2d5CXpRjbzyuuhMFJ6oijeUsNFT00qoQT9f3KX69vqmDJah4tzSfan1KQClvthWdC8Ci+ehcgrwiIk8RlGAE="
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 6386,
+    "completion_tokens": 428,
+    "total_tokens": 6814,
+    "cost": 0.03036,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 6376,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.03036,
+      "upstream_inference_prompt_cost": 0.02394,
+      "upstream_inference_completions_cost": 0.00642
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 318,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

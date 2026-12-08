@@ -1,0 +1,55 @@
+{
+  "id": "gen-1780434094-fmVoxVP9trFFbVQE3DlB",
+  "object": "chat.completion",
+  "created": 1780434094,
+  "model": "anthropic/claude-4.5-sonnet-20250929",
+  "provider": "Amazon Bedrock",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "message": {
+        "role": "assistant",
+        "content": "The patch has been successfully submitted! \n\n## Summary of Changes\n\nI've fixed the issue where `cleaned_data` could not overwrite model fields' default values when those fields were not included in the form.\n\n### The Problem\nIn the `construct_instance` function in `django/forms/models.py`, when a field:\n1. Was excluded from the form's fields list\n2. Had a default value on the model\n3. Was added to `cleaned_data` in the `clean()` method\n\nThe code would try to access `form[f.name]` to check if the value was omitted from POST data, but this would fail with a `KeyError` since the field wasn't in the form, preventing the value from being set.\n\n### The Solution\nAdded a check `f.name in form.fields` before attempting to access `form[f.name]`. This ensures:\n- If a field is not in the form but is in `cleaned_data`, it will be set on the instance (allowing `cleaned_data` to override defaults)\n- If a field is in the form and has a default, we still check if it was omitted from POST data\n- Checkbox behavior is preserved (unchecked checkboxes still use defaults)\n\n### Testing\n- All 162 existing Django model_forms tests pass\n- The specific test `test_default_not_populated_on_non_empty_value_in_cleaned_data` now works correctly\n- Tested multiple edge cases including checkboxes, multiple fields, and various form configurations",
+        "refusal": null,
+        "reasoning": "The task has been completed successfully! Let me summarize what was done:\n\n## Summary\n\nThe issue was that when a ModelForm has a field that:\n1. Is not included in the form's fields list (e.g., excluded from the form)\n2. Has a default value on the model\n3. Is added to `cleaned_data` in the `clean()` method\n\nThe field's value in `cleaned_data` was being ignored, and the model's default value was used instead.\n\n## Root Cause\n\nIn the `construct_instance` function in `django/forms/models.py`, there was a check to skip setting field values if:\n- The field has a default value (`f.has_default()`)\n- The field value was omitted from POST data\n\nHowever, this check tried to access `form[f.name]` without first checking if the field was actually in the form. When a field is not in the form (because it was excluded from `Meta.fields`), accessing `form[f.name]` would fail, preventing the field from being set even though it was in `cleaned_data`.\n\n## Fix\n\nAdded a check `f.name in form.fields` before attempting to access `form[f.name]`. This ensures that:\n1. If a field is not in the form but is in `cleaned_data`, it will be set on the instance (allowing `cleaned_data` to override defaults)\n2. If a field is in the form and has a default, we still check if it was omitted from POST data before deciding whether to use the default\n3. Checkbox behavior is preserved (unchecked checkboxes don't appear in POST data but should still use their defaults)\n\n## Testing\n\nThe fix was thoroughly tested:\n- All existing Django tests pass (162 tests in model_forms)\n- Created multiple test scenarios covering:\n  - Fields excluded from form but added to cleaned_data\n  - Fields in form with POST data\n  - Fields in form but omitted from POST\n  - Boolean fields (checkboxes)\n  - Multiple fields set in cleaned_data\n\nThe change is minimal, targeted, and maintains backward compatibility while fixing the reported issue.",
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The task has been completed successfully! Let me summarize what was done:\n\n## Summary\n\nThe issue was that when a ModelForm has a field that:\n1. Is not included in the form's fields list (e.g., excluded from the form)\n2. Has a default value on the model\n3. Is added to `cleaned_data` in the `clean()` method\n\nThe field's value in `cleaned_data` was being ignored, and the model's default value was used instead.\n\n## Root Cause\n\nIn the `construct_instance` function in `django/forms/models.py`, there was a check to skip setting field values if:\n- The field has a default value (`f.has_default()`)\n- The field value was omitted from POST data\n\nHowever, this check tried to access `form[f.name]` without first checking if the field was actually in the form. When a field is not in the form (because it was excluded from `Meta.fields`), accessing `form[f.name]` would fail, preventing the field from being set even though it was in `cleaned_data`.\n\n## Fix\n\nAdded a check `f.name in form.fields` before attempting to access `form[f.name]`. This ensures that:\n1. If a field is not in the form but is in `cleaned_data`, it will be set on the instance (allowing `cleaned_data` to override defaults)\n2. If a field is in the form and has a default, we still check if it was omitted from POST data before deciding whether to use the default\n3. Checkbox behavior is preserved (unchecked checkboxes don't appear in POST data but should still use their defaults)\n\n## Testing\n\nThe fix was thoroughly tested:\n- All existing Django tests pass (162 tests in model_forms)\n- Created multiple test scenarios covering:\n  - Fields excluded from form but added to cleaned_data\n  - Fields in form with POST data\n  - Fields in form but omitted from POST\n  - Boolean fields (checkboxes)\n  - Multiple fields set in cleaned_data\n\nThe change is minimal, targeted, and maintains backward compatibility while fixing the reported issue.",
+            "format": "anthropic-claude-v1",
+            "index": 0,
+            "signature": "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"
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 22593,
+    "completion_tokens": 831,
+    "total_tokens": 23424,
+    "cost": 0.09718125,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 22583,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.09718125,
+      "upstream_inference_prompt_cost": 0.08471625,
+      "upstream_inference_completions_cost": 0.012465
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 504,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
